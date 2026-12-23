@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Data (raw, interim, processed benchmark data — never commit raw datasets)
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+# Quarantine may contain malformed source rows
+data/quarantine/*
+!data/quarantine/.gitkeep
+
+# Model artefacts & checkpoints
+artifacts/*
+!artifacts/.gitkeep
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.bin
+*.gguf
+mlruns/
+
+# Local databases & caches
+*.db
+*.sqlite
+*.sqlite3
+.huggingface/
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# Frontend (deferred)
+frontend/node_modules/
+frontend/.next/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Derived experiment parquet tables (keep JSON metrics tracked)
+experiments/**/*.parquet
