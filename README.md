@@ -65,7 +65,8 @@ uv run --no-sync python scripts/evaluate_m5b_neural.py
 - Onboarding (Graphify `905`-node index): [docs/architecture/onboarding_graphify.md](docs/architecture/onboarding_graphify.md)
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) | Security: [SECURITY.md](SECURITY.md) | CoC: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - CycloneDX 1.5 SBOM: `docs/security/sbom.cdx.json` (generated via `scripts/generate_sbom.py`)
-- Alertmanager webhook: `POST /api/v1/webhooks/alertmanager` (`20` OpenAPI paths)
+- Alertmanager webhook: `POST /api/v1/webhooks/alertmanager` (`20` OpenAPI paths) | Exports: `markdown`/`json`/`slack`/`discord`/`pagerduty`
+- Helm v2 chart (read-only hardened): `deploy/helm/opsweave/` | Changelog: [CHANGELOG.md](CHANGELOG.md) | OTLP/Prometheus CLI: `opsweave investigate-otlp`
 
 ## Licence
 

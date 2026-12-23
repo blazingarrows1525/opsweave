@@ -102,6 +102,27 @@ export default function EvaluationStudioPage() {
         };
       }>("/api/v1/models/exp_m6_conformal_ppr_drift_audit_v1/metrics"),
   });
+  const m8Q = useQuery({
+    queryKey: ["m8-gat-wcp-eval"],
+    queryFn: () =>
+      apiFetch<{
+        M7A_M7C_cross_modal_gat: Record<
+          string,
+          {
+            rca_metrics: { acc_at_1: number; acc_at_3: number; mrr: number; brier_skill_vs_const: number; ece_10bin: number };
+            runtime_meta: { peak_vram_allocated_mib: number };
+            fault_class_acc?: number;
+          }
+        >;
+        M7B_wcp_and_nexcp_conformal: {
+          wcp_kish_ess: number;
+          targets: Record<
+            string,
+            Record<string, { empirical_coverage: number; mean_set_size: number }>
+          >;
+        };
+      }>("/api/v1/models/exp_m8_gat_multitask_and_wcp_v1/metrics"),
+  });
   const llmQ = useQuery({
     queryKey: ["ollama-ab-v2"],
     queryFn: () =>
@@ -523,6 +544,71 @@ export default function EvaluationStudioPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+      )}
+
+      {m8Q.data && (
+        <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <div className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+            <h2 className="text-sm font-semibold mb-1">M7A/M7C Batched CrossModalGAT (RTX 3060)</h2>
+            <p className="text-xs text-ops-muted mb-3 font-mono">
+              (B, N_max, H) masked bmm attention + multi-task fault-class head
+            </p>
+            <table className="w-full text-xs font-mono">
+              <thead className="text-ops-muted border-b border-ops-border">
+                <tr>
+                  <th className="py-2 text-left">Regime</th>
+                  <th className="py-2 text-right">Acc@1</th>
+                  <th className="py-2 text-right">Acc@3</th>
+                  <th className="py-2 text-right">BSS</th>
+                  <th className="py-2 text-right">Fault Acc</th>
+                  <th className="py-2 text-right">VRAM</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ops-border/50">
+                {Object.entries(m8Q.data.M7A_M7C_cross_modal_gat).map(([reg, v]) => (
+                  <tr key={reg}>
+                    <td className="py-2 text-ops-accent">{reg}</td>
+                    <td className="py-2 text-right">{v.rca_metrics.acc_at_1.toFixed(4)}</td>
+                    <td className="py-2 text-right">{v.rca_metrics.acc_at_3.toFixed(4)}</td>
+                    <td className="py-2 text-right">{v.rca_metrics.brier_skill_vs_const.toFixed(3)}</td>
+                    <td className="py-2 text-right text-emerald-300">
+                      {v.fault_class_acc !== undefined ? v.fault_class_acc.toFixed(4) : "—"}
+                    </td>
+                    <td className="py-2 text-right">{v.runtime_meta.peak_vram_allocated_mib.toFixed(1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+            <h2 className="text-sm font-semibold mb-1">M7B WCP &amp; NexCP Conformal Recalibration (RE3 OOD)</h2>
+            <p className="text-xs text-ops-muted mb-3 font-mono">
+              Kish ESS={m8Q.data.M7B_wcp_and_nexcp_conformal.wcp_kish_ess} / 270 | coverage (avg |C|)
+            </p>
+            <table className="w-full text-xs font-mono">
+              <thead className="text-ops-muted border-b border-ops-border">
+                <tr>
+                  <th className="py-2 text-left">Target</th>
+                  <th className="py-2 text-right">Unw</th>
+                  <th className="py-2 text-right">WCP</th>
+                  <th className="py-2 text-right">NexCP</th>
+                  <th className="py-2 text-right">RE3 30→60</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ops-border/50">
+                {Object.entries(m8Q.data.M7B_wcp_and_nexcp_conformal.targets).map(([tk, b]) => (
+                  <tr key={tk}>
+                    <td className="py-2 text-ops-accent">{tk}</td>
+                    <td className="py-2 text-right">{b.unweighted_lac.empirical_coverage.toFixed(3)} ({b.unweighted_lac.mean_set_size.toFixed(2)})</td>
+                    <td className="py-2 text-right">{b.wcp_importance_weighted.empirical_coverage.toFixed(3)} ({b.wcp_importance_weighted.mean_set_size.toFixed(2)})</td>
+                    <td className="py-2 text-right text-amber-300">{b.nexcp_shift_adjusted.empirical_coverage.toFixed(3)} ({b.nexcp_shift_adjusted.mean_set_size.toFixed(2)})</td>
+                    <td className="py-2 text-right text-emerald-300">{b.re3_recalibrated_30_to_60.empirical_coverage.toFixed(3)} ({b.re3_recalibrated_30_to_60.mean_set_size.toFixed(2)})</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

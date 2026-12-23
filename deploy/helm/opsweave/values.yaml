@@ -1,0 +1,37 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/blazingarrows1525/opsweave-api
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 8000
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+config:
+  env: production
+  allowRemoteLlm: "false"
+  seedOnStartup: "true"
+  rateLimitRpm: "300"
+existingSecretName: opsweave-api-keys
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+networkPolicy:
+  enabled: true
+  allowDnsEgress: true
+ingress:
+  enabled: false
+  className: nginx
+  host: opsweave.local
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

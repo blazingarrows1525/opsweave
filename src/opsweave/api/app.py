@@ -311,7 +311,9 @@ def create_app(
     @app.get("/api/v1/investigations/{investigation_id}/export")
     def investigation_export(
         investigation_id: str,
-        format: str = Query(default="markdown", pattern="^(markdown|json)$"),
+        format: str = Query(
+            default="markdown", pattern="^(markdown|json|slack|discord|pagerduty)$"
+        ),
         principal: AuthPrincipal = Depends(resolve_principal),
     ) -> PlainTextResponse:
         require_role(principal, "viewer")
