@@ -12,19 +12,32 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+from prometheus_client import CONTENT_TYPE_LATEST
 
 from opsweave.api.auth import AuthPrincipal, require_role, resolve_principal
+from opsweave.api.middleware import BodySizeLimitMiddleware
 from opsweave.api.schemas import (
     FeedbackCreateRequest,
     IncidentCreateRequest,
     InvestigationCreateRequest,
     PaginatedResponse,
+    ReviewDecisionRequest,
 )
-from opsweave.api.service import OpsWeaveBackendService
+from opsweave.api.service import OpsWeaveBackendService, ReviewConflictError
 from opsweave.api.webhooks import AlertmanagerWebhookPayload, parse_alertmanager_incidents
-from opsweave.persistence.database import create_db_engine, init_schema, make_session_factory
+from opsweave.common.logging import get_logger
+from opsweave.observability.metrics import AppMetrics
+from opsweave.persistence.database import (
+    create_db_engine,
+    init_schema,
+    make_checkpointer,
+    make_session_factory,
+)
+
+logger = get_logger(__name__)
 
 
 def create_app(
@@ -40,7 +53,13 @@ def create_app(
     root = repo_root or Path(".")
     engine = create_db_engine(db_url)
     init_schema(engine)
-    svc = OpsWeaveBackendService(session_factory=make_session_factory(engine), repo_root=root)
+    metrics = AppMetrics()
+    svc = OpsWeaveBackendService(
+        session_factory=make_session_factory(engine),
+        repo_root=root,
+        checkpointer=make_checkpointer(db_url),
+        metrics=metrics,
+    )
     if seed_on_startup:
         svc.seed_real_incidents()
 
@@ -66,6 +85,11 @@ def create_app(
         allow_headers=["Content-Type", "X-API-Key", "Authorization", "X-Request-ID"],
     )
 
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        max_bytes=int(os.getenv("OPSWEAVE_MAX_BODY_BYTES", str(1024 * 1024))),
+    )
+
     rate_buckets: dict[str, deque[float]] = defaultdict(deque)
     rate_limit_rpm = int(os.getenv("OPSWEAVE_RATE_LIMIT_RPM", "300"))
 
@@ -78,10 +102,21 @@ def create_app(
         request.state.request_id = req_id
         client_key = request.client.host if request.client else "unknown"
         now = time.monotonic()
+
+        def record(status_code: int) -> None:
+            # Route template, not the raw path, keeps label cardinality bounded.
+            route = getattr(request.scope.get("route"), "path", "unmatched")
+            metrics.http_requests.labels(request.method, route, str(status_code)).inc()
+            metrics.http_latency.labels(request.method, route).observe(time.monotonic() - now)
+
         q = rate_buckets[client_key]
         while q and now - q[0] > 60.0:
             q.popleft()
-        if len(q) >= rate_limit_rpm:
+        # Liveness probes must keep answering while clients are being limited. Every route
+        # that checks a key stays limited, so keys cannot be guessed at full speed.
+        exempt = request.url.path == "/api/v1/health"
+        if len(q) >= rate_limit_rpm and not exempt:
+            record(429)
             return JSONResponse(
                 status_code=429,
                 content={
@@ -92,9 +127,15 @@ def create_app(
                     }
                 },
             )
-        q.append(now)
+        if not exempt:
+            q.append(now)
 
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception:
+            record(500)
+            raise
+        record(response.status_code)
         response.headers["X-Request-ID"] = req_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
@@ -114,6 +155,46 @@ def create_app(
                 }
             },
         )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exc_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+        # Field locations and messages only: the rejected input may hold secrets.
+        details = [
+            {"field": ".".join(map(str, e["loc"])), "message": e["msg"]} for e in exc.errors()
+        ]
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": {
+                    "code": "validation_error",
+                    "message": "; ".join(f"{d['field']}: {d['message']}" for d in details[:5]),
+                    "request_id": getattr(request.state, "request_id", "unknown"),
+                    "details": details,
+                }
+            },
+        )
+
+    @app.exception_handler(Exception)
+    async def unhandled_exc_handler(request: Request, exc: Exception) -> JSONResponse:
+        req_id = getattr(request.state, "request_id", "unknown")
+        logger.error("unhandled_exception", request_id=req_id, error_type=type(exc).__name__)
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": {
+                    "code": "internal_error",
+                    "message": "Internal server error.",
+                    "request_id": req_id,
+                }
+            },
+        )
+
+    @app.get("/metrics", include_in_schema=False)
+    def prometheus_metrics(
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> PlainTextResponse:
+        require_role(principal, "viewer")
+        return PlainTextResponse(metrics.render(), media_type=CONTENT_TYPE_LATEST)
 
     @app.get("/api/v1/health")
     def health() -> dict[str, str]:
@@ -224,6 +305,32 @@ def create_app(
                 status_code=404, detail=f"Investigation not found: {investigation_id}"
             )
         return rep
+
+    @app.post("/api/v1/investigations/{investigation_id}/review")
+    def review_investigation(
+        investigation_id: str,
+        body: ReviewDecisionRequest,
+        request: Request,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "analyst")
+        try:
+            report = svc.review_investigation(
+                investigation_id, approved=body.decision == "approve", notes=body.notes
+            )
+        except ReviewConflictError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        if report is None:
+            raise HTTPException(
+                status_code=404, detail=f"Investigation not found: {investigation_id}"
+            )
+        svc.record_audit(
+            request.state.request_id,
+            principal.role,
+            f"review_{body.decision}",
+            investigation_id,
+        )
+        return report
 
     @app.get("/api/v1/investigations/{investigation_id}/events")
     async def investigation_events(

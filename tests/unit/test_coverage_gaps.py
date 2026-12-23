@@ -359,9 +359,9 @@ def test_fastapi_error_envelopes_rate_limit_and_oof_bundle_loading(
         seed_on_startup=False,
     )
     rl_client = TestClient(rl_app)
-    assert rl_client.get("/api/v1/health").status_code == 200
-    assert rl_client.get("/api/v1/health").status_code == 200
-    r429 = rl_client.get("/api/v1/health")
+    assert rl_client.get("/api/v1/incidents", headers=vh).status_code == 200
+    assert rl_client.get("/api/v1/incidents", headers=vh).status_code == 200
+    r429 = rl_client.get("/api/v1/incidents", headers=vh)
     assert r429.status_code == 429
     assert r429.json()["error"]["code"] == "rate_limit_exceeded"
 

@@ -1,0 +1,3460 @@
+{
+  "experiment_id": "exp_e12_offline_no_fault_v1",
+  "generated_at_utc": "2026-12-23T15:36:05.245473Z",
+  "source_dataset": "RE1-OB,RE1-SS,RE1-TT",
+  "source_revision": "phamquiluan/RCAEval@8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "incident_count": 375,
+  "design": "Matched placebo trials. Placebo: first half of the healthy window as baseline, second half as test. Fault: second healthy half as baseline, equal length after injection as test. Thresholds fitted on calibration-fold placebos only.",
+  "limitations": [
+    "Metrics only; RE2/RE3 raw logs and traces were not replayed.",
+    "Offline replay of benchmark telemetry, not live OpenTelemetry Demo trials (E12).",
+    "Healthy windows are 180-1050 s long and come from three demo systems."
+  ],
+  "served_gate_before_fix": {
+    "false_alarm_rate_no_fault": {
+      "count": 300,
+      "n": 375,
+      "rate": 0.8,
+      "ci95": [
+        0.7566,
+        0.8374
+      ]
+    },
+    "fault_detection_rate": {
+      "count": 184,
+      "n": 375,
+      "rate": 0.4907,
+      "ci95": [
+        0.4404,
+        0.5411
+      ]
+    },
+    "top1_accuracy_when_answering": {
+      "count": 166,
+      "n": 184,
+      "rate": 0.9022,
+      "ci95": [
+        0.8507,
+        0.9372
+      ]
+    },
+    "by_system": {
+      "re1ob": {
+        "false_alarm_rate_no_fault": {
+          "count": 108,
+          "n": 125,
+          "rate": 0.864,
+          "ci95": [
+            0.793,
+            0.9133
+          ]
+        },
+        "fault_detection_rate": {
+          "count": 78,
+          "n": 125,
+          "rate": 0.624,
+          "ci95": [
+            0.5366,
+            0.704
+          ]
+        },
+        "top1_accuracy_when_answering": {
+          "count": 69,
+          "n": 78,
+          "rate": 0.8846,
+          "ci95": [
+            0.795,
+            0.9381
+          ]
+        }
+      },
+      "re1ss": {
+        "false_alarm_rate_no_fault": {
+          "count": 102,
+          "n": 125,
+          "rate": 0.816,
+          "ci95": [
+            0.739,
+            0.8741
+          ]
+        },
+        "fault_detection_rate": {
+          "count": 60,
+          "n": 125,
+          "rate": 0.48,
+          "ci95": [
+            0.3943,
+            0.5669
+          ]
+        },
+        "top1_accuracy_when_answering": {
+          "count": 57,
+          "n": 60,
+          "rate": 0.95,
+          "ci95": [
+            0.863,
+            0.9829
+          ]
+        }
+      },
+      "re1tt": {
+        "false_alarm_rate_no_fault": {
+          "count": 90,
+          "n": 125,
+          "rate": 0.72,
+          "ci95": [
+            0.6356,
+            0.7912
+          ]
+        },
+        "fault_detection_rate": {
+          "count": 46,
+          "n": 125,
+          "rate": 0.368,
+          "ci95": [
+            0.2886,
+            0.4553
+          ]
+        },
+        "top1_accuracy_when_answering": {
+          "count": 40,
+          "n": 46,
+          "rate": 0.8696,
+          "ci95": [
+            0.7433,
+            0.9388
+          ]
+        }
+      }
+    }
+  },
+  "calibrated_absolute_gate": {
+    "cusum_max": {
+      "alpha_0.05": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 18,
+            "n": 375,
+            "rate": 0.048,
+            "ci95": [
+              0.0306,
+              0.0746
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 77,
+            "n": 375,
+            "rate": 0.2053,
+            "ci95": [
+              0.1675,
+              0.2491
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 61,
+            "n": 77,
+            "rate": 0.7922,
+            "ci95": [
+              0.6888,
+              0.8678
+            ]
+          },
+          "fold_thresholds": [
+            11088.0,
+            11722.377034,
+            11731.5,
+            11632.5,
+            11632.5
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 10,
+                "n": 125,
+                "rate": 0.08,
+                "ci95": [
+                  0.044,
+                  0.141
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 50,
+                "n": 125,
+                "rate": 0.4,
+                "ci95": [
+                  0.3183,
+                  0.4876
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 49,
+                "n": 50,
+                "rate": 0.98,
+                "ci95": [
+                  0.895,
+                  0.9965
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 8,
+                "n": 125,
+                "rate": 0.064,
+                "ci95": [
+                  0.0328,
+                  0.1212
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 27,
+                "n": 125,
+                "rate": 0.216,
+                "ci95": [
+                  0.1529,
+                  0.296
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 12,
+                "n": 27,
+                "rate": 0.4444,
+                "ci95": [
+                  0.2759,
+                  0.6269
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 50,
+            "n": 375,
+            "rate": 0.1333,
+            "ci95": [
+              0.1026,
+              0.1715
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 149,
+            "n": 375,
+            "rate": 0.3973,
+            "ci95": [
+              0.3491,
+              0.4477
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 97,
+            "n": 149,
+            "rate": 0.651,
+            "ci95": [
+              0.5715,
+              0.7229
+            ]
+          },
+          "fold_thresholds": [
+            11375.818563,
+            11880.0,
+            8761.5
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 10,
+                "n": 125,
+                "rate": 0.08,
+                "ci95": [
+                  0.044,
+                  0.141
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 50,
+                "n": 125,
+                "rate": 0.4,
+                "ci95": [
+                  0.3183,
+                  0.4876
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 49,
+                "n": 50,
+                "rate": 0.98,
+                "ci95": [
+                  0.895,
+                  0.9965
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 40,
+                "n": 125,
+                "rate": 0.32,
+                "ci95": [
+                  0.2446,
+                  0.4061
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 99,
+                "n": 125,
+                "rate": 0.792,
+                "ci95": [
+                  0.7127,
+                  0.8539
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 48,
+                "n": 99,
+                "rate": 0.4848,
+                "ci95": [
+                  0.3888,
+                  0.582
+                ]
+              }
+            }
+          }
+        }
+      },
+      "alpha_0.10": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 40,
+            "n": 375,
+            "rate": 0.1067,
+            "ci95": [
+              0.0793,
+              0.142
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 146,
+            "n": 375,
+            "rate": 0.3893,
+            "ci95": [
+              0.3413,
+              0.4396
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 95,
+            "n": 146,
+            "rate": 0.6507,
+            "ci95": [
+              0.5704,
+              0.7233
+            ]
+          },
+          "fold_thresholds": [
+            9256.5,
+            9999.0,
+            10741.5,
+            9949.5,
+            9306.0
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 10,
+                "n": 125,
+                "rate": 0.08,
+                "ci95": [
+                  0.044,
+                  0.141
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 50,
+                "n": 125,
+                "rate": 0.4,
+                "ci95": [
+                  0.3183,
+                  0.4876
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 49,
+                "n": 50,
+                "rate": 0.98,
+                "ci95": [
+                  0.895,
+                  0.9965
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 30,
+                "n": 125,
+                "rate": 0.24,
+                "ci95": [
+                  0.1736,
+                  0.3219
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 96,
+                "n": 125,
+                "rate": 0.768,
+                "ci95": [
+                  0.6867,
+                  0.8333
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 46,
+                "n": 96,
+                "rate": 0.4792,
+                "ci95": [
+                  0.382,
+                  0.578
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 81,
+            "n": 375,
+            "rate": 0.216,
+            "ci95": [
+              0.1773,
+              0.2604
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 172,
+            "n": 375,
+            "rate": 0.4587,
+            "ci95": [
+              0.4089,
+              0.5093
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 118,
+            "n": 172,
+            "rate": 0.686,
+            "ci95": [
+              0.6133,
+              0.7507
+            ]
+          },
+          "fold_thresholds": [
+            10246.5,
+            11088.0,
+            6845.199265
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 10,
+                "n": 125,
+                "rate": 0.08,
+                "ci95": [
+                  0.044,
+                  0.141
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 50,
+                "n": 125,
+                "rate": 0.4,
+                "ci95": [
+                  0.3183,
+                  0.4876
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 49,
+                "n": 50,
+                "rate": 0.98,
+                "ci95": [
+                  0.895,
+                  0.9965
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 71,
+                "n": 125,
+                "rate": 0.568,
+                "ci95": [
+                  0.4804,
+                  0.6515
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 122,
+                "n": 125,
+                "rate": 0.976,
+                "ci95": [
+                  0.9318,
+                  0.9918
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 69,
+                "n": 122,
+                "rate": 0.5656,
+                "ci95": [
+                  0.4769,
+                  0.6502
+                ]
+              }
+            }
+          }
+        }
+      },
+      "alpha_0.20": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 77,
+            "n": 375,
+            "rate": 0.2053,
+            "ci95": [
+              0.1675,
+              0.2491
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 339,
+            "n": 375,
+            "rate": 0.904,
+            "ci95": [
+              0.87,
+              0.9298
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 249,
+            "n": 339,
+            "rate": 0.7345,
+            "ci95": [
+              0.6851,
+              0.7787
+            ]
+          },
+          "fold_thresholds": [
+            7524.0,
+            7623.0,
+            7969.5,
+            7606.785117,
+            7477.369593
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 16,
+                "n": 125,
+                "rate": 0.128,
+                "ci95": [
+                  0.0803,
+                  0.1978
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 104,
+                "n": 125,
+                "rate": 0.832,
+                "ci95": [
+                  0.7568,
+                  0.8874
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 80,
+                "n": 104,
+                "rate": 0.7692,
+                "ci95": [
+                  0.6795,
+                  0.8397
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 3,
+                "n": 125,
+                "rate": 0.024,
+                "ci95": [
+                  0.0082,
+                  0.0682
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 115,
+                "n": 125,
+                "rate": 0.92,
+                "ci95": [
+                  0.859,
+                  0.956
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 101,
+                "n": 115,
+                "rate": 0.8783,
+                "ci95": [
+                  0.806,
+                  0.9261
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 58,
+                "n": 125,
+                "rate": 0.464,
+                "ci95": [
+                  0.379,
+                  0.5512
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 120,
+                "n": 125,
+                "rate": 0.96,
+                "ci95": [
+                  0.9098,
+                  0.9828
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 68,
+                "n": 120,
+                "rate": 0.5667,
+                "ci95": [
+                  0.4773,
+                  0.6519
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 110,
+            "n": 375,
+            "rate": 0.2933,
+            "ci95": [
+              0.2495,
+              0.3413
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 218,
+            "n": 375,
+            "rate": 0.5813,
+            "ci95": [
+              0.5308,
+              0.6302
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 144,
+            "n": 218,
+            "rate": 0.6606,
+            "ci95": [
+              0.5954,
+              0.7201
+            ]
+          },
+          "fold_thresholds": [
+            8118.0,
+            8896.389748,
+            4263.341877
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 13,
+                "n": 125,
+                "rate": 0.104,
+                "ci95": [
+                  0.0618,
+                  0.1698
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 93,
+                "n": 125,
+                "rate": 0.744,
+                "ci95": [
+                  0.661,
+                  0.8124
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 73,
+                "n": 93,
+                "rate": 0.7849,
+                "ci95": [
+                  0.691,
+                  0.8562
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 97,
+                "n": 125,
+                "rate": 0.776,
+                "ci95": [
+                  0.6953,
+                  0.8402
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 125,
+                "n": 125,
+                "rate": 1.0,
+                "ci95": [
+                  0.9702,
+                  1.0
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 71,
+                "n": 125,
+                "rate": 0.568,
+                "ci95": [
+                  0.4804,
+                  0.6515
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "robust_z_max": {
+      "alpha_0.05": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": [
+              0.0,
+              1.0
+            ]
+          },
+          "fold_thresholds": [
+            10000.0,
+            10000.0,
+            10000.0,
+            10000.0,
+            10000.0
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": [
+              0.0,
+              1.0
+            ]
+          },
+          "fold_thresholds": [
+            10000.0,
+            10000.0,
+            10000.0
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "alpha_0.10": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": [
+              0.0,
+              1.0
+            ]
+          },
+          "fold_thresholds": [
+            10000.0,
+            10000.0,
+            10000.0,
+            10000.0,
+            10000.0
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": [
+              0.0,
+              1.0
+            ]
+          },
+          "fold_thresholds": [
+            10000.0,
+            10000.0,
+            10000.0
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "alpha_0.20": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": [
+              0.0,
+              1.0
+            ]
+          },
+          "fold_thresholds": [
+            10000.0,
+            10000.0,
+            10000.0,
+            10000.0,
+            10000.0
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 0,
+            "n": 375,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0101
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 0,
+            "n": 0,
+            "rate": null,
+            "ci95": [
+              0.0,
+              1.0
+            ]
+          },
+          "fold_thresholds": [
+            10000.0,
+            10000.0,
+            10000.0
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 0,
+                "n": 125,
+                "rate": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0298
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 0,
+                "n": 0,
+                "rate": null,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "robust_z_faulty_mean_max": {
+      "alpha_0.05": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 17,
+            "n": 375,
+            "rate": 0.0453,
+            "ci95": [
+              0.0285,
+              0.0714
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 70,
+            "n": 375,
+            "rate": 0.1867,
+            "ci95": [
+              0.1505,
+              0.2292
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 41,
+            "n": 70,
+            "rate": 0.5857,
+            "ci95": [
+              0.4688,
+              0.6937
+            ]
+          },
+          "fold_thresholds": [
+            8625.0,
+            8888.888889,
+            8875.0,
+            8375.0,
+            8416.666667
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 1,
+                "n": 125,
+                "rate": 0.008,
+                "ci95": [
+                  0.0014,
+                  0.0439
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 7,
+                "n": 125,
+                "rate": 0.056,
+                "ci95": [
+                  0.0274,
+                  0.1111
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 2,
+                "n": 7,
+                "rate": 0.2857,
+                "ci95": [
+                  0.0822,
+                  0.6411
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 1,
+                "n": 125,
+                "rate": 0.008,
+                "ci95": [
+                  0.0014,
+                  0.0439
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 36,
+                "n": 125,
+                "rate": 0.288,
+                "ci95": [
+                  0.2159,
+                  0.3728
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 31,
+                "n": 36,
+                "rate": 0.8611,
+                "ci95": [
+                  0.7134,
+                  0.9392
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 15,
+                "n": 125,
+                "rate": 0.12,
+                "ci95": [
+                  0.0741,
+                  0.1886
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 27,
+                "n": 125,
+                "rate": 0.216,
+                "ci95": [
+                  0.1529,
+                  0.296
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 8,
+                "n": 27,
+                "rate": 0.2963,
+                "ci95": [
+                  0.1585,
+                  0.4848
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 57,
+            "n": 375,
+            "rate": 0.152,
+            "ci95": [
+              0.1192,
+              0.1919
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 93,
+            "n": 375,
+            "rate": 0.248,
+            "ci95": [
+              0.207,
+              0.2941
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 49,
+            "n": 93,
+            "rate": 0.5269,
+            "ci95": [
+              0.4264,
+              0.6253
+            ]
+          },
+          "fold_thresholds": [
+            9125.0,
+            9125.0,
+            2777.777778
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 1,
+                "n": 125,
+                "rate": 0.008,
+                "ci95": [
+                  0.0014,
+                  0.0439
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 6,
+                "n": 125,
+                "rate": 0.048,
+                "ci95": [
+                  0.0222,
+                  0.1008
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 2,
+                "n": 6,
+                "rate": 0.3333,
+                "ci95": [
+                  0.0968,
+                  0.7
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 1,
+                "n": 125,
+                "rate": 0.008,
+                "ci95": [
+                  0.0014,
+                  0.0439
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 22,
+                "n": 125,
+                "rate": 0.176,
+                "ci95": [
+                  0.1192,
+                  0.2521
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 19,
+                "n": 22,
+                "rate": 0.8636,
+                "ci95": [
+                  0.6667,
+                  0.9525
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 55,
+                "n": 125,
+                "rate": 0.44,
+                "ci95": [
+                  0.3561,
+                  0.5275
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 65,
+                "n": 125,
+                "rate": 0.52,
+                "ci95": [
+                  0.4331,
+                  0.6057
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 28,
+                "n": 65,
+                "rate": 0.4308,
+                "ci95": [
+                  0.3176,
+                  0.5517
+                ]
+              }
+            }
+          }
+        }
+      },
+      "alpha_0.10": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 38,
+            "n": 375,
+            "rate": 0.1013,
+            "ci95": [
+              0.0747,
+              0.136
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 119,
+            "n": 375,
+            "rate": 0.3173,
+            "ci95": [
+              0.2723,
+              0.3661
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 72,
+            "n": 119,
+            "rate": 0.605,
+            "ci95": [
+              0.5152,
+              0.6883
+            ]
+          },
+          "fold_thresholds": [
+            6708.333333,
+            6833.333333,
+            6833.333333,
+            6541.666667,
+            6541.666667
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 2,
+                "n": 125,
+                "rate": 0.016,
+                "ci95": [
+                  0.0044,
+                  0.0565
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 20,
+                "n": 125,
+                "rate": 0.16,
+                "ci95": [
+                  0.106,
+                  0.2342
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 9,
+                "n": 20,
+                "rate": 0.45,
+                "ci95": [
+                  0.2582,
+                  0.6579
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 3,
+                "n": 125,
+                "rate": 0.024,
+                "ci95": [
+                  0.0082,
+                  0.0682
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 58,
+                "n": 125,
+                "rate": 0.464,
+                "ci95": [
+                  0.379,
+                  0.5512
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 48,
+                "n": 58,
+                "rate": 0.8276,
+                "ci95": [
+                  0.7109,
+                  0.9036
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 33,
+                "n": 125,
+                "rate": 0.264,
+                "ci95": [
+                  0.1946,
+                  0.3475
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 41,
+                "n": 125,
+                "rate": 0.328,
+                "ci95": [
+                  0.2519,
+                  0.4144
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 15,
+                "n": 41,
+                "rate": 0.3659,
+                "ci95": [
+                  0.2359,
+                  0.5188
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 72,
+            "n": 375,
+            "rate": 0.192,
+            "ci95": [
+              0.1553,
+              0.2349
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 144,
+            "n": 375,
+            "rate": 0.384,
+            "ci95": [
+              0.3362,
+              0.4342
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 87,
+            "n": 144,
+            "rate": 0.6042,
+            "ci95": [
+              0.5226,
+              0.6803
+            ]
+          },
+          "fold_thresholds": [
+            8000.0,
+            8000.0,
+            1055.555556
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 1,
+                "n": 125,
+                "rate": 0.008,
+                "ci95": [
+                  0.0014,
+                  0.0439
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 11,
+                "n": 125,
+                "rate": 0.088,
+                "ci95": [
+                  0.0498,
+                  0.1507
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 5,
+                "n": 11,
+                "rate": 0.4545,
+                "ci95": [
+                  0.2127,
+                  0.7199
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 1,
+                "n": 125,
+                "rate": 0.008,
+                "ci95": [
+                  0.0014,
+                  0.0439
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 43,
+                "n": 125,
+                "rate": 0.344,
+                "ci95": [
+                  0.2665,
+                  0.4308
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 37,
+                "n": 43,
+                "rate": 0.8605,
+                "ci95": [
+                  0.7274,
+                  0.9344
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 70,
+                "n": 125,
+                "rate": 0.56,
+                "ci95": [
+                  0.4725,
+                  0.6439
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 90,
+                "n": 125,
+                "rate": 0.72,
+                "ci95": [
+                  0.6356,
+                  0.7912
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 45,
+                "n": 90,
+                "rate": 0.5,
+                "ci95": [
+                  0.3988,
+                  0.6012
+                ]
+              }
+            }
+          }
+        }
+      },
+      "alpha_0.20": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 73,
+            "n": 375,
+            "rate": 0.1947,
+            "ci95": [
+              0.1578,
+              0.2378
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 208,
+            "n": 375,
+            "rate": 0.5547,
+            "ci95": [
+              0.5041,
+              0.6042
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 138,
+            "n": 208,
+            "rate": 0.6635,
+            "ci95": [
+              0.5968,
+              0.7242
+            ]
+          },
+          "fold_thresholds": [
+            2541.666667,
+            2111.111111,
+            2555.555556,
+            1916.666667,
+            1944.444444
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 9,
+                "n": 125,
+                "rate": 0.072,
+                "ci95": [
+                  0.0383,
+                  0.1312
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 51,
+                "n": 125,
+                "rate": 0.408,
+                "ci95": [
+                  0.3258,
+                  0.4956
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 33,
+                "n": 51,
+                "rate": 0.6471,
+                "ci95": [
+                  0.5099,
+                  0.7637
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 6,
+                "n": 125,
+                "rate": 0.048,
+                "ci95": [
+                  0.0222,
+                  0.1008
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 85,
+                "n": 125,
+                "rate": 0.68,
+                "ci95": [
+                  0.5939,
+                  0.7554
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 73,
+                "n": 85,
+                "rate": 0.8588,
+                "ci95": [
+                  0.7693,
+                  0.9174
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 58,
+                "n": 125,
+                "rate": 0.464,
+                "ci95": [
+                  0.379,
+                  0.5512
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 72,
+                "n": 125,
+                "rate": 0.576,
+                "ci95": [
+                  0.4884,
+                  0.6591
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 32,
+                "n": 72,
+                "rate": 0.4444,
+                "ci95": [
+                  0.3354,
+                  0.5591
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 108,
+            "n": 375,
+            "rate": 0.288,
+            "ci95": [
+              0.2445,
+              0.3358
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 224,
+            "n": 375,
+            "rate": 0.5973,
+            "ci95": [
+              0.547,
+              0.6457
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 142,
+            "n": 224,
+            "rate": 0.6339,
+            "ci95": [
+              0.5691,
+              0.6943
+            ]
+          },
+          "fold_thresholds": [
+            4166.666667,
+            4541.666667,
+            176.79527
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 6,
+                "n": 125,
+                "rate": 0.048,
+                "ci95": [
+                  0.0222,
+                  0.1008
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 37,
+                "n": 125,
+                "rate": 0.296,
+                "ci95": [
+                  0.223,
+                  0.3811
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 20,
+                "n": 37,
+                "rate": 0.5405,
+                "ci95": [
+                  0.3838,
+                  0.6896
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 3,
+                "n": 125,
+                "rate": 0.024,
+                "ci95": [
+                  0.0082,
+                  0.0682
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 68,
+                "n": 125,
+                "rate": 0.544,
+                "ci95": [
+                  0.4567,
+                  0.6287
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 56,
+                "n": 68,
+                "rate": 0.8235,
+                "ci95": [
+                  0.7164,
+                  0.8961
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 99,
+                "n": 125,
+                "rate": 0.792,
+                "ci95": [
+                  0.7127,
+                  0.8539
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 119,
+                "n": 125,
+                "rate": 0.952,
+                "ci95": [
+                  0.8992,
+                  0.9778
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 66,
+                "n": 119,
+                "rate": 0.5546,
+                "ci95": [
+                  0.465,
+                  0.6408
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "faulty_tp_rate": {
+      "alpha_0.05": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 18,
+            "n": 375,
+            "rate": 0.048,
+            "ci95": [
+              0.0306,
+              0.0746
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 327,
+            "n": 375,
+            "rate": 0.872,
+            "ci95": [
+              0.8344,
+              0.9021
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 241,
+            "n": 327,
+            "rate": 0.737,
+            "ci95": [
+              0.6867,
+              0.7818
+            ]
+          },
+          "fold_thresholds": [
+            0.412037,
+            0.412037,
+            0.408333,
+            0.405556,
+            0.418519
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 6,
+                "n": 125,
+                "rate": 0.048,
+                "ci95": [
+                  0.0222,
+                  0.1008
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 92,
+                "n": 125,
+                "rate": 0.736,
+                "ci95": [
+                  0.6525,
+                  0.8054
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 70,
+                "n": 92,
+                "rate": 0.7609,
+                "ci95": [
+                  0.6644,
+                  0.8364
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 8,
+                "n": 125,
+                "rate": 0.064,
+                "ci95": [
+                  0.0328,
+                  0.1212
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 119,
+                "n": 125,
+                "rate": 0.952,
+                "ci95": [
+                  0.8992,
+                  0.9778
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 103,
+                "n": 119,
+                "rate": 0.8655,
+                "ci95": [
+                  0.7927,
+                  0.9155
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 4,
+                "n": 125,
+                "rate": 0.032,
+                "ci95": [
+                  0.0125,
+                  0.0794
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 116,
+                "n": 125,
+                "rate": 0.928,
+                "ci95": [
+                  0.8688,
+                  0.9617
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 68,
+                "n": 116,
+                "rate": 0.5862,
+                "ci95": [
+                  0.4952,
+                  0.6717
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 18,
+            "n": 375,
+            "rate": 0.048,
+            "ci95": [
+              0.0306,
+              0.0746
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 327,
+            "n": 375,
+            "rate": 0.872,
+            "ci95": [
+              0.8344,
+              0.9021
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 241,
+            "n": 327,
+            "rate": 0.737,
+            "ci95": [
+              0.6867,
+              0.7818
+            ]
+          },
+          "fold_thresholds": [
+            0.42037,
+            0.4,
+            0.42037
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 4,
+                "n": 125,
+                "rate": 0.032,
+                "ci95": [
+                  0.0125,
+                  0.0794
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 90,
+                "n": 125,
+                "rate": 0.72,
+                "ci95": [
+                  0.6356,
+                  0.7912
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 68,
+                "n": 90,
+                "rate": 0.7556,
+                "ci95": [
+                  0.6575,
+                  0.8327
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 10,
+                "n": 125,
+                "rate": 0.08,
+                "ci95": [
+                  0.044,
+                  0.141
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 121,
+                "n": 125,
+                "rate": 0.968,
+                "ci95": [
+                  0.9206,
+                  0.9875
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 105,
+                "n": 121,
+                "rate": 0.8678,
+                "ci95": [
+                  0.796,
+                  0.9169
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 4,
+                "n": 125,
+                "rate": 0.032,
+                "ci95": [
+                  0.0125,
+                  0.0794
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 116,
+                "n": 125,
+                "rate": 0.928,
+                "ci95": [
+                  0.8688,
+                  0.9617
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 68,
+                "n": 116,
+                "rate": 0.5862,
+                "ci95": [
+                  0.4952,
+                  0.6717
+                ]
+              }
+            }
+          }
+        }
+      },
+      "alpha_0.10": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 37,
+            "n": 375,
+            "rate": 0.0987,
+            "ci95": [
+              0.0724,
+              0.133
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 347,
+            "n": 375,
+            "rate": 0.9253,
+            "ci95": [
+              0.8942,
+              0.9478
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 259,
+            "n": 347,
+            "rate": 0.7464,
+            "ci95": [
+              0.6981,
+              0.7893
+            ]
+          },
+          "fold_thresholds": [
+            0.376389,
+            0.378472,
+            0.376389,
+            0.376852,
+            0.376852
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 8,
+                "n": 125,
+                "rate": 0.064,
+                "ci95": [
+                  0.0328,
+                  0.1212
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 108,
+                "n": 125,
+                "rate": 0.864,
+                "ci95": [
+                  0.793,
+                  0.9133
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 85,
+                "n": 108,
+                "rate": 0.787,
+                "ci95": [
+                  0.7007,
+                  0.8537
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 14,
+                "n": 125,
+                "rate": 0.112,
+                "ci95": [
+                  0.0679,
+                  0.1792
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 121,
+                "n": 125,
+                "rate": 0.968,
+                "ci95": [
+                  0.9206,
+                  0.9875
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 105,
+                "n": 121,
+                "rate": 0.8678,
+                "ci95": [
+                  0.796,
+                  0.9169
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 15,
+                "n": 125,
+                "rate": 0.12,
+                "ci95": [
+                  0.0741,
+                  0.1886
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 118,
+                "n": 125,
+                "rate": 0.944,
+                "ci95": [
+                  0.8889,
+                  0.9726
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 69,
+                "n": 118,
+                "rate": 0.5847,
+                "ci95": [
+                  0.4945,
+                  0.6696
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 38,
+            "n": 375,
+            "rate": 0.1013,
+            "ci95": [
+              0.0747,
+              0.136
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 348,
+            "n": 375,
+            "rate": 0.928,
+            "ci95": [
+              0.8973,
+              0.95
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 260,
+            "n": 348,
+            "rate": 0.7471,
+            "ci95": [
+              0.6989,
+              0.7899
+            ]
+          },
+          "fold_thresholds": [
+            0.386111,
+            0.376389,
+            0.371296
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 7,
+                "n": 125,
+                "rate": 0.056,
+                "ci95": [
+                  0.0274,
+                  0.1111
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 108,
+                "n": 125,
+                "rate": 0.864,
+                "ci95": [
+                  0.793,
+                  0.9133
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 85,
+                "n": 108,
+                "rate": 0.787,
+                "ci95": [
+                  0.7007,
+                  0.8537
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 14,
+                "n": 125,
+                "rate": 0.112,
+                "ci95": [
+                  0.0679,
+                  0.1792
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 121,
+                "n": 125,
+                "rate": 0.968,
+                "ci95": [
+                  0.9206,
+                  0.9875
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 105,
+                "n": 121,
+                "rate": 0.8678,
+                "ci95": [
+                  0.796,
+                  0.9169
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 17,
+                "n": 125,
+                "rate": 0.136,
+                "ci95": [
+                  0.0867,
+                  0.207
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 119,
+                "n": 125,
+                "rate": 0.952,
+                "ci95": [
+                  0.8992,
+                  0.9778
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 70,
+                "n": 119,
+                "rate": 0.5882,
+                "ci95": [
+                  0.4984,
+                  0.6726
+                ]
+              }
+            }
+          }
+        }
+      },
+      "alpha_0.20": {
+        "event_grouped_cv": {
+          "false_alarm_rate_no_fault": {
+            "count": 77,
+            "n": 375,
+            "rate": 0.2053,
+            "ci95": [
+              0.1675,
+              0.2491
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 360,
+            "n": 375,
+            "rate": 0.96,
+            "ci95": [
+              0.9351,
+              0.9756
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 265,
+            "n": 360,
+            "rate": 0.7361,
+            "ci95": [
+              0.6883,
+              0.779
+            ]
+          },
+          "fold_thresholds": [
+            0.331481,
+            0.332639,
+            0.327778,
+            0.327778,
+            0.331481
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 11,
+                "n": 125,
+                "rate": 0.088,
+                "ci95": [
+                  0.0498,
+                  0.1507
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 117,
+                "n": 125,
+                "rate": 0.936,
+                "ci95": [
+                  0.8788,
+                  0.9672
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 89,
+                "n": 117,
+                "rate": 0.7607,
+                "ci95": [
+                  0.6759,
+                  0.8289
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 24,
+                "n": 125,
+                "rate": 0.192,
+                "ci95": [
+                  0.1326,
+                  0.2698
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 124,
+                "n": 125,
+                "rate": 0.992,
+                "ci95": [
+                  0.9561,
+                  0.9986
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 106,
+                "n": 124,
+                "rate": 0.8548,
+                "ci95": [
+                  0.7822,
+                  0.9062
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 42,
+                "n": 125,
+                "rate": 0.336,
+                "ci95": [
+                  0.2592,
+                  0.4226
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 119,
+                "n": 125,
+                "rate": 0.952,
+                "ci95": [
+                  0.8992,
+                  0.9778
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 70,
+                "n": 119,
+                "rate": 0.5882,
+                "ci95": [
+                  0.4984,
+                  0.6726
+                ]
+              }
+            }
+          }
+        },
+        "leave_one_system_out": {
+          "false_alarm_rate_no_fault": {
+            "count": 97,
+            "n": 375,
+            "rate": 0.2587,
+            "ci95": [
+              0.217,
+              0.3053
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 357,
+            "n": 375,
+            "rate": 0.952,
+            "ci95": [
+              0.9254,
+              0.9694
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 263,
+            "n": 357,
+            "rate": 0.7367,
+            "ci95": [
+              0.6887,
+              0.7797
+            ]
+          },
+          "fold_thresholds": [
+            0.355556,
+            0.32963,
+            0.298148
+          ],
+          "by_system": {
+            "re1ob": {
+              "false_alarm_rate_no_fault": {
+                "count": 9,
+                "n": 125,
+                "rate": 0.072,
+                "ci95": [
+                  0.0383,
+                  0.1312
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 111,
+                "n": 125,
+                "rate": 0.888,
+                "ci95": [
+                  0.8208,
+                  0.9321
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 86,
+                "n": 111,
+                "rate": 0.7748,
+                "ci95": [
+                  0.6886,
+                  0.8425
+                ]
+              }
+            },
+            "re1ss": {
+              "false_alarm_rate_no_fault": {
+                "count": 25,
+                "n": 125,
+                "rate": 0.2,
+                "ci95": [
+                  0.1393,
+                  0.2786
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 124,
+                "n": 125,
+                "rate": 0.992,
+                "ci95": [
+                  0.9561,
+                  0.9986
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 106,
+                "n": 124,
+                "rate": 0.8548,
+                "ci95": [
+                  0.7822,
+                  0.9062
+                ]
+              }
+            },
+            "re1tt": {
+              "false_alarm_rate_no_fault": {
+                "count": 63,
+                "n": 125,
+                "rate": 0.504,
+                "ci95": [
+                  0.4175,
+                  0.5902
+                ]
+              },
+              "fault_detection_rate": {
+                "count": 122,
+                "n": 125,
+                "rate": 0.976,
+                "ci95": [
+                  0.9318,
+                  0.9918
+                ]
+              },
+              "top1_accuracy_when_answering": {
+                "count": 71,
+                "n": 122,
+                "rate": 0.582,
+                "ci95": [
+                  0.4933,
+                  0.6657
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "deployed_policy_after_fix": {
+    "event_grouped_cv": {
+      "false_alarm_rate_no_fault": {
+        "count": 14,
+        "n": 375,
+        "rate": 0.0373,
+        "ci95": [
+          0.0224,
+          0.0617
+        ]
+      },
+      "fault_detection_rate": {
+        "count": 150,
+        "n": 375,
+        "rate": 0.4,
+        "ci95": [
+          0.3517,
+          0.4504
+        ]
+      },
+      "top1_accuracy_when_answering": {
+        "count": 141,
+        "n": 150,
+        "rate": 0.94,
+        "ci95": [
+          0.8899,
+          0.9681
+        ]
+      },
+      "fold_thresholds": [
+        0.412037,
+        0.412037,
+        0.408333,
+        0.405556,
+        0.418519
+      ],
+      "by_system": {
+        "re1ob": {
+          "false_alarm_rate_no_fault": {
+            "count": 3,
+            "n": 125,
+            "rate": 0.024,
+            "ci95": [
+              0.0082,
+              0.0682
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 53,
+            "n": 125,
+            "rate": 0.424,
+            "ci95": [
+              0.3409,
+              0.5116
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 50,
+            "n": 53,
+            "rate": 0.9434,
+            "ci95": [
+              0.8463,
+              0.9806
+            ]
+          }
+        },
+        "re1ss": {
+          "false_alarm_rate_no_fault": {
+            "count": 7,
+            "n": 125,
+            "rate": 0.056,
+            "ci95": [
+              0.0274,
+              0.1111
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 56,
+            "n": 125,
+            "rate": 0.448,
+            "ci95": [
+              0.3637,
+              0.5354
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 54,
+            "n": 56,
+            "rate": 0.9643,
+            "ci95": [
+              0.8788,
+              0.9902
+            ]
+          }
+        },
+        "re1tt": {
+          "false_alarm_rate_no_fault": {
+            "count": 4,
+            "n": 125,
+            "rate": 0.032,
+            "ci95": [
+              0.0125,
+              0.0794
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 41,
+            "n": 125,
+            "rate": 0.328,
+            "ci95": [
+              0.2519,
+              0.4144
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 37,
+            "n": 41,
+            "rate": 0.9024,
+            "ci95": [
+              0.7745,
+              0.9614
+            ]
+          }
+        }
+      }
+    },
+    "leave_one_system_out": {
+      "false_alarm_rate_no_fault": {
+        "count": 14,
+        "n": 375,
+        "rate": 0.0373,
+        "ci95": [
+          0.0224,
+          0.0617
+        ]
+      },
+      "fault_detection_rate": {
+        "count": 151,
+        "n": 375,
+        "rate": 0.4027,
+        "ci95": [
+          0.3543,
+          0.453
+        ]
+      },
+      "top1_accuracy_when_answering": {
+        "count": 142,
+        "n": 151,
+        "rate": 0.9404,
+        "ci95": [
+          0.8906,
+          0.9683
+        ]
+      },
+      "fold_thresholds": [
+        0.42037,
+        0.4,
+        0.42037
+      ],
+      "by_system": {
+        "re1ob": {
+          "false_alarm_rate_no_fault": {
+            "count": 1,
+            "n": 125,
+            "rate": 0.008,
+            "ci95": [
+              0.0014,
+              0.0439
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 53,
+            "n": 125,
+            "rate": 0.424,
+            "ci95": [
+              0.3409,
+              0.5116
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 50,
+            "n": 53,
+            "rate": 0.9434,
+            "ci95": [
+              0.8463,
+              0.9806
+            ]
+          }
+        },
+        "re1ss": {
+          "false_alarm_rate_no_fault": {
+            "count": 9,
+            "n": 125,
+            "rate": 0.072,
+            "ci95": [
+              0.0383,
+              0.1312
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 57,
+            "n": 125,
+            "rate": 0.456,
+            "ci95": [
+              0.3713,
+              0.5433
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 55,
+            "n": 57,
+            "rate": 0.9649,
+            "ci95": [
+              0.8808,
+              0.9903
+            ]
+          }
+        },
+        "re1tt": {
+          "false_alarm_rate_no_fault": {
+            "count": 4,
+            "n": 125,
+            "rate": 0.032,
+            "ci95": [
+              0.0125,
+              0.0794
+            ]
+          },
+          "fault_detection_rate": {
+            "count": 41,
+            "n": 125,
+            "rate": 0.328,
+            "ci95": [
+              0.2519,
+              0.4144
+            ]
+          },
+          "top1_accuracy_when_answering": {
+            "count": 37,
+            "n": 41,
+            "rate": 0.9024,
+            "ci95": [
+              0.7745,
+              0.9614
+            ]
+          }
+        }
+      }
+    }
+  },
+  "served_multimodal_top1_when_answering": {
+    "metrics_within_healthy_range": {
+      "count": 62,
+      "n": 71,
+      "rate": 0.8732,
+      "ci95": [
+        0.7763,
+        0.9319
+      ]
+    },
+    "metrics_above_range": {
+      "count": 248,
+      "n": 261,
+      "rate": 0.9502,
+      "ci95": [
+        0.9167,
+        0.9707
+      ]
+    }
+  },
+  "pooled_thresholds": {
+    "cusum_max": {
+      "alpha_0.05": 11632.5,
+      "alpha_0.10": 9949.5,
+      "alpha_0.20": 7623.0
+    },
+    "robust_z_max": {
+      "alpha_0.05": 10000.0,
+      "alpha_0.10": 10000.0,
+      "alpha_0.20": 10000.0
+    },
+    "robust_z_faulty_mean_max": {
+      "alpha_0.05": 8625.0,
+      "alpha_0.10": 6790.476190476191,
+      "alpha_0.20": 2111.1111111111113
+    },
+    "faulty_tp_rate": {
+      "alpha_0.05": 0.41203703703703703,
+      "alpha_0.10": 0.3768518518518518,
+      "alpha_0.20": 0.3296296296296296
+    }
+  },
+  "placebo_quantiles": {
+    "cusum_max": {
+      "0.1": 766.9515,
+      "0.5": 3237.7472,
+      "0.9": 9810.9,
+      "0.95": 11632.5
+    },
+    "robust_z_max": {
+      "0.1": 31.5887,
+      "0.5": 278.9019,
+      "0.9": 10000.0,
+      "0.95": 10000.0
+    },
+    "robust_z_faulty_mean_max": {
+      "0.1": 6.8731,
+      "0.5": 55.9078,
+      "0.9": 6647.2222,
+      "0.95": 8425.0
+    },
+    "faulty_tp_rate": {
+      "0.1": 0.1517,
+      "0.5": 0.2432,
+      "0.9": 0.3764,
+      "0.95": 0.4069
+    }
+  },
+  "runtime_seconds": 44.4
+}

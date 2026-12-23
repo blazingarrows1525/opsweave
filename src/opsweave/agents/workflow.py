@@ -1,4 +1,4 @@
-"""Bounded 18-node LangGraph investigation workflow (Section 13)."""
+"""Bounded 19-node LangGraph investigation workflow (Section 13)."""
 
 from __future__ import annotations
 
@@ -8,13 +8,18 @@ from typing import Any
 
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
 
 from opsweave.agents.state import GRAPH_VERSION, InvestigationReport, InvestigationState, NodeTiming
 from opsweave.common.security import sha256_bytes
 from opsweave.llm.provider import DeterministicGroundedSynthesizer, HypothesisSynthesizer
 from opsweave.retrieval.hybrid import HybridKnowledgeIndex
 from opsweave.schemas.multimodal import EvidenceItem, SufficiencyDecision, VerifiedClaim
-from opsweave.verification.verifier import evaluate_evidence_sufficiency, verify_claim
+from opsweave.verification.verifier import (
+    HEALTHY_EXCEEDANCE_THRESHOLD,
+    evaluate_evidence_sufficiency,
+    verify_claim,
+)
 
 
 def _timed(
@@ -29,6 +34,50 @@ def _timed(
         ).model_dump(mode="json")
     )
     return timings
+
+
+def compose_report(state: InvestigationState) -> InvestigationReport:
+    """Build the report contract from graph state (also used for reports awaiting review)."""
+    hyp = state.get("hypotheses") or {}
+    tw = state.get("time_window") or {}
+    decision = SufficiencyDecision.model_validate(state["sufficiency_decision"])
+    return InvestigationReport(
+        investigation_id=str(state.get("investigation_id", "inv:unknown")),
+        incident_id=str(state.get("incident_id", "unknown")),
+        system_id=str(state.get("system_id", "unknown")),
+        environment=str(state.get("environment", "benchmark_rcaeval")),
+        time_window_start_utc=tw.get("start_utc"),
+        time_window_end_utc=tw.get("end_utc"),
+        summary=str(hyp.get("summary_text", "")),
+        status=decision.status,
+        abstention_reason=state.get("abstention_reason"),
+        human_review_status=str(state.get("human_review_status", "not_required")),
+        human_review_notes=str(state.get("human_review_notes", "")),
+        data_availability=list(state.get("available_modalities", [])),
+        data_quality_warnings=list(state.get("warnings", [])),
+        ranked_candidates=list(state.get("ranked_candidates", [])),
+        timeline_events=list(state.get("timeline_events", [])),
+        dependency_edges=list((state.get("service_topology") or {}).get("edges", [])),
+        evidence_items=[EvidenceItem.model_validate(d) for d in state.get("evidence_pack", [])],
+        historical_matches=[
+            EvidenceItem.model_validate(d) for d in state.get("retrieved_incidents", [])
+        ],
+        runbook_references=[
+            EvidenceItem.model_validate(d) for d in state.get("retrieved_runbooks", [])
+        ],
+        verified_claims=[
+            VerifiedClaim.model_validate(d) for d in state.get("verification_results", [])
+        ],
+        sufficiency=decision,
+        read_only_next_checks=list(hyp.get("read_only_next_checks", [])),
+        provider_name=str(hyp.get("provider_name", "deterministic")),
+        model_id=str(hyp.get("model_id", "deterministic_grounded_v1")),
+        graph_version=GRAPH_VERSION,
+        created_at_utc=datetime.now(tz=UTC).isoformat().replace("+00:00", "Z"),
+        node_timings=[NodeTiming.model_validate(t) for t in state.get("node_timings", [])],
+        errors=list(state.get("errors", [])),
+        warnings=list(state.get("warnings", [])),
+    )
 
 
 def build_investigation_graph(
@@ -188,6 +237,7 @@ def build_investigation_graph(
         # Construct typed EvidenceItems strictly from supplied modality observations
         ev_pack: list[dict[str, Any]] = []
         inc_id = str(state.get("incident_id", "UNKNOWN"))
+        tw = state.get("time_window") or {}
         for mod_key, ev_type in (
             ("metric_analysis", "metric_anomaly"),
             ("log_analysis", "log_anomaly"),
@@ -208,6 +258,8 @@ def build_investigation_graph(
                     evidence_type=ev_type,  # type: ignore[arg-type]
                     source_uri=sref.split("#", 1)[0],
                     exact_locator=sref,
+                    time_window_start_utc=tw.get("start_utc"),  # type: ignore[arg-type]
+                    time_window_end_utc=tw.get("end_utc"),  # type: ignore[arg-type]
                     service_ids=[svc],
                     summary=summary,
                     structured_facts={"score": float(item.get("score", 0.0))},
@@ -346,6 +398,7 @@ def build_investigation_graph(
                     cited_evidence_ids=list(raw_claim.get("cited_evidence_ids", [])),
                     evidence_index=ev_index,
                     expected_service_id=raw_claim.get("expected_service_id"),
+                    expected_incident_id=str(state.get("incident_id", "UNKNOWN")),
                 )
             else:
                 # E9 ablation: bypass claim verification to measure unsupported-claim exposure
@@ -378,6 +431,18 @@ def build_investigation_graph(
         top_svc = cands[0][0] if cands else None
         ev_items = state.get("evidence_pack", [])
         supporting_cnt = sum(1 for e in ev_items if top_svc and top_svc in e.get("service_ids", []))
+        ranked = state.get("ranked_candidates", [])
+        calibrated = bool(ranked and ranked[0].get("score_is_probability", False))
+        raw_exceedance = (state.get("signal_summary_input") or {}).get("incident_exceedance")
+        exceedance = float(raw_exceedance) if raw_exceedance is not None else None
+        warnings = list(state.get("warnings", []))
+        if exceedance is None:
+            warnings.append("incident_exceedance_unavailable:healthy_window_check_skipped")
+        elif calibrated and exceedance <= HEALTHY_EXCEEDANCE_THRESHOLD:
+            warnings.append(
+                f"metrics_within_healthy_range:{exceedance:.4f}<={HEALTHY_EXCEEDANCE_THRESHOLD:.4f}"
+                ":conclusion_rests_on_logs_and_traces"
+            )
         decision = evaluate_evidence_sufficiency(
             ranked_candidates=cands,
             modalities_present=list(state.get("available_modalities", [])),
@@ -388,6 +453,8 @@ def build_investigation_graph(
             min_top_score=float(policy.get("min_top_score", 0.35)),
             min_margin=float(policy.get("min_margin", 0.10)),
             min_modalities=int(policy.get("min_modalities", 1)),
+            incident_exceedance=exceedance,
+            score_is_calibrated=calibrated,
         )
         return {
             "sufficiency_decision": decision.model_dump(mode="json"),
@@ -395,6 +462,7 @@ def build_investigation_graph(
             "abstention_reason": "; ".join(decision.reasons)
             if decision.status != "SUPPORTED_HYPOTHESIS"
             else None,
+            "warnings": list(dict.fromkeys(warnings)),
             "node_timings": _timed(state, "sufficiency_gate", t0),
         }
 
@@ -407,54 +475,35 @@ def build_investigation_graph(
 
     def human_review(state: InvestigationState) -> dict[str, Any]:
         t0 = time.perf_counter()
-        return {
-            "human_review_status": "awaiting_analyst_review",
+        if not state.get("require_human_review", False):
+            # Conflicting or unusable evidence: already an abstention, flagged for follow-up.
+            return {
+                "human_review_status": "recommended",
+                "node_timings": _timed(state, "human_review", t0),
+            }
+        # Pauses here until Command(resume=...). The node re-runs from its start on resume.
+        verdict = interrupt({"question": "approve_or_reject_report"})
+        notes = str(verdict.get("notes", ""))
+        update: dict[str, Any] = {
+            "human_review_status": "approved" if verdict["approved"] else "rejected",
+            "human_review_notes": notes,
             "node_timings": _timed(state, "human_review", t0),
         }
+        if not verdict["approved"]:
+            # Rejection always withdraws the hypothesis; approval never upgrades an abstention.
+            reason = "rejected_by_analyst"
+            decision = SufficiencyDecision.model_validate(state["sufficiency_decision"])
+            update["sufficiency_decision"] = decision.model_copy(
+                update={"status": "INSUFFICIENT_EVIDENCE", "reasons": [*decision.reasons, reason]}
+            ).model_dump(mode="json")
+            update["abstention_status"] = "INSUFFICIENT_EVIDENCE"
+            update["abstention_reason"] = reason
+        return update
 
     def report_builder(state: InvestigationState) -> dict[str, Any]:
         t0 = time.perf_counter()
-        hyp = state.get("hypotheses") or {}
-        tw = state.get("time_window") or {}
-        decision = SufficiencyDecision.model_validate(state["sufficiency_decision"])
-        report = InvestigationReport(
-            investigation_id=str(state.get("investigation_id", "inv:unknown")),
-            incident_id=str(state.get("incident_id", "unknown")),
-            system_id=str(state.get("system_id", "unknown")),
-            environment=str(state.get("environment", "benchmark_rcaeval")),
-            time_window_start_utc=tw.get("start_utc"),
-            time_window_end_utc=tw.get("end_utc"),
-            summary=str(hyp.get("summary_text", "")),
-            status=decision.status,
-            abstention_reason=state.get("abstention_reason"),
-            human_review_status=str(state.get("human_review_status", "not_required")),
-            data_availability=list(state.get("available_modalities", [])),
-            data_quality_warnings=list(state.get("warnings", [])),
-            ranked_candidates=list(state.get("ranked_candidates", [])),
-            timeline_events=list(state.get("timeline_events", [])),
-            dependency_edges=list((state.get("service_topology") or {}).get("edges", [])),
-            evidence_items=[EvidenceItem.model_validate(d) for d in state.get("evidence_pack", [])],
-            historical_matches=[
-                EvidenceItem.model_validate(d) for d in state.get("retrieved_incidents", [])
-            ],
-            runbook_references=[
-                EvidenceItem.model_validate(d) for d in state.get("retrieved_runbooks", [])
-            ],
-            verified_claims=[
-                VerifiedClaim.model_validate(d) for d in state.get("verification_results", [])
-            ],
-            sufficiency=decision,
-            read_only_next_checks=list(hyp.get("read_only_next_checks", [])),
-            provider_name=str(hyp.get("provider_name", "deterministic")),
-            model_id=str(hyp.get("model_id", "deterministic_grounded_v1")),
-            graph_version=GRAPH_VERSION,
-            created_at_utc=datetime.now(tz=UTC).isoformat().replace("+00:00", "Z"),
-            node_timings=[NodeTiming.model_validate(t) for t in state.get("node_timings", [])],
-            errors=list(state.get("errors", [])),
-            warnings=list(state.get("warnings", [])),
-        )
         return {
-            "report": report.model_dump(mode="json"),
+            "report": compose_report(state).model_dump(mode="json"),
             "node_timings": _timed(state, "report_builder", t0),
         }
 

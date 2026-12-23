@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from opsweave.common.redaction import detect_prompt_injection_signals, redact_sensitive_text
+from opsweave.metrics.detectors import exceedance_counts
 
 
 def _read_table(path: Path) -> pd.DataFrame:
@@ -52,13 +53,32 @@ def _split_service_metric(col: str) -> tuple[str, str]:
     return col.strip(), "value"
 
 
+def _split_windows(vals: np.ndarray, baseline_len: int) -> tuple[np.ndarray, np.ndarray]:
+    """Split into finite baseline and post-alert samples. A gap stays a gap, never a zero."""
+    b_end = max(2, min(baseline_len, len(vals) - 2))
+    base, post = vals[:b_end], vals[b_end:]
+    return base[np.isfinite(base)], post[np.isfinite(post)]
+
+
+def merge_exceedance(
+    counts: dict[str, tuple[int, int]], service_id: str, vals: np.ndarray, baseline_len: int
+) -> None:
+    """Accumulate post-alert exceedance counts for ``service_id`` across its metrics."""
+    base, post = _split_windows(vals, baseline_len)
+    hit, n = exceedance_counts(base, post) if len(base) >= 2 else (0, 0)
+    prev_hit, prev_n = counts.get(service_id, (0, 0))
+    counts[service_id] = (prev_hit + hit, prev_n + n)
+
+
+def max_exceedance(counts: dict[str, tuple[int, int]]) -> float | None:
+    rates = [hit / n for hit, n in counts.values() if n]
+    return max(rates) if rates else None
+
+
 def _service_cusum(vals: np.ndarray, baseline_len: int) -> tuple[float, float]:
-    clean = np.nan_to_num(vals, nan=0.0, posinf=0.0, neginf=0.0)
-    if len(clean) < 4:
+    base, post = _split_windows(vals, baseline_len)
+    if len(base) < 2 or len(post) < 2:
         return 0.0, 0.0
-    b_end = max(2, min(baseline_len, len(clean) - 2))
-    base = clean[:b_end]
-    post = clean[b_end:]
     med = float(np.median(base))
     mad = float(np.median(np.abs(base - med)))
     scale = max(1.4826 * mad, float(np.std(base)), 1e-6)
@@ -103,11 +123,13 @@ def build_signal_input_from_files(
 
     metric_cols = [c for c in mdf.columns if c not in (time_col, "_t")]
     svc_metrics: dict[str, tuple[float, float]] = {}
+    exceedance: dict[str, tuple[int, int]] = {}
     for col in metric_cols:
         svc, _mname = _split_service_metric(str(col))
         svc_id = f"{system_id}:{svc}" if ":" not in svc else svc
         vals = pd.to_numeric(mdf[col], errors="coerce").to_numpy(dtype="float64")
         c_max, e_max = _service_cusum(vals, baseline_len)
+        merge_exceedance(exceedance, svc_id, vals, baseline_len)
         prev_c, prev_e = svc_metrics.get(svc_id, (0.0, 0.0))
         svc_metrics[svc_id] = (max(prev_c, c_max), max(prev_e, e_max))
 
@@ -248,6 +270,7 @@ def build_signal_input_from_files(
     return {
         "available_modalities": mods,
         "ranked_candidates": ranked,
+        "incident_exceedance": max_exceedance(exceedance),
         "metrics": {"available": "metrics" in mods, "top_services": m_top},
         "logs": {"available": "logs" in mods, "top_services": l_top},
         "traces": {"available": "traces" in mods, "top_services": t_top},
