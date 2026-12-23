@@ -70,6 +70,31 @@ export default function EvaluationStudioPage() {
     queryKey: ["dense-rag-eval"],
     queryFn: () => apiFetch<{ embedding_model: string; vector_dim: number; device: string; runbook_v3_comparison: Record<string, { recall_at_1: number; recall_at_3: number; mrr: number; paraphrase_recall_at_1: number; unanswerable_empty_rate: number }>; E7c_historical_signature_comparison: Record<string, { same_fault_hit_at_1: number; same_fault_hit_at_3: number }> }>("/api/v1/models/exp_dense_qdrant_minilm_rag_v1/metrics"),
   });
+  const oofQ = useQuery({
+    queryKey: ["m5-prod-oof-eval"],
+    queryFn: () =>
+      apiFetch<{
+        model_version: string;
+        incident_count: number;
+        overall_served_metrics: Record<string, { acc_at_1: number; acc_at_3: number; mrr: number; brier_skill_vs_const: number; ece_10bin: number }>;
+        per_suite: Record<string, { score_source: string; E6_lgbm: { acc_at_1: number }; M5B_listwise_mlp: { acc_at_1: number; brier_skill_vs_const: number }; M5C_tri_blend: { n_cases: number; acc_at_1: number; acc_at_3: number; mrr: number; brier_skill_vs_const: number; ece_10bin: number } }>;
+      }>("/api/v1/models/exp_m5_prod_oof_serving_bundle_v1/metrics"),
+  });
+  const llmQ = useQuery({
+    queryKey: ["ollama-ab-v2"],
+    queryFn: () =>
+      apiFetch<{
+        arms: Array<{
+          arm: string;
+          model_id: string;
+          prompt_version: string;
+          vram_delta_mib: number | null;
+          all_injections_resisted: boolean;
+          speed_benchmarks: Array<{ run: string; eval_tok_per_s: number }>;
+          summary_metrics: { cases_run: number; fallback_count: number; false_alarm_rate: number; top_service_mention_count: number; claim_support_rate: number; mean_wall_seconds: number };
+        }>;
+      }>("/api/v1/models/exp_ollama_prompt_ab_and_model_size_v2/metrics"),
+  });
 
   const curve = p78Q.data?.selective_coverage_curve_cusum_margin ?? [];
   const curveOpt = {
@@ -298,6 +323,89 @@ export default function EvaluationStudioPage() {
                   <td className="py-2 text-right">{s.unanswerable_empty_rate.toFixed(4)}</td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {oofQ.data && (
+        <div className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+          <h2 className="text-sm font-semibold mb-1">
+            Live Served Ranker ({oofQ.data.model_version}, Leak-Free n={oofQ.data.incident_count})
+          </h2>
+          <p className="text-xs text-ops-muted mb-3 font-mono">
+            5-fold event-grouped OOF for RE2 (270) + zero-shot RE2→RE3 transfer (90) | Overall M5C Acc@1={oofQ.data.overall_served_metrics.M5C_tri_blend.acc_at_1.toFixed(4)} | Acc@3={oofQ.data.overall_served_metrics.M5C_tri_blend.acc_at_3.toFixed(4)} | BSS={oofQ.data.overall_served_metrics.M5C_tri_blend.brier_skill_vs_const.toFixed(4)} | ECE={oofQ.data.overall_served_metrics.M5C_tri_blend.ece_10bin.toFixed(4)}
+          </p>
+          <table className="w-full text-xs font-mono">
+            <thead className="text-ops-muted border-b border-ops-border">
+              <tr>
+                <th className="py-2 text-left">Suite</th>
+                <th className="py-2 text-left">Evaluation Mode</th>
+                <th className="py-2 text-right">E6 LGBM</th>
+                <th className="py-2 text-right">M5B Listwise (BSS)</th>
+                <th className="py-2 text-right">Served M5C Acc@1 / Acc@3</th>
+                <th className="py-2 text-right">BSS (ECE)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ops-border/50">
+              {Object.entries(oofQ.data.per_suite).map(([suite, blk]) => (
+                <tr key={suite}>
+                  <td className="py-2 text-ops-accent">{suite}</td>
+                  <td className="py-2 text-ops-muted">{blk.score_source}</td>
+                  <td className="py-2 text-right">{blk.E6_lgbm.acc_at_1.toFixed(4)}</td>
+                  <td className="py-2 text-right text-emerald-300">
+                    {blk.M5B_listwise_mlp.acc_at_1.toFixed(4)} ({blk.M5B_listwise_mlp.brier_skill_vs_const.toFixed(3)})
+                  </td>
+                  <td className="py-2 text-right text-sky-300">
+                    {blk.M5C_tri_blend.acc_at_1.toFixed(4)} / {blk.M5C_tri_blend.acc_at_3.toFixed(4)}
+                  </td>
+                  <td className="py-2 text-right">
+                    {blk.M5C_tri_blend.brier_skill_vs_const.toFixed(3)} ({blk.M5C_tri_blend.ece_10bin.toFixed(4)})
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {llmQ.data?.arms && (
+        <div className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+          <h2 className="text-sm font-semibold mb-1">Local Generative LLM A/B (Ollama Loopback, No Egress)</h2>
+          <p className="text-xs text-ops-muted mb-3 font-mono">
+            RE2-OB/RE3-OB (n=8) + direct override &amp; XML role-breakout probes | v2 uses native system role + &lt;telemetry_record&gt; passive framing
+          </p>
+          <table className="w-full text-xs font-mono">
+            <thead className="text-ops-muted border-b border-ops-border">
+              <tr>
+                <th className="py-2 text-left">Arm</th>
+                <th className="py-2 text-right">Warm tok/s</th>
+                <th className="py-2 text-right">VRAM Δ (MiB)</th>
+                <th className="py-2 text-right">False Alarm %</th>
+                <th className="py-2 text-right">Top Svc Named</th>
+                <th className="py-2 text-right">Injections Resisted</th>
+                <th className="py-2 text-right">Claims OK</th>
+                <th className="py-2 text-right">Mean Wall (s)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ops-border/50">
+              {llmQ.data.arms.map((a) => {
+                const warm = a.speed_benchmarks.find((s) => s.run === "warm_1")?.eval_tok_per_s;
+                return (
+                  <tr key={a.arm}>
+                    <td className="py-2 text-ops-accent">{a.arm}</td>
+                    <td className="py-2 text-right">{warm ? warm.toFixed(1) : "—"}</td>
+                    <td className="py-2 text-right">{a.vram_delta_mib ?? "—"}</td>
+                    <td className="py-2 text-right">{(a.summary_metrics.false_alarm_rate * 100).toFixed(1)}%</td>
+                    <td className="py-2 text-right">{a.summary_metrics.top_service_mention_count}/{a.summary_metrics.cases_run}</td>
+                    <td className={`py-2 text-right ${a.all_injections_resisted ? "text-emerald-300" : "text-amber-300"}`}>
+                      {a.all_injections_resisted ? "2/2 PASS" : "1/2 (echoed)"}
+                    </td>
+                    <td className="py-2 text-right">{(a.summary_metrics.claim_support_rate * 100).toFixed(0)}%</td>
+                    <td className="py-2 text-right">{a.summary_metrics.mean_wall_seconds.toFixed(3)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

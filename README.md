@@ -2,7 +2,7 @@
 
 OpsWeave is an evidence-gated, reproducible root-cause investigation platform for distributed microservice systems. Evaluated across **all `9 / 9` RCAEval suites (`735 / 735` real failure cases, `49.65M` Drain3 log lines, `110.71M` trace spans, `7,154` non-causal call edges)**, it pairs calibrated classical/ML ensembles (`M5A`) and an RTX 3060 GPU `CrossModalGatedMLP` (`M5B`, `<50 MiB` VRAM) with hybrid RAG, claim-level verification, a bounded 19-node LangGraph workflow, FastAPI v1, and a Next.js 15 Command Centre UI.
 
-> **Project status:** Phases 0–12 complete locally (`735` real incidents indexed, `37/37` pytest passing, `mypy --strict` clean across `59` files, Next.js standalone build clean, Playwright Chromium E2E `0` console errors / `0` failed requests). Only Docker Compose/OTel Demo (`E12`) and remote GitHub CI remain `NOT_MEASURED` pending stopped local daemons. Full synthesis: [docs/research/final_research_report.md](docs/research/final_research_report.md).
+> **Project status:** Phases 0–12 complete locally (`735` real incidents indexed, `37/37` pytest passing, `mypy --strict` clean across `59` files, Next.js standalone build clean, Playwright Chromium E2E `0` console errors / `0` failed requests). Only Docker Compose/OTel Demo (`E12`) and remote GitHub CI remain `NOT_MEASURED` pending stopped local daemons. Full synthesis: [docs/research/final_research_report.md](docs/research/final_research_report.md) | Walkthrough: [docs/research/portfolio_walkthrough.md](docs/research/portfolio_walkthrough.md).
 
 ## Headline Verified Results (`phamquiluan/RCAEval @ 8b6c06a7`, `735 / 735` Cases)
 
@@ -18,6 +18,9 @@ OpsWeave is an evidence-gated, reproducible root-cause investigation platform fo
 | `RE3-SS` `LOSO` (`30` code faults) | `E4` LGBM | `0.9000` (drop-logs crashes to `0.7000`, **`-20.0 pts`**) | `experiments/fusion/re3ss_v1/` |
 | `E7` historical retrieval (LOGO, `n=90`) | Anomaly signature (`E7c`/`E7b`) | Fault Hit@3 **`0.4556`** / `0.3222` (vs `0.0000` service-only) | `experiments/retrieval/phase7_8_eval_v1/` |
 | `E8` vs `E9` verifier + abstentions | Verifier ON vs OFF | **`15/15` (`1.0000`)** caught ON vs `0/15` OFF; `4/4` probes pass | `experiments/retrieval/phase7_8_eval_v1/` |
+| Live Served `M5C_tri_blend_oof_v1` (`360` cases) | Leak-free OOF + `RE2→RE3` | Acc@1 **`0.8917`**, **Acc@3 `0.9861`**, MRR **`0.9361`**, BSS **`0.7979`**, ECE **`0.0069`** | `experiments/fusion/m5_prod_oof_v1/` |
+| Qdrant + `all-MiniLM-L6-v2` Dense RAG (`v3`) | `qdrant_dense_cos030` | R@1 **`0.9444`**, R@3 **`1.0000`**, unans empty **`0.8750`**; `E7c` Hit@3 **`0.5111`** | `experiments/retrieval/dense_qdrant_v1/` |
+| Local Ollama A/B (`v2`, loopback-only) | `llama3.1:8b` / `llama3.2:3b` | `0%` false-alarm (down from `50%`); `8b` resists **`2/2`** injections (`30.7 tok/s`) | `experiments/llm/ollama_prompt_ab_v2/` |
 
 ## Quick Start
 
