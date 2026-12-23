@@ -79,6 +79,7 @@ export default function TopologyPage() {
         action={
           listQ.data && listQ.data.items.length > 0 ? (
             <select
+              aria-label="Investigation"
               value={activeId}
               onChange={(e) => setSelected(e.target.value)}
               className="rounded bg-ops-panel border border-ops-border px-3 py-1.5 text-xs font-mono"
@@ -100,7 +101,7 @@ export default function TopologyPage() {
       />
       {activeId && edges.length > 0 && (
         <div className="h-[520px] rounded-lg border border-ops-border bg-ops-panel overflow-hidden">
-          <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: 0.22 }}>
+          <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: "9%" }} forceColorMode="light">
             <Background color="#233046" gap={20} />
             <Controls />
           </ReactFlow>

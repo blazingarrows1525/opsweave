@@ -40,6 +40,7 @@ export default function EvidencePage() {
         action={
           listQ.data && listQ.data.items.length > 0 ? (
             <select
+              aria-label="Investigation"
               value={activeId}
               onChange={(e) => setSelected(e.target.value)}
               className="rounded bg-ops-panel border border-ops-border px-3 py-1.5 text-xs font-mono"

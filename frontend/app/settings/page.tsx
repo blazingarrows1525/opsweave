@@ -32,17 +32,19 @@ export default function SettingsPage() {
       />
       <div className="rounded-lg border border-ops-border bg-ops-panel p-5 space-y-4 mb-6">
         <div>
-          <label className="block text-xs text-ops-muted mb-1">FastAPI Base URL</label>
+          <label htmlFor="api-base-url" className="block text-xs text-ops-muted mb-1">FastAPI Base URL</label>
           <input
+            id="api-base-url"
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
             className="w-full rounded bg-ops-panelAlt border border-ops-border px-3 py-2 text-sm font-mono"
           />
         </div>
         <div>
-          <label className="block text-xs text-ops-muted mb-1">Optional X-API-Key (for RBAC-enforced deployments)</label>
+          <label htmlFor="api-key" className="block text-xs text-ops-muted mb-1">Optional X-API-Key (for RBAC-enforced deployments)</label>
           <input
             type="password"
+            id="api-key"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
             placeholder="Kept in memory only"

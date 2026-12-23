@@ -54,7 +54,7 @@ export default function ModelsPage() {
         </div>
       )}
       {listQ.data && (
-        <div className="rounded-lg border border-ops-border bg-ops-panel overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel overflow-x-auto">
           <table className="w-full text-xs font-mono">
             <thead className="text-ops-muted border-b border-ops-border">
               <tr>

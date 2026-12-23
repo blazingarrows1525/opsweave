@@ -91,7 +91,7 @@ export default function IncidentsPage() {
       />
 
       {q.data && q.data.items.length > 0 && (
-        <div className="rounded-lg border border-ops-border bg-ops-panel overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-ops-muted border-b border-ops-border">
               <tr>

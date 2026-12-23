@@ -1,8 +1,9 @@
+// globals.css declares the CSS layer order, so it must load before React Flow's styles.
+import "./globals.css";
 import "@xyflow/react/dist/style.css";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
 import { Providers } from "@/components/providers";
-import "./globals.css";
 
 export const metadata: Metadata = {
   title: "OpsWeave — Evidence-Gated Incident Intelligence",

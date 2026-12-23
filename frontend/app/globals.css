@@ -1,4 +1,8 @@
-@tailwind base;
+/* React Flow 13 ships its styles in `@layer xyflow`; an unlayered Tailwind reset would override them. */
+@layer tailwind-base, xyflow;
+@layer tailwind-base {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 

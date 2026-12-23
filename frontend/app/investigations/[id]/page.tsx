@@ -350,6 +350,7 @@ export default function InvestigationWorkspacePage() {
             <h2 className="text-sm font-semibold mb-3">Submit Analyst Feedback</h2>
             <div className="flex flex-wrap gap-3 items-start">
               <select
+                aria-label="Verdict"
                 value={verdict}
                 onChange={(e) => setVerdict(e.target.value as "confirmed" | "rejected" | "inconclusive")}
                 className="rounded bg-ops-panelAlt border border-ops-border px-3 py-1.5 text-xs"
@@ -362,6 +363,7 @@ export default function InvestigationWorkspacePage() {
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
+                aria-label="Analyst rationale"
                 placeholder="Optional analyst rationale..."
                 className="flex-1 min-w-[200px] rounded bg-ops-panelAlt border border-ops-border px-3 py-1.5 text-xs"
               />

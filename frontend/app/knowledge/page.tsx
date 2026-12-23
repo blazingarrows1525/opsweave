@@ -37,9 +37,11 @@ export default function KnowledgePage() {
           value={queryInput}
           onChange={(e) => setQueryInput(e.target.value)}
           className="flex-1 min-w-[240px] rounded-md bg-ops-panel border border-ops-border px-3 py-2 text-sm"
+          aria-label="Search knowledge"
           placeholder="Search runbooks or historical incidents..."
         />
         <select
+          aria-label="Search method"
           value={method}
           onChange={(e) => setMethod(e.target.value)}
           className="rounded-md bg-ops-panel border border-ops-border px-3 py-2 text-sm font-mono"
