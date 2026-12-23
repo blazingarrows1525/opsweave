@@ -88,7 +88,7 @@ All metrics below come verbatim from tracked `experiments/*/results.json` artefa
 ## 7. Generative Synthesis Engine (`OllamaLocalProvider` & `DeterministicGroundedSynthesizer`)
 
 - **Active Engine:** `DeterministicGroundedSynthesizer` (`100%` reproducible, zero remote egress).
-- **Local Generative LLM (`Qwen`/`Llama` via Ollama):** **`NOT_MEASURED`** — Ollama server was stopped; loopback-only adapter (`OPSWEAVE_ALLOW_REMOTE_LLM=false`) is wired and tested.
+- **Local Generative LLM (`llama3.2:3b` via loopback Ollama `0.40.14`):** **Verified** (`experiments/llm/ollama_llama32_3b_v1/results.json`, `sha256 = e0271dd1865bdc02...`): **`127.00–128.65 tok/s`** warm decode (`0.309 s`), **`+2550 MiB` VRAM delta** (`4071 MiB` peak), prompt-injection probe resisted, **`31/31`** LangGraph claims verified across `8` cases (`1.475 s/case`, `1/8` safe deterministic fallback). Caveat: `<untrusted_evidence>` wording made `delay_1`/`delay_2` summaries overly generic.
 
 ---
 
