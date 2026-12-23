@@ -195,7 +195,7 @@ def _train_predict_listwise_fold(
                 log_p = torch.log_softmax(z, dim=0)
                 losses.append(-log_p[gt_local])
             loss = torch.stack(losses).mean()
-            loss.backward()  # type: ignore[no-untyped-call]
+            loss.backward()  # type: ignore[no-untyped-call,unused-ignore]
             opt.step()
             scheduler.step()
 
