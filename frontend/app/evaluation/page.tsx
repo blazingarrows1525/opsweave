@@ -62,6 +62,14 @@ export default function EvaluationStudioPage() {
     queryKey: ["m5b-eval"],
     queryFn: () => apiFetch<Record<string, M5BEntry>>("/api/v1/models/exp_m5b_cross_modal_mlp_v1/metrics"),
   });
+  const m5cQ = useQuery({
+    queryKey: ["m5c-eval"],
+    queryFn: () => apiFetch<{ regimes: Record<string, { models: Record<string, { acc_at_1: number; brier_skill_vs_const: number; ece_10bin: number }> }> }>("/api/v1/models/exp_m5c_listwise_and_hybrid_v1/metrics"),
+  });
+  const qdQ = useQuery({
+    queryKey: ["dense-rag-eval"],
+    queryFn: () => apiFetch<{ embedding_model: string; vector_dim: number; device: string; runbook_v3_comparison: Record<string, { recall_at_1: number; recall_at_3: number; mrr: number; paraphrase_recall_at_1: number; unanswerable_empty_rate: number }>; E7c_historical_signature_comparison: Record<string, { same_fault_hit_at_1: number; same_fault_hit_at_3: number }> }>("/api/v1/models/exp_dense_qdrant_minilm_rag_v1/metrics"),
+  });
 
   const curve = p78Q.data?.selective_coverage_curve_cusum_margin ?? [];
   const curveOpt = {
@@ -220,6 +228,74 @@ export default function EvaluationStudioPage() {
                   <td className="py-2 text-right">{entry.overall.mrr.toFixed(4)}</td>
                   <td className="py-2 text-right">{entry.overall.brier_skill_vs_const.toFixed(3)} ({entry.overall.ece_10bin.toFixed(4)})</td>
                   <td className="py-2 text-right">{entry.runtime_meta?.peak_vram_allocated_mib.toFixed(1) ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {m5cQ.data?.regimes && (
+        <div className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+          <h2 className="text-sm font-semibold mb-1">M5B-Listwise (1-of-K Softmax CE) &amp; M5C Classical+Neural Hybrid</h2>
+          <p className="text-xs text-ops-muted mb-3 font-mono">
+            RTX 3060 GPU (&lt;63 MiB VRAM) | Exact per-incident softmax enforces calibrated base rates without Platt scaling
+          </p>
+          <table className="w-full text-xs font-mono">
+            <thead className="text-ops-muted border-b border-ops-border">
+              <tr>
+                <th className="py-2 text-left">Regime</th>
+                <th className="py-2 text-right">E6 LGBM</th>
+                <th className="py-2 text-right">M5B Listwise (BSS)</th>
+                <th className="py-2 text-right">M5C m5a+lst</th>
+                <th className="py-2 text-right">M5C Tri-Blend (BSS)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ops-border/50">
+              {Object.entries(m5cQ.data.regimes).map(([reg, blk]) => (
+                <tr key={reg}>
+                  <td className="py-2 text-ops-accent">{reg}</td>
+                  <td className="py-2 text-right">{blk.models.E6_lgbm.acc_at_1.toFixed(4)}</td>
+                  <td className="py-2 text-right text-emerald-300">
+                    {blk.models.M5B_listwise_mlp.acc_at_1.toFixed(4)} ({blk.models.M5B_listwise_mlp.brier_skill_vs_const.toFixed(3)})
+                  </td>
+                  <td className="py-2 text-right">{blk.models.M5C_blend_m5a_listwise.acc_at_1.toFixed(4)}</td>
+                  <td className="py-2 text-right text-sky-300">
+                    {blk.models.M5C_tri_blend.acc_at_1.toFixed(4)} ({blk.models.M5C_tri_blend.brier_skill_vs_const.toFixed(3)})
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {qdQ.data && (
+        <div className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+          <h2 className="text-sm font-semibold mb-1">Embedded Qdrant Dense Vector RAG ({qdQ.data.embedding_model}, {qdQ.data.vector_dim}-dim, {qdQ.data.device})</h2>
+          <p className="text-xs text-ops-muted mb-3 font-mono">
+            v3: 12 standard + 6 paraphrases + 8 unanswerable | E7c dense Hit@1={qdQ.data.E7c_historical_signature_comparison.qdrant_dense_only.same_fault_hit_at_1.toFixed(4)} | RRF Hit@3={qdQ.data.E7c_historical_signature_comparison.rrf_bm25_qdrant_dense.same_fault_hit_at_3.toFixed(4)}
+          </p>
+          <table className="w-full text-xs font-mono">
+            <thead className="text-ops-muted border-b border-ops-border">
+              <tr>
+                <th className="py-2 text-left">Method</th>
+                <th className="py-2 text-right">R@1</th>
+                <th className="py-2 text-right">R@3</th>
+                <th className="py-2 text-right">MRR</th>
+                <th className="py-2 text-right">Paraphrase R@1</th>
+                <th className="py-2 text-right">Unans Empty</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ops-border/50">
+              {Object.entries(qdQ.data.runbook_v3_comparison).map(([m, s]) => (
+                <tr key={m}>
+                  <td className="py-2 text-ops-accent">{m}</td>
+                  <td className="py-2 text-right">{s.recall_at_1.toFixed(4)}</td>
+                  <td className="py-2 text-right">{s.recall_at_3.toFixed(4)}</td>
+                  <td className="py-2 text-right">{s.mrr.toFixed(4)}</td>
+                  <td className="py-2 text-right">{s.paraphrase_recall_at_1.toFixed(4)}</td>
+                  <td className="py-2 text-right">{s.unanswerable_empty_rate.toFixed(4)}</td>
                 </tr>
               ))}
             </tbody>

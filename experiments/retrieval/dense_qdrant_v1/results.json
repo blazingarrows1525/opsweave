@@ -1,0 +1,90 @@
+{
+  "experiment_id": "exp_dense_qdrant_minilm_rag_v1",
+  "generated_at_utc": "2026-12-23T08:10:06.915165Z",
+  "dataset_name": "docs/runbooks+RE2-OB",
+  "incident_count": 90,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "vector_dim": 384,
+  "device": "cuda",
+  "qdrant_mode": "embedded_local_disk_no_docker",
+  "qdrant_collection_path": "data/interim/qdrant_runbooks",
+  "runtime_seconds": 20.793,
+  "cosine_separation_diagnostic": {
+    "answerable_min_top1": 0.3521,
+    "answerable_median_top1": 0.4781,
+    "unanswerable_max_top1": 0.3339,
+    "unanswerable_median_top1": 0.2398
+  },
+  "runbook_v3_comparison": {
+    "bm25_lexical": {
+      "answerable_n": 18,
+      "recall_at_1": 0.8889,
+      "recall_at_3": 0.8889,
+      "mrr": 0.8889,
+      "ndcg_at_5": 0.8889,
+      "paraphrase_recall_at_1": 0.6667,
+      "paraphrase_mrr": 0.6667,
+      "unanswerable_empty_rate": 0.625
+    },
+    "tfidf_cosine": {
+      "answerable_n": 18,
+      "recall_at_1": 0.8889,
+      "recall_at_3": 0.8889,
+      "mrr": 0.8889,
+      "ndcg_at_5": 0.8889,
+      "paraphrase_recall_at_1": 0.6667,
+      "paraphrase_mrr": 0.6667,
+      "unanswerable_empty_rate": 0.625
+    },
+    "rrf_lexical": {
+      "answerable_n": 18,
+      "recall_at_1": 0.8889,
+      "recall_at_3": 0.8889,
+      "mrr": 0.8889,
+      "ndcg_at_5": 0.8889,
+      "paraphrase_recall_at_1": 0.6667,
+      "paraphrase_mrr": 0.6667,
+      "unanswerable_empty_rate": 0.625
+    },
+    "qdrant_dense_raw": {
+      "answerable_n": 18,
+      "recall_at_1": 0.9444,
+      "recall_at_3": 1.0,
+      "mrr": 0.9722,
+      "ndcg_at_5": 0.9795,
+      "paraphrase_recall_at_1": 0.8333,
+      "paraphrase_mrr": 0.9167,
+      "unanswerable_empty_rate": 0.0
+    },
+    "qdrant_dense_cos030": {
+      "answerable_n": 18,
+      "recall_at_1": 0.9444,
+      "recall_at_3": 1.0,
+      "mrr": 0.9722,
+      "ndcg_at_5": 0.9795,
+      "paraphrase_recall_at_1": 0.8333,
+      "paraphrase_mrr": 0.9167,
+      "unanswerable_empty_rate": 0.875
+    },
+    "rrf_bm25_qdrant_dense": {
+      "answerable_n": 18,
+      "recall_at_1": 0.9444,
+      "recall_at_3": 1.0,
+      "mrr": 0.9722,
+      "ndcg_at_5": 0.9795,
+      "paraphrase_recall_at_1": 0.8333,
+      "paraphrase_mrr": 0.9167,
+      "unanswerable_empty_rate": 0.625
+    }
+  },
+  "E7c_historical_signature_comparison": {
+    "qdrant_dense_only": {
+      "same_fault_hit_at_1": 0.3,
+      "same_fault_hit_at_3": 0.5
+    },
+    "rrf_bm25_qdrant_dense": {
+      "same_fault_hit_at_1": 0.2556,
+      "same_fault_hit_at_3": 0.5111
+    }
+  }
+}

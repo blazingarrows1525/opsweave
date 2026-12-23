@@ -89,3 +89,11 @@ All metrics below come verbatim from tracked `experiments/*/results.json` artefa
 
 - **Active Engine:** `DeterministicGroundedSynthesizer` (`100%` reproducible, zero remote egress).
 - **Local Generative LLM (`Qwen`/`Llama` via Ollama):** **`NOT_MEASURED`** — Ollama server was stopped; loopback-only adapter (`OPSWEAVE_ALLOW_REMOTE_LLM=false`) is wired and tested.
+
+---
+
+## 8. `M5B-Listwise` (1-of-K Softmax CE) & `M5C` Classical+Neural Hybrid (`src/opsweave/fusion/m5c_hybrid.py`)
+
+- **Loss / Calibration:** Exact per-incident `log_softmax` cross-entropy across each incident's candidate pool (zero post-hoc Platt scaling required; `BSS` best on `11/12` regimes, `<63 MiB` CUDA VRAM).
+- **Verified Highlights (`m5c_hybrid_v1/results.json`, `sha256 = 6c5a342c...`):** `RE2-TT` `BSS 0.9330 / ECE 0.0008`, `RE2-TT E11 drop-traces` `0.7556 / BSS 0.6719`, `RE2-OB -> RE3-OB` `1.0000` (`n=30`, CI `[0.8865, 1.0000]`), `Pooled RE2 -> RE3` `0.8222 / BSS 0.7771`; `M5C_tri_blend` hits `0.9222` `RE2-OB LOSO`, `0.8889` `LOSO_RE2 holdout TT`, and `0.8556` `RE2-TT -> RE2-SS`.
+- **Embedded Dense Retriever (`src/opsweave/retrieval/dense_qdrant.py`):** Qdrant local disk + `sentence-transformers/all-MiniLM-L6-v2` (`384`-dim CUDA), `v3` `R@1 0.9444`, `R@3 1.0000`, paraphrase `R@1 0.8333`, unanswerable empty `0.8750` (`cos >= 0.30`), `E7c` `Hit@3 0.5111` (`rrf_bm25_qdrant_dense`).
