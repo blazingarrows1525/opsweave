@@ -473,6 +473,154 @@
         }
       }
     },
+    "/api/v1/investigations/from-telemetry": {
+      "post": {
+        "summary": "Investigate From Telemetry",
+        "operationId": "investigate_from_telemetry_api_v1_investigations_from_telemetry_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetryInvestigationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Investigate From Telemetry Api V1 Investigations From Telemetry Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/retention/purge": {
+      "post": {
+        "summary": "Admin Retention Purge",
+        "operationId": "admin_retention_purge_api_v1_admin_retention_purge_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionPurgeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Admin Retention Purge Api V1 Admin Retention Purge Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/investigations": {
       "get": {
         "summary": "List Investigations",
@@ -1948,6 +2096,30 @@
         ],
         "title": "PaginatedResponse"
       },
+      "RetentionPurgeRequest": {
+        "properties": {
+          "older_than_days": {
+            "type": "integer",
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Older Than Days",
+            "default": 30
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": true
+          },
+          "include_pending_reviews": {
+            "type": "boolean",
+            "title": "Include Pending Reviews",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RetentionPurgeRequest"
+      },
       "ReviewDecisionRequest": {
         "properties": {
           "decision": {
@@ -1971,6 +2143,172 @@
           "decision"
         ],
         "title": "ReviewDecisionRequest"
+      },
+      "TelemetryInvestigationRequest": {
+        "properties": {
+          "source_case_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "Source Case Id"
+          },
+          "system_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "System Id",
+            "default": "custom"
+          },
+          "environment": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Environment",
+            "default": "api_upload"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "tabular",
+              "otlp"
+            ],
+            "title": "Format",
+            "default": "tabular"
+          },
+          "alert_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Time"
+          },
+          "metrics_csv": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metrics Csv"
+          },
+          "logs_jsonl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logs Jsonl"
+          },
+          "traces_csv": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traces Csv"
+          },
+          "prometheus_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prometheus Json"
+          },
+          "otlp_spans_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Otlp Spans Json"
+          },
+          "otlp_logs_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Otlp Logs Json"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
+          },
+          "enable_verifier": {
+            "type": "boolean",
+            "title": "Enable Verifier",
+            "default": true
+          },
+          "require_human_review": {
+            "type": "boolean",
+            "title": "Require Human Review",
+            "default": false
+          },
+          "min_top_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Min Top Score",
+            "default": 0.35
+          },
+          "min_margin": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Min Margin",
+            "default": 0.1
+          },
+          "min_modalities": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Min Modalities",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_case_id"
+        ],
+        "title": "TelemetryInvestigationRequest"
       },
       "ValidationError": {
         "properties": {

@@ -1,0 +1,80 @@
+{
+  "experiment_id": "exp_api_load_smoke_v1",
+  "generated_at_utc": "2026-12-23T15:52:49.542826Z",
+  "transport": "in_process_fastapi_testclient_sqlite_file",
+  "note": "Measures application+SQLite+workflow CPU latency without network/TLS/uvicorn socket overhead. Production container load remains NOT_MEASURED until Docker runs.",
+  "benchmarks": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "n_requests": 100,
+      "workers": 8,
+      "rps": 518.92,
+      "p50_ms": 14.68,
+      "p95_ms": 20.09,
+      "p99_ms": 21.35,
+      "max_ms": 21.46,
+      "status_counts": {
+        "200": 100
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents?limit=50",
+      "n_requests": 80,
+      "workers": 8,
+      "rps": 127.34,
+      "p50_ms": 51.32,
+      "p95_ms": 156.62,
+      "p99_ms": 162.45,
+      "max_ms": 163.03,
+      "status_counts": {
+        "200": 80
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/investigations/demo-quickstart_csv",
+      "n_requests": 80,
+      "workers": 8,
+      "rps": 217.0,
+      "p50_ms": 36.85,
+      "p95_ms": 54.28,
+      "p99_ms": 58.02,
+      "max_ms": 58.63,
+      "status_counts": {
+        "200": 80
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/knowledge/search?q=cpu+saturation&top_k=5",
+      "n_requests": 60,
+      "workers": 6,
+      "rps": 130.57,
+      "p50_ms": 47.56,
+      "p95_ms": 54.49,
+      "p99_ms": 57.16,
+      "max_ms": 59.57,
+      "status_counts": {
+        "200": 60
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/investigations/from-telemetry",
+      "n_requests": 16,
+      "workers": 4,
+      "rps": 16.49,
+      "p50_ms": 238.8,
+      "p95_ms": 278.46,
+      "p99_ms": 296.23,
+      "max_ms": 300.67,
+      "status_counts": {
+        "201": 16
+      }
+    }
+  ],
+  "dataset_name": "synthetic_quickstart_csv",
+  "incident_count": 1
+}

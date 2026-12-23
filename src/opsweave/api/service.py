@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import threading
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +15,8 @@ import pandas as pd
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from opsweave.agents.workflow import build_investigation_graph, compose_report
@@ -561,6 +563,183 @@ class OpsWeaveBackendService:
             )
             db.commit()
             return report
+
+    def investigate_uploaded_telemetry(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Parse inline CSV/JSONL or OTLP/Prometheus data, persist incident, and investigate."""
+        from opsweave.ingestion.generic.adapter import build_signal_input_from_files
+        from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
+
+        fmt = str(payload.get("format", "tabular"))
+        case_id = str(payload["source_case_id"])
+        sys_id = str(payload.get("system_id", "custom"))
+        inc_id = f"upload:{sys_id}:{case_id}"
+        idempotency_key = payload.get("idempotency_key")
+
+        with self.session_factory() as db:
+            if idempotency_key:
+                prev = db.execute(
+                    select(InvestigationRow).where(
+                        InvestigationRow.idempotency_key == idempotency_key
+                    )
+                ).scalar_one_or_none()
+                if prev is not None:
+                    prev_inc = db.get(IncidentRow, prev.incident_id)
+                    return {
+                        "incident": self._serialize_incident(prev_inc) if prev_inc else None,
+                        "investigation": dict(prev.report_json),
+                    }
+
+        with tempfile.TemporaryDirectory(prefix="opsweave_api_upload_") as tmp:
+            tdir = Path(tmp)
+            if fmt == "tabular":
+                m_csv = payload.get("metrics_csv")
+                if not m_csv or not str(m_csv).strip():
+                    msg = "tabular uploads require non-empty metrics_csv"
+                    raise ValueError(msg)
+                m_path = tdir / "metrics.csv"
+                m_path.write_text(str(m_csv), encoding="utf-8")
+                l_path: Path | None = None
+                if payload.get("logs_jsonl") and str(payload["logs_jsonl"]).strip():
+                    l_path = tdir / "logs.jsonl"
+                    l_path.write_text(str(payload["logs_jsonl"]), encoding="utf-8")
+                t_path: Path | None = None
+                if payload.get("traces_csv") and str(payload["traces_csv"]).strip():
+                    t_path = tdir / "traces.csv"
+                    t_path.write_text(str(payload["traces_csv"]), encoding="utf-8")
+                sig = build_signal_input_from_files(
+                    incident_id=inc_id,
+                    metrics_path=m_path,
+                    logs_path=l_path,
+                    traces_path=t_path,
+                    alert_time=payload.get("alert_time"),
+                    system_id=sys_id,
+                )
+            elif fmt == "otlp":
+                prom_p: Path | None = None
+                spans_p: Path | None = None
+                logs_p: Path | None = None
+                if payload.get("prometheus_json") is not None:
+                    prom_p = tdir / "prometheus_range.json"
+                    prom_p.write_text(json.dumps(payload["prometheus_json"]), encoding="utf-8")
+                if payload.get("otlp_spans_json") is not None:
+                    spans_p = tdir / "otlp_spans.json"
+                    spans_p.write_text(json.dumps(payload["otlp_spans_json"]), encoding="utf-8")
+                if payload.get("otlp_logs_json") is not None:
+                    logs_p = tdir / "otlp_logs.json"
+                    logs_p.write_text(json.dumps(payload["otlp_logs_json"]), encoding="utf-8")
+                if not any((prom_p, spans_p, logs_p)):
+                    msg = (
+                        "otlp uploads require at least one of "
+                        "prometheus_json, otlp_spans_json, otlp_logs_json"
+                    )
+                    raise ValueError(msg)
+                sig = build_signal_input_from_otlp(
+                    incident_id=inc_id,
+                    prom_path=prom_p,
+                    spans_path=spans_p,
+                    logs_path=logs_p,
+                    alert_time=payload.get("alert_time"),
+                    system_id=sys_id,
+                )
+            else:
+                msg = f"Unsupported upload format: {fmt}"
+                raise ValueError(msg)
+
+        mods = list(sig.get("available_modalities") or [])
+        with self.session_factory() as db:
+            inc_row = db.get(IncidentRow, inc_id)
+            if inc_row is None:
+                try:
+                    with db.begin_nested():
+                        inc_row = IncidentRow(
+                            incident_id=inc_id,
+                            source_dataset=f"api_upload_{fmt}",
+                            source_case_id=case_id,
+                            system_id=sys_id,
+                            environment=str(payload.get("environment", "api_upload")),
+                            fault_type=None,
+                            available_modalities=mods,
+                            metadata_json={"uploaded_via_api": True, "format": fmt},
+                        )
+                        db.add(inc_row)
+                        db.flush()
+                except IntegrityError:
+                    inc_row = db.get(IncidentRow, inc_id)
+                    if inc_row is None:
+                        raise
+            inv_id = f"inv-{uuid.uuid4().hex[:12]}"
+            report = self._invoke_workflow(
+                {
+                    "investigation_id": inv_id,
+                    "incident_id": inc_row.incident_id,
+                    "system_id": inc_row.system_id,
+                    "environment": inc_row.environment,
+                    "enable_verifier": bool(payload.get("enable_verifier", True)),
+                    "require_human_review": bool(payload.get("require_human_review", False)),
+                    "signal_summary_input": sig,
+                    "sufficiency_policy": {
+                        "min_top_score": float(payload.get("min_top_score", 0.35)),
+                        "min_margin": float(payload.get("min_margin", 0.10)),
+                        "min_modalities": int(payload.get("min_modalities", 1)),
+                    },
+                },
+                inv_id,
+            )
+            ranked = report.get("ranked_candidates") or []
+            db.add(
+                InvestigationRow(
+                    investigation_id=inv_id,
+                    incident_id=inc_row.incident_id,
+                    status=str(report["status"]),
+                    abstention_reason=report.get("abstention_reason"),
+                    top_candidate_service_id=str(ranked[0]["service_id"]) if ranked else None,
+                    top_candidate_score=float(ranked[0]["score"]) if ranked else None,
+                    graph_version=str(report["graph_version"]),
+                    provider_name=str(report["provider_name"]),
+                    model_id=str(report["model_id"]),
+                    report_json=report,
+                    idempotency_key=idempotency_key,
+                )
+            )
+            db.commit()
+            db.refresh(inc_row)
+            return {
+                "incident": self._serialize_incident(inc_row),
+                "investigation": report,
+            }
+
+    def purge_expired_investigations(
+        self,
+        *,
+        older_than_days: int = 30,
+        dry_run: bool = True,
+        include_pending_reviews: bool = False,
+    ) -> dict[str, Any]:
+        """Count or delete stored investigations older than ``older_than_days``."""
+        cutoff = datetime.now(tz=UTC) - timedelta(days=older_than_days)
+        with self.session_factory() as db:
+            stmt = select(InvestigationRow.investigation_id).where(
+                InvestigationRow.created_at_utc < cutoff
+            )
+            if not include_pending_reviews:
+                stmt = stmt.where(InvestigationRow.status != REVIEW_PENDING)
+            ids = list(db.execute(stmt).scalars().all())
+            if not dry_run and ids:
+                db.execute(delete(FeedbackRow).where(FeedbackRow.investigation_id.in_(ids)))
+                db.execute(
+                    delete(InvestigationRow).where(InvestigationRow.investigation_id.in_(ids))
+                )
+                db.commit()
+                for inv_id in ids:
+                    self.checkpointer.delete_thread(inv_id)
+            return {
+                "dry_run": dry_run,
+                "older_than_days": older_than_days,
+                "cutoff_utc": cutoff.isoformat(),
+                "matched_count": len(ids),
+                "deleted_count": 0 if dry_run else len(ids),
+                "investigation_ids": ids[:100],
+            }
 
     def review_investigation(
         self, investigation_id: str, *, approved: bool, notes: str

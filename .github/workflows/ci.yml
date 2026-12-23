@@ -78,3 +78,39 @@ jobs:
 
       - name: Browser and accessibility tests
         run: npm run e2e
+
+  postgres-migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: opsweave
+          POSTGRES_USER: opsweave
+          POSTGRES_PASSWORD: ci_only_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U opsweave -d opsweave"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Test Alembic upgrade/downgrade parity on PostgreSQL 17
+        env:
+          OPSWEAVE_TEST_POSTGRES_URL: postgresql+psycopg://opsweave:ci_only_password@127.0.0.1:5432/opsweave
+        run: uv run --no-sync --with "psycopg[binary]>=3.2,<4" pytest tests/unit/test_migrations.py -k postgres

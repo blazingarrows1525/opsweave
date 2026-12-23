@@ -12,3 +12,4 @@
 | [ADR-0008](decisions/ADR-0008-langgraph-and-local-llm-policy.md) | 2026-12-23 | LangGraph & local-only synthesis | Accepted | 19-node bounded graph, deterministic grounded default, loopback-only optional Ollama. |
 | [ADR-0009](decisions/ADR-0009-api-persistence-and-auth.md) | 2026-12-23 | FastAPI, SQLAlchemy & RBAC | Accepted | SQLite dev / PostgreSQL prod, hashed API-key RBAC failing closed outside dev. |
 | [ADR-0010](decisions/ADR-0010-healthy-window-gate.md) | 2026-12-23 | Healthy-window gate | Accepted | Abstain when metrics stay inside the range seen on fault-free windows. |
+| [ADR-0011](decisions/ADR-0011-multimodal-quiet-window-calibration.md) | 2026-12-23 | Multimodal quiet-window confidence floor | Accepted | Require `p1 > 0.746517` on calibrated multimodal scores when metrics are quiet (RE2->RE3 FA `12.2% -> 4.4%`). |

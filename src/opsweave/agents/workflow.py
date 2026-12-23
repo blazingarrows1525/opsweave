@@ -13,6 +13,7 @@ from langgraph.types import interrupt
 from opsweave.agents.state import GRAPH_VERSION, InvestigationReport, InvestigationState, NodeTiming
 from opsweave.common.security import sha256_bytes
 from opsweave.llm.provider import DeterministicGroundedSynthesizer, HypothesisSynthesizer
+from opsweave.observability.tracing import TracerLike, get_default_tracer, node_span
 from opsweave.retrieval.hybrid import HybridKnowledgeIndex
 from opsweave.schemas.multimodal import EvidenceItem, SufficiencyDecision, VerifiedClaim
 from opsweave.verification.verifier import (
@@ -87,10 +88,24 @@ def build_investigation_graph(
     synthesizer: HypothesisSynthesizer | None = None,
     checkpointer: Any | None = None,
     persist_callback: Any | None = None,
+    tracer: TracerLike | None = None,
 ) -> Any:
     """Compile the explicit, bounded OpsWeave LangGraph investigation workflow."""
     synth = synthesizer or DeterministicGroundedSynthesizer()
     saver = checkpointer if checkpointer is not None else MemorySaver()
+    active_tracer = tracer if tracer is not None else get_default_tracer()
+
+    def _traced(name: str, fn: Any) -> Any:
+        def _wrapped(state: InvestigationState) -> dict[str, Any]:
+            with node_span(active_tracer, name, graph_version=GRAPH_VERSION) as span:
+                out: dict[str, Any] = fn(state)
+                if span is not None:
+                    timings = out.get("node_timings") or []
+                    last_status = str(timings[-1].get("status", "ok")) if timings else "ok"
+                    span.set_attribute("opsweave.status", last_status)
+                return out
+
+        return _wrapped
 
     def intake_validate(state: InvestigationState) -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -533,25 +548,27 @@ def build_investigation_graph(
         return "report"
 
     graph = StateGraph(InvestigationState)
-    graph.add_node("intake_validate", intake_validate)
-    graph.add_node("resolve_window", resolve_window)
-    graph.add_node("load_telemetry", load_telemetry)
-    graph.add_node("quality_check", quality_check)
-    graph.add_node("metric_analysis", metric_analysis)
-    graph.add_node("log_analysis", log_analysis)
-    graph.add_node("trace_analysis", trace_analysis)
-    graph.add_node("align_timeline", align_timeline)
-    graph.add_node("topology_analysis", topology_analysis)
-    graph.add_node("root_cause_ranker", root_cause_ranker)
-    graph.add_node("historical_retrieval", historical_retrieval)
-    graph.add_node("runbook_retrieval", runbook_retrieval)
-    graph.add_node("hypothesis_builder", hypothesis_builder)
-    graph.add_node("evidence_verifier", evidence_verifier)
-    graph.add_node("sufficiency_gate", sufficiency_gate)
-    graph.add_node("bounded_retrieval_retry", bounded_retrieval_retry)
-    graph.add_node("human_review", human_review)
-    graph.add_node("report_builder", report_builder)
-    graph.add_node("persist_result", persist_result)
+    graph.add_node("intake_validate", _traced("intake_validate", intake_validate))
+    graph.add_node("resolve_window", _traced("resolve_window", resolve_window))
+    graph.add_node("load_telemetry", _traced("load_telemetry", load_telemetry))
+    graph.add_node("quality_check", _traced("quality_check", quality_check))
+    graph.add_node("metric_analysis", _traced("metric_analysis", metric_analysis))
+    graph.add_node("log_analysis", _traced("log_analysis", log_analysis))
+    graph.add_node("trace_analysis", _traced("trace_analysis", trace_analysis))
+    graph.add_node("align_timeline", _traced("align_timeline", align_timeline))
+    graph.add_node("topology_analysis", _traced("topology_analysis", topology_analysis))
+    graph.add_node("root_cause_ranker", _traced("root_cause_ranker", root_cause_ranker))
+    graph.add_node("historical_retrieval", _traced("historical_retrieval", historical_retrieval))
+    graph.add_node("runbook_retrieval", _traced("runbook_retrieval", runbook_retrieval))
+    graph.add_node("hypothesis_builder", _traced("hypothesis_builder", hypothesis_builder))
+    graph.add_node("evidence_verifier", _traced("evidence_verifier", evidence_verifier))
+    graph.add_node("sufficiency_gate", _traced("sufficiency_gate", sufficiency_gate))
+    graph.add_node(
+        "bounded_retrieval_retry", _traced("bounded_retrieval_retry", bounded_retrieval_retry)
+    )
+    graph.add_node("human_review", _traced("human_review", human_review))
+    graph.add_node("report_builder", _traced("report_builder", report_builder))
+    graph.add_node("persist_result", _traced("persist_result", persist_result))
 
     graph.add_edge(START, "intake_validate")
     graph.add_edge("intake_validate", "resolve_window")

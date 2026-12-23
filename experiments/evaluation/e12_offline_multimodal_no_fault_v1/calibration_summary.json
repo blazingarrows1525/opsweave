@@ -1,0 +1,8 @@
+{
+  "experiment_id": "exp_e12_multimodal_gate_calibration_v1",
+  "dataset_name": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+  "incident_count": 360,
+  "sparse_jsd_note": "141 placebo rows saturated at JSD>=0.999 across RE2-SS/TT and RE3-SS/TT due to rare-count (0->1 / <=5) log bursts; OB had 0 saturated rows.",
+  "chosen_threshold_re2_alpha005_lgbm": 0.746517,
+  "chosen_threshold_pooled_alpha005_lgbm": 0.746517
+}

@@ -18,6 +18,7 @@ from opsweave.metrics.detectors import _cusum_scores
 from opsweave.schemas.multimodal import EvidenceItem
 from opsweave.verification.verifier import (
     HEALTHY_EXCEEDANCE_THRESHOLD,
+    QUIET_CALIBRATED_MIN_TOP_SCORE,
     evaluate_evidence_sufficiency,
     verify_claim,
 )
@@ -160,3 +161,34 @@ def test_claims_must_match_the_cited_record(text: str, incident: str, issue: str
     )
     assert claim.supported is (issue is None)
     assert claim.issues == ([issue] if issue else [])
+
+
+def test_quiet_calibrated_threshold_matches_published_calibration() -> None:
+    path = Path(
+        "experiments/evaluation/e12_offline_multimodal_no_fault_v1/calibration_summary.json"
+    )
+    cal = json.loads(path.read_text(encoding="utf-8"))
+    assert cal["chosen_threshold_re2_alpha005_lgbm"] == QUIET_CALIBRATED_MIN_TOP_SCORE
+
+
+def test_quiet_metrics_calibrated_multimodal_requires_high_confidence() -> None:
+    low = evaluate_evidence_sufficiency(
+        ranked_candidates=[("a", 0.55), ("b", 0.05)],
+        modalities_present=["metrics", "logs", "traces"],
+        supporting_signal_count=2,
+        contradiction_count=0,
+        incident_exceedance=0.20,
+        score_is_calibrated=True,
+    )
+    assert low.status == "LOW_CONFIDENCE"
+    assert low.reasons[0].startswith("quiet_metrics_calibrated_score_below_threshold:")
+
+    high = evaluate_evidence_sufficiency(
+        ranked_candidates=[("a", 0.85), ("b", 0.05)],
+        modalities_present=["metrics", "logs", "traces"],
+        supporting_signal_count=2,
+        contradiction_count=0,
+        incident_exceedance=0.20,
+        score_is_calibrated=True,
+    )
+    assert high.status == "SUPPORTED_HYPOTHESIS"

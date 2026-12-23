@@ -16,6 +16,12 @@ from opsweave.schemas.multimodal import (
 # per-service share of post-alert metric samples with robust |z| > 3.5 against the baseline.
 HEALTHY_EXCEEDANCE_THRESHOLD = 0.41203703703703703
 
+# Calibrated strictly on RE2 quiet fault-free multimodal windows (n=245, alpha=0.05):
+# `chosen_threshold_re2_alpha005_lgbm` in
+# experiments/evaluation/e12_offline_multimodal_no_fault_v1/calibration_summary.json.
+# Matches pooled RE2+RE3 (n=323) to 4 decimals and cuts RE3 zero-shot FA 12.2% -> 4.4%.
+QUIET_CALIBRATED_MIN_TOP_SCORE = 0.746517
+
 # Standalone numbers only: skips digits inside names such as "db-cluster-99" or "p95".
 _NUMBER = re.compile(r"(?<![\w.\-])-?\d+(?:\.\d+)?")
 
@@ -114,6 +120,7 @@ def evaluate_evidence_sufficiency(
     min_modalities: int = 1,
     incident_exceedance: float | None = None,
     score_is_calibrated: bool = False,
+    quiet_calibrated_min_top_score: float = QUIET_CALIBRATED_MIN_TOP_SCORE,
 ) -> SufficiencyDecision:
     """Apply explicit, configurable abstention policy before issuing a root-cause claim.
 
@@ -181,6 +188,20 @@ def evaluate_evidence_sufficiency(
                 reasons=[
                     "metrics_within_healthy_range:"
                     f"{incident_exceedance:.4f}<={HEALTHY_EXCEEDANCE_THRESHOLD:.4f}"
+                ],
+            )
+        if top_score <= quiet_calibrated_min_top_score:
+            return SufficiencyDecision(
+                status="LOW_CONFIDENCE",
+                top_candidate_service_id=top_svc,
+                top_candidate_score=float(top_score),
+                margin_over_second=margin,
+                modalities_present=sorted(set(modalities_present)),
+                supporting_signal_count=supporting_signal_count,
+                contradiction_count=contradiction_count,
+                reasons=[
+                    "quiet_metrics_calibrated_score_below_threshold:"
+                    f"{top_score:.4f}<={quiet_calibrated_min_top_score:.4f}"
                 ],
             )
 
