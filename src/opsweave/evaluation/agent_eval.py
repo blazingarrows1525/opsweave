@@ -19,7 +19,10 @@ from opsweave.llm.provider import (
     HypothesisDraft,
 )
 from opsweave.retrieval.benchmark import evaluate_retrieval_benchmark
-from opsweave.retrieval.historical import build_historical_incident_chunks
+from opsweave.retrieval.historical import (
+    build_historical_incident_chunks,
+    extract_unsupervised_anomaly_signature,
+)
 from opsweave.retrieval.hybrid import HybridKnowledgeIndex, build_runbook_index
 from opsweave.schemas.multimodal import EvidenceItem
 
@@ -175,10 +178,15 @@ def run_phase7_phase8_evaluation(
         pd.read_parquet(observed_edges_path) if observed_edges_path.exists() else pd.DataFrame()
     )
 
-    # E7: Leave-one-event-group-out historical incident retrieval hit@1 / hit@3 for fault & service
-    e7_fault_hit1: list[float] = []
-    e7_fault_hit3: list[float] = []
-    e7_svc_hit3: list[float] = []
+    # E7: Leave-one-event-group-out historical retrieval (service-only vs anomaly-signature)
+    e7a_fault_hit1: list[float] = []
+    e7a_fault_hit3: list[float] = []
+    e7a_svc_hit3: list[float] = []
+    e7b_fault_hit1: list[float] = []
+    e7b_fault_hit3: list[float] = []
+    e7b_svc_hit3: list[float] = []
+    e7c_sig_only_hit1: list[float] = []
+    e7c_sig_only_hit3: list[float] = []
     all_inc_meta = feats_df[feats_df["_label"] == 1][
         ["incident_id", "candidate_service_id", "_fault", "_event_group"]
     ].drop_duplicates()
@@ -197,18 +205,48 @@ def run_phase7_phase8_evaluation(
         h_idx = HybridKnowledgeIndex(h_chunks)
         g = feats_df[feats_df["incident_id"] == target_inc]
         top_m = str(g.sort_values("cusum_max", ascending=False)["candidate_service_id"].iloc[0])
-        q = f"{target_svc.split(':', 1)[-1]} {top_m.split(':', 1)[-1]}"
-        hits = h_idx.search(q, top_k=3, method="rrf_hybrid", source_type="historical_incident")
-        # Check whether retrieved historical incidents share the same fault/service
-        hit_texts = [h.summary.lower() for h in hits]
-        e7_fault_hit1.append(
-            1.0 if (hit_texts and f"fault={target_fault.lower()}" in hit_texts[0]) else 0.0
+        q_svc = f"{target_svc.split(':', 1)[-1]} {top_m.split(':', 1)[-1]}"
+        hits_a = h_idx.search(
+            q_svc, top_k=3, method="rrf_hybrid", source_type="historical_incident"
         )
-        e7_fault_hit3.append(
-            1.0 if any(f"fault={target_fault.lower()}" in t for t in hit_texts) else 0.0
+        texts_a = [h.summary.lower() for h in hits_a]
+        e7a_fault_hit1.append(
+            1.0 if (texts_a and f"fault={target_fault.lower()}" in texts_a[0]) else 0.0
         )
-        e7_svc_hit3.append(
-            1.0 if any(f"root_cause_service={target_svc.lower()}" in t for t in hit_texts) else 0.0
+        e7a_fault_hit3.append(
+            1.0 if any(f"fault={target_fault.lower()}" in t for t in texts_a) else 0.0
+        )
+        e7a_svc_hit3.append(
+            1.0 if any(f"root_cause_service={target_svc.lower()}" in t for t in texts_a) else 0.0
+        )
+
+        # Label-free anomaly signature strictly from target window's observed telemetry
+        sig_toks = extract_unsupervised_anomaly_signature(g)
+        q_both = f"{top_m.split(':', 1)[-1]} " + " ".join(sig_toks)
+        hits_b = h_idx.search(
+            q_both, top_k=3, method="rrf_hybrid", source_type="historical_incident"
+        )
+        texts_b = [h.summary.lower() for h in hits_b]
+        e7b_fault_hit1.append(
+            1.0 if (texts_b and f"fault={target_fault.lower()}" in texts_b[0]) else 0.0
+        )
+        e7b_fault_hit3.append(
+            1.0 if any(f"fault={target_fault.lower()}" in t for t in texts_b) else 0.0
+        )
+        e7b_svc_hit3.append(
+            1.0 if any(f"root_cause_service={target_svc.lower()}" in t for t in texts_b) else 0.0
+        )
+
+        q_sig = " ".join(sig_toks)
+        hits_c = h_idx.search(
+            q_sig, top_k=3, method="rrf_hybrid", source_type="historical_incident"
+        )
+        texts_c = [h.summary.lower() for h in hits_c]
+        e7c_sig_only_hit1.append(
+            1.0 if (texts_c and f"fault={target_fault.lower()}" in texts_c[0]) else 0.0
+        )
+        e7c_sig_only_hit3.append(
+            1.0 if any(f"fault={target_fault.lower()}" in t for t in texts_c) else 0.0
         )
 
     # E8 vs E9: Verifier ON vs OFF on real cases + injected fabricated-citation probe
@@ -376,21 +414,58 @@ def run_phase7_phase8_evaluation(
     p_top = np.asarray([r[2] for r in margin_records], dtype="float64")
 
     report: dict[str, object] = {
-        "experiment_id": "exp_phase7_phase8_rag_langgraph_verifier_v1",
+        "experiment_id": "exp_phase7_phase8_rag_langgraph_verifier_v2",
         "generated_at_utc": datetime.now(tz=UTC).isoformat().replace("+00:00", "Z"),
         "source_features_path": str(multimodal_features_path.as_posix()),
         "runtime_seconds": round(time.perf_counter() - t0, 3),
         "runbook_retrieval_benchmark": rb_bench,
+        "E7a_service_only_logo": {
+            "n_cases": len(e7a_fault_hit1),
+            "same_fault_hit_at_1": round(float(np.mean(e7a_fault_hit1)), 4)
+            if e7a_fault_hit1
+            else 0.0,
+            "same_fault_hit_at_3": round(float(np.mean(e7a_fault_hit3)), 4)
+            if e7a_fault_hit3
+            else 0.0,
+            "same_service_hit_at_3": round(float(np.mean(e7a_svc_hit3)), 4)
+            if e7a_svc_hit3
+            else 0.0,
+        },
+        "E7b_anomaly_signature_plus_top_metric_logo": {
+            "n_cases": len(e7b_fault_hit1),
+            "note": "Strictly unsupervised anomaly regime tokens; _event_group excluded.",
+            "same_fault_hit_at_1": round(float(np.mean(e7b_fault_hit1)), 4)
+            if e7b_fault_hit1
+            else 0.0,
+            "same_fault_hit_at_3": round(float(np.mean(e7b_fault_hit3)), 4)
+            if e7b_fault_hit3
+            else 0.0,
+            "same_service_hit_at_3": round(float(np.mean(e7b_svc_hit3)), 4)
+            if e7b_svc_hit3
+            else 0.0,
+        },
+        "E7c_anomaly_signature_only_logo": {
+            "n_cases": len(e7c_sig_only_hit1),
+            "note": "Service-agnostic fault-regime retrieval across different services.",
+            "same_fault_hit_at_1": round(float(np.mean(e7c_sig_only_hit1)), 4)
+            if e7c_sig_only_hit1
+            else 0.0,
+            "same_fault_hit_at_3": round(float(np.mean(e7c_sig_only_hit3)), 4)
+            if e7c_sig_only_hit3
+            else 0.0,
+        },
         "E7_historical_retrieval_logo": {
-            "n_cases": len(e7_fault_hit1),
-            "note": "Group-excluded by _event_group so fault repetitions never self-retrieve.",
-            "same_fault_hit_at_1": round(float(np.mean(e7_fault_hit1)), 4)
-            if e7_fault_hit1
+            "n_cases": len(e7b_fault_hit1),
+            "note": "Unsupervised anomaly-signature + top-metric query; E7a kept for comparison.",
+            "same_fault_hit_at_1": round(float(np.mean(e7b_fault_hit1)), 4)
+            if e7b_fault_hit1
             else 0.0,
-            "same_fault_hit_at_3": round(float(np.mean(e7_fault_hit3)), 4)
-            if e7_fault_hit3
+            "same_fault_hit_at_3": round(float(np.mean(e7b_fault_hit3)), 4)
+            if e7b_fault_hit3
             else 0.0,
-            "same_service_hit_at_3": round(float(np.mean(e7_svc_hit3)), 4) if e7_svc_hit3 else 0.0,
+            "same_service_hit_at_3": round(float(np.mean(e7b_svc_hit3)), 4)
+            if e7b_svc_hit3
+            else 0.0,
         },
         "E8_with_verifier_hallucination_probe": {
             **e8_results,

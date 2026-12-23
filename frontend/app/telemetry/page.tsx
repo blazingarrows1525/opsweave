@@ -25,7 +25,7 @@ export default function TelemetryPage() {
   const nodeOption = {
     backgroundColor: "transparent",
     tooltip: { trigger: "axis" as const },
-    grid: { left: 160, right: 24, top: 20, bottom: 30 },
+    grid: { left: 160, right: 48, top: 20, bottom: 30 },
     xAxis: { type: "value" as const, name: "ms", axisLabel: { color: "#8ea0ba" } },
     yAxis: {
       type: "category" as const,

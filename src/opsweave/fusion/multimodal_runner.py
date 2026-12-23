@@ -159,6 +159,8 @@ def extract_re2ob_multimodal_features(
     total_prompt_inj = 0
     total_spans = 0
     total_logs = 0
+    cases_with_logs = 0
+    cases_with_traces = 0
     records = subset.to_dict(orient="records")
 
     for i, row in enumerate(records, start=1):
@@ -192,8 +194,14 @@ def extract_re2ob_multimodal_features(
         m_res = analyze_case_metrics(m_long, inc_id, detector_params, seed=seed)
         cands = list(m_res.candidate_ids)
 
-        # 2. Logs
-        l_df = pd.read_parquet(case_dir / "logs.parquet")
+        # 2. Logs (optional — e.g. absent in selected RE2-TT cases)
+        logs_path = case_dir / "logs.parquet"
+        if logs_path.exists():
+            l_df = pd.read_parquet(logs_path)
+            if not l_df.empty:
+                cases_with_logs += 1
+        else:
+            l_df = pd.DataFrame(columns=["timestamp", "container_name", "message"])
         l_res = analyze_case_logs(
             l_df,
             incident_id=inc_id,
@@ -206,8 +214,24 @@ def extract_re2ob_multimodal_features(
         total_logs += l_res.total_lines
         total_prompt_inj += l_res.prompt_injection_hits
 
-        # 3. Traces + Observed call edges
-        t_df = pd.read_parquet(case_dir / "traces.parquet")
+        # 3. Traces + Observed call edges (optional — absent in RE2-SS / RE3-SS)
+        traces_path = case_dir / "traces.parquet"
+        if traces_path.exists():
+            t_df = pd.read_parquet(traces_path)
+            if not t_df.empty:
+                cases_with_traces += 1
+        else:
+            t_df = pd.DataFrame(
+                columns=[
+                    "traceID",
+                    "spanID",
+                    "serviceName",
+                    "parentSpanID",
+                    "startTime",
+                    "duration",
+                    "statusCode",
+                ]
+            )
         t_res = analyze_case_traces(
             t_df,
             incident_id=inc_id,
@@ -263,9 +287,28 @@ def extract_re2ob_multimodal_features(
     feat_path = out_dir / "multimodal_features.parquet"
     edge_path = out_dir / "observed_edges.parquet"
     full_df.to_parquet(feat_path, index=False, compression="zstd")
-    pd.DataFrame(all_edges).to_parquet(edge_path, index=False, compression="zstd")
+    edges_out = (
+        pd.DataFrame(all_edges)
+        if all_edges
+        else pd.DataFrame(
+            columns=[
+                "incident_id",
+                "caller_service_id",
+                "callee_service_id",
+                "edge_semantics",
+                "normal_call_count",
+                "faulty_call_count",
+                "source_ref",
+            ]
+        )
+    )
+    edges_out.to_parquet(edge_path, index=False, compression="zstd")
     meta: dict[str, object] = {
+        "dataset_name": source_dataset,
+        "system_id": system_id,
         "case_count": len(records),
+        "cases_with_logs": cases_with_logs,
+        "cases_with_traces": cases_with_traces,
         "candidate_row_count": len(full_df),
         "total_log_lines": total_logs,
         "total_trace_spans": total_spans,

@@ -1,0 +1,26 @@
+dataset_name: rcaeval_re3tt
+source_dataset: RE3-TT
+suite: RE3
+system_id: tt
+system_name: Train Ticket
+hf_repo_id: phamquiluan/RCAEval
+hf_revision: 8b6c06a7a15bcecdbf70b611a13b789c5925dc17
+source_url: https://huggingface.co/datasets/phamquiluan/RCAEval
+licence: MIT
+usage_constraints: "MIT licence; cite Pham et al., WWW 2025 (RCAEval)."
+allow_patterns:
+  - "cases.parquet"
+  - "re3tt_*"
+expected_case_count: 30
+expected_modalities:
+  - metrics
+  - logs
+  - traces
+raw_dir: data/raw/rcaeval_re3tt
+interim_dir: data/interim/rcaeval_re3tt
+processed_dir: data/processed/rcaeval_re3tt
+manifest_dir: data/manifests
+manifest_id: rcaeval-re3tt-8b6c06a7
+random_seed: 42
+max_retries: 3
+request_timeout_seconds: 120

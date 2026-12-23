@@ -32,6 +32,8 @@
 | Phase 9 | `fastapi` / `uvicorn` / `sqlalchemy` / `alembic` / `httpx` | 0.168.4 / 0.58.0 / 2.1.10 / 1.20.1 / 0.29.0 | MIT / BSD | Modular monolith API, SQLite persistence + migration `0001_initial_schema`, RBAC, SSE, tests |
 | Phase 10 | `next` / `react` / `echarts` / `@xyflow/react` / `@tanstack/react-query` | 15.5.31 / 19.x / 5.6.x / 12.4.x / 5.66.x | MIT / Apache-2.0 | Read-only Command Centre UI (`frontend/package-lock.json`) |
 
+| Phase 5 (B, optional local) | `torch==2.14.1+cu126` | 2.14.1+cu126 | BSD-3-Clause | Installed via `uv pip install` locally for RTX 3060 `M5B` GPU benchmark (`<50 MiB` peak allocated VRAM); kept outside core `uv.lock` so CPU CI stays fast |
+
 ## Still Deferred / Not Installed
 
 | Phase | Package | Audited PyPI | Licence | Gate / Caveat |

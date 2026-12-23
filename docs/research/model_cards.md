@@ -60,8 +60,32 @@ All metrics below come verbatim from tracked `experiments/*/results.json` artefa
 
 ---
 
-## 5. Deep / Neural Fusion (`M5B` PyTorch `cu126`) & Local Generative LLM (`Qwen`/`Llama` via Ollama)
+## 5. Modality-Gated Ensemble (`M5A` — `src/opsweave/fusion/ensemble.py`)
 
-- **Status:** **`NOT_MEASURED` / Deferred.**
-- **Reason:** Display-attached RTX 3060 Laptop GPU leaves ~`4.36 GiB` free VRAM and desktop RAM leaves `1.54–2.67 GiB` free; Ollama server was stopped and PyTorch CUDA was intentionally not installed before classical baselines & full-stack verification finished.
-- **Active Synthesis Engine:** `DeterministicGroundedSynthesizer` (zero hallucination egress, 100% reproducible, loopback-only `OllamaLocalProvider` adapter ready once Ollama server is started).
+- **Design:** Label-free per-incident routing weights (`presence × spatial entropy concentration × signal strength`) across `E1`, `E2`, `E3`/`E6_platt_lr`, plus `M5A_soft_blend_e6` (`0.5 * E6_lgbm + 0.5 * E6_platt_lr`) and `M5A_topo_safe_gated`.
+- **Verified Highlights (`m5a_ensemble_v1/results.json`, `sha256 = 24ae86be...`):**
+  - `RE2-TT` (`68` services) `event_grouped`: `M5A_topo_safe_gated` **`0.9889` (`89/90`, Acc@3 `1.0000`, MRR `0.9944`, BSS `0.6960`)**.
+  - `RE2-OB` `event_grouped`: `M5A_soft_blend_e6` **`0.9333` (`BSS 0.8411`, `ECE 0.0091`)**; `M5A_modality_gated_e6p35` `MRR 0.9639`.
+  - `RE2-OB -> RE3-OB` zero-shot: gate automatically shifted log weight `0.091 -> 0.476`, achieving **`0.8667` Acc@1** while rescuing `BSS -0.8199 -> +0.4688`.
+  - `LOSO_RE2`: `M5A_soft_blend_e6` `0.8889` (`RE2-SS`) and `0.8333` (`RE2-TT`).
+
+---
+
+## 6. Compact PyTorch `CrossModalGatedMLP` (`M5B` — `src/opsweave/fusion/neural_ranker.py`)
+
+- **Hardware / Runtime:** `NVIDIA GeForce RTX 3060 Laptop GPU` (`torch==2.14.1+cu126`, kept outside core `uv.lock`), **`61.887 s`** total across `17` regimes, **`17.45–48.94 MiB`** peak CUDA allocated VRAM (`3`-seed ensemble `42, 101, 202`, `hidden_dim=32`, `modality_dropout=0.25`, `epochs=45`, prior-odds logit shift correction).
+- **Verified Wins (`m5b_neural_v1/results.json`, `sha256 = ec91e8c8...`):**
+  - `re2ob_event_grouped`: **`0.9556`** (`MRR 0.9676`, `BSS 0.8391`, `ECE 0.0091`).
+  - `zero_shot_re2ob_to_re3ob`: **`0.9333`** (`28/30`, `Acc@3 = 1.0000`, `MRR 0.9667`).
+  - `loso_re2_holdout_ob`: **`0.9444`** (`+11.1 pts` vs `E6_lgbm` `0.8333`).
+  - `zero_shot_re2tt_to_re2ss`: **`0.8333`** (`+52.2 pts` vs `E6_lgbm` `0.3111`).
+  - `re2tt_e11_drop_traces`: **`0.7222`** (`+45.6 pts` vs `E6_lgbm` `0.2667`).
+  - `pooled_re2_to_re3` (`270 -> 90`): **`0.7444`** (`Acc@3 = 0.9556`, `ECE 0.0197`).
+- **Honest Limitations:** Trails classical `M5A` / `E6_lgbm` on in-domain full-trace `RE2-TT` (`0.8778` vs `0.9889`) and `RE2-SS` (`0.8889` vs `0.9667`).
+
+---
+
+## 7. Generative Synthesis Engine (`OllamaLocalProvider` & `DeterministicGroundedSynthesizer`)
+
+- **Active Engine:** `DeterministicGroundedSynthesizer` (`100%` reproducible, zero remote egress).
+- **Local Generative LLM (`Qwen`/`Llama` via Ollama):** **`NOT_MEASURED`** — Ollama server was stopped; loopback-only adapter (`OPSWEAVE_ALLOW_REMOTE_LLM=false`) is wired and tested.

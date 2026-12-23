@@ -27,7 +27,7 @@ def test_real_re2ob_investigation_end_to_end_via_api(tmp_path: Path) -> None:
     st = status_res.json()
     assert st["incidents_indexed"] >= 465
     assert st["runbook_chunks"] >= 16
-    assert st["historical_chunks"] == 90
+    assert st["historical_chunks"] >= 90
 
     re2_list = client.get("/api/v1/incidents?source_dataset=RE2-OB&limit=5")
     assert re2_list.status_code == 200

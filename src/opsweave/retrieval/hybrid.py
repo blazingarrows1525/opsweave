@@ -23,6 +23,75 @@ from opsweave.common.security import sha256_bytes
 from opsweave.schemas.multimodal import EvidenceItem, TrustLevel
 
 _TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_.-]*")
+_STOPWORDS = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "been",
+        "being",
+        "but",
+        "by",
+        "can",
+        "did",
+        "do",
+        "does",
+        "for",
+        "from",
+        "had",
+        "has",
+        "have",
+        "he",
+        "her",
+        "his",
+        "how",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "its",
+        "may",
+        "my",
+        "of",
+        "on",
+        "or",
+        "our",
+        "she",
+        "should",
+        "so",
+        "such",
+        "than",
+        "that",
+        "the",
+        "their",
+        "them",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "those",
+        "to",
+        "was",
+        "we",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "will",
+        "with",
+        "would",
+        "you",
+        "your",
+    }
+)
 _DOC_ID_RE = re.compile(r"Document ID:\*\*\s*`([^`]+)`")
 _VERSION_RE = re.compile(r"Version:\*\*\s*`([^`]+)`")
 _APPLIES_RE = re.compile(r"Applies to:\*\*\s*(.+)")
@@ -49,7 +118,7 @@ class KnowledgeChunk:
 
 
 def _tokenise(text: str) -> list[str]:
-    return _TOKEN_RE.findall(text.lower())
+    return [t for t in _TOKEN_RE.findall(text.lower()) if t not in _STOPWORDS]
 
 
 def chunk_markdown_runbook(
@@ -143,7 +212,9 @@ class HybridKnowledgeIndex:
             tok: math.log(1.0 + (n_docs - freq + 0.5) / (freq + 0.5)) for tok, freq in df.items()
         }
         corpus = [c.text + " " + " ".join(sorted(c.tags)) for c in self._chunks]
-        self._tfidf = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1)
+        self._tfidf = TfidfVectorizer(
+            ngram_range=(1, 2), sublinear_tf=True, min_df=1, stop_words=sorted(_STOPWORDS)
+        )
         self._tfidf_mat = self._tfidf.fit_transform(corpus) if corpus else None
 
     @property
@@ -207,6 +278,8 @@ class HybridKnowledgeIndex:
         source_type: str | None = None,
         required_tag: str | None = None,
         version: str | None = None,
+        min_bm25_score: float = 0.0,
+        min_tfidf_score: float = 0.0,
     ) -> list[EvidenceItem]:
         """Retrieve ranked EvidenceItems using bm25_lexical, tfidf_cosine, or rrf_hybrid."""
         allowed = self._allowed_indices(
@@ -224,7 +297,7 @@ class HybridKnowledgeIndex:
                 for i in sorted(
                     allowed, key=lambda i: (-bm25.get(i, 0.0), self._chunks[i].chunk_id)
                 )
-                if bm25.get(i, 0.0) > 0.0
+                if bm25.get(i, 0.0) > max(0.0, min_bm25_score)
             ]
             score_map = {i: bm25.get(i, 0.0) for i in ranked}
         elif method == "tfidf_cosine":
@@ -233,7 +306,7 @@ class HybridKnowledgeIndex:
                 for i in sorted(
                     allowed, key=lambda i: (-tfidf.get(i, 0.0), self._chunks[i].chunk_id)
                 )
-                if tfidf.get(i, 0.0) > 0.0
+                if tfidf.get(i, 0.0) > max(0.0, min_tfidf_score)
             ]
             score_map = {i: tfidf.get(i, 0.0) for i in ranked}
         elif method == "rrf_hybrid":
@@ -241,10 +314,10 @@ class HybridKnowledgeIndex:
             t_order = sorted(allowed, key=lambda i: (-tfidf.get(i, 0.0), self._chunks[i].chunk_id))
             rrf: dict[int, float] = {i: 0.0 for i in allowed}
             for rank, i in enumerate(b_order, start=1):
-                if bm25.get(i, 0.0) > 0.0:
+                if bm25.get(i, 0.0) > max(0.0, min_bm25_score):
                     rrf[i] += 1.0 / (rrf_k + rank)
             for rank, i in enumerate(t_order, start=1):
-                if tfidf.get(i, 0.0) > 0.0:
+                if tfidf.get(i, 0.0) > max(0.0, min_tfidf_score):
                     rrf[i] += 1.0 / (rrf_k + rank)
             ranked = [
                 i

@@ -41,7 +41,7 @@ export default function IncidentsPage() {
     <div className="max-w-7xl mx-auto">
       <PageHeader
         title="Incident Explorer"
-        subtitle="Browse real benchmark incidents (RE1-OB, RE1-SS, RE1-TT, RE2-OB) and trigger bounded LangGraph investigations."
+        subtitle="Browse real benchmark incidents across RE1, RE2, and RE3 code-fault suites and trigger bounded LangGraph investigations."
       />
       <div className="flex flex-wrap gap-3 mb-5">
         <select
@@ -52,6 +52,11 @@ export default function IncidentsPage() {
         >
           <option value="">All Datasets</option>
           <option value="RE2-OB">RE2-OB (Multimodal)</option>
+          <option value="RE3-OB">RE3-OB (Code Faults)</option>
+          <option value="RE2-SS">RE2-SS (Sock Shop MM)</option>
+          <option value="RE2-TT">RE2-TT (Train Ticket MM)</option>
+          <option value="RE3-SS">RE3-SS (Sock Shop Code)</option>
+          <option value="RE3-TT">RE3-TT (Train Ticket Code)</option>
           <option value="RE1-OB">RE1-OB (Metrics)</option>
           <option value="RE1-SS">RE1-SS (Sock Shop)</option>
           <option value="RE1-TT">RE1-TT (Train Ticket)</option>
@@ -63,7 +68,7 @@ export default function IncidentsPage() {
           className="rounded-md bg-ops-panel border border-ops-border px-3 py-1.5 text-sm"
         >
           <option value="">All Faults</option>
-          {["cpu", "mem", "disk", "delay", "loss", "socket"].map((f) => (
+          {["cpu", "mem", "disk", "delay", "loss", "socket", "f1", "f2", "f3", "f4", "f5"].map((f) => (
             <option key={f} value={f}>{f}</option>
           ))}
         </select>

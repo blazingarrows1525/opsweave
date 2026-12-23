@@ -149,8 +149,8 @@ def analyze_case_logs(
     )
 
     miner = _new_template_miner() if use_drain3 else None
-    raw_containers = logs_df["container_name"].astype(str).tolist()
-    raw_messages = logs_df["message"].astype(str).tolist()
+    raw_containers = logs_df["container_name"].fillna("unknown").astype(str).tolist()
+    raw_messages = logs_df["message"].fillna("").astype(str).tolist()
 
     svc_cache: dict[str, str] = {}
     prep_cache: dict[str, tuple[str, str, int, int, bool]] = {}

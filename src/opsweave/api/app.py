@@ -347,4 +347,4 @@ def create_app(
     return app
 
 
-app = create_app(seed_on_startup=False)
+app = create_app(seed_on_startup=os.getenv("OPSWEAVE_SEED_ON_STARTUP", "false").lower() == "true")
