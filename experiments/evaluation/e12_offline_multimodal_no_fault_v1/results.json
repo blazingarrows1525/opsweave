@@ -1,0 +1,1094 @@
+{
+  "experiment_id": "exp_e12_offline_multimodal_no_fault_v1",
+  "generated_at_utc": "2026-12-23T16:55:43.198835Z",
+  "source_revision": "phamquiluan/RCAEval@8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "suites_completed": [
+    "RE3-OB",
+    "RE3-SS",
+    "RE3-TT",
+    "RE2-OB",
+    "RE2-SS",
+    "RE2-TT"
+  ],
+  "incident_count": 360,
+  "healthy_exceedance_threshold": 0.41203703703703703,
+  "total_placebo_logs": 25932717,
+  "total_placebo_spans": 57343106,
+  "design": "Matched fault-free multimodal placebo replay. Takes ONLY pre-injection healthy telemetry (t < inject_time_s) from RE2 and RE3, splits in half at mid_ts, runs production metrics + Drain3 logs + traces + topology analyzers, and scores both the unsupervised multimodal blend and pooled RE2 rankers (E6_lgbm, E6_platt_lr). RE3 (n=90) is strictly zero-shot held-out from pooled RE2 training.",
+  "overall": {
+    "n_cases": 360,
+    "exceeds_healthy_thr_count": 37,
+    "exceeds_healthy_thr_rate": 0.1028,
+    "policies": {
+      "blend_before_gate": {
+        "n": 360,
+        "supported_hypothesis_false_alarms": 217,
+        "false_alarm_rate": 0.6028,
+        "ci95": [
+          0.5514,
+          0.652
+        ],
+        "status_counts": {
+          "LOW_CONFIDENCE": 143,
+          "SUPPORTED_HYPOTHESIS": 217
+        }
+      },
+      "blend_after_gate": {
+        "n": 360,
+        "supported_hypothesis_false_alarms": 12,
+        "false_alarm_rate": 0.0333,
+        "ci95": [
+          0.0192,
+          0.0574
+        ],
+        "status_counts": {
+          "LOW_CONFIDENCE": 348,
+          "SUPPORTED_HYPOTHESIS": 12
+        }
+      },
+      "lgbm_before_gate": {
+        "n": 360,
+        "supported_hypothesis_false_alarms": 59,
+        "false_alarm_rate": 0.1639,
+        "ci95": [
+          0.1292,
+          0.2056
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 300,
+          "LOW_CONFIDENCE": 1,
+          "SUPPORTED_HYPOTHESIS": 59
+        }
+      },
+      "lgbm_after_gate": {
+        "n": 360,
+        "supported_hypothesis_false_alarms": 59,
+        "false_alarm_rate": 0.1639,
+        "ci95": [
+          0.1292,
+          0.2056
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 300,
+          "LOW_CONFIDENCE": 1,
+          "SUPPORTED_HYPOTHESIS": 59
+        }
+      },
+      "platt_lr_before_gate": {
+        "n": 360,
+        "supported_hypothesis_false_alarms": 37,
+        "false_alarm_rate": 0.1028,
+        "ci95": [
+          0.0755,
+          0.1385
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 318,
+          "LOW_CONFIDENCE": 5,
+          "SUPPORTED_HYPOTHESIS": 37
+        }
+      },
+      "platt_lr_after_gate": {
+        "n": 360,
+        "supported_hypothesis_false_alarms": 37,
+        "false_alarm_rate": 0.1028,
+        "ci95": [
+          0.0755,
+          0.1385
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 318,
+          "LOW_CONFIDENCE": 5,
+          "SUPPORTED_HYPOTHESIS": 37
+        }
+      }
+    },
+    "quantiles": {
+      "faulty_tp_rate_max": {
+        "0.5": 0.2578,
+        "0.9": 0.4151,
+        "0.95": 0.4737,
+        "0.99": 0.5388
+      },
+      "log_jsd_max": {
+        "0.5": 0.0786,
+        "0.9": 1.0,
+        "0.95": 1.0,
+        "0.99": 1.0
+      },
+      "trace_self_p95_lr_max": {
+        "0.5": 0.0392,
+        "0.9": 0.3743,
+        "0.95": 0.6318,
+        "0.99": 2.6179
+      },
+      "top_p_lgb": {
+        "0.5": 0.0893,
+        "0.9": 0.4927,
+        "0.95": 0.7465,
+        "0.99": 0.8986
+      },
+      "top_p_plr": {
+        "0.5": 0.1105,
+        "0.9": 0.3735,
+        "0.95": 0.4493,
+        "0.99": 0.7218
+      }
+    }
+  },
+  "re3_zero_shot_held_out": {
+    "n_cases": 90,
+    "exceeds_healthy_thr_count": 12,
+    "exceeds_healthy_thr_rate": 0.1333,
+    "policies": {
+      "blend_before_gate": {
+        "n": 90,
+        "supported_hypothesis_false_alarms": 55,
+        "false_alarm_rate": 0.6111,
+        "ci95": [
+          0.5078,
+          0.7053
+        ],
+        "status_counts": {
+          "LOW_CONFIDENCE": 35,
+          "SUPPORTED_HYPOTHESIS": 55
+        }
+      },
+      "blend_after_gate": {
+        "n": 90,
+        "supported_hypothesis_false_alarms": 5,
+        "false_alarm_rate": 0.0556,
+        "ci95": [
+          0.024,
+          0.1235
+        ],
+        "status_counts": {
+          "LOW_CONFIDENCE": 85,
+          "SUPPORTED_HYPOTHESIS": 5
+        }
+      },
+      "lgbm_before_gate": {
+        "n": 90,
+        "supported_hypothesis_false_alarms": 11,
+        "false_alarm_rate": 0.1222,
+        "ci95": [
+          0.0696,
+          0.2057
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 79,
+          "SUPPORTED_HYPOTHESIS": 11
+        }
+      },
+      "lgbm_after_gate": {
+        "n": 90,
+        "supported_hypothesis_false_alarms": 11,
+        "false_alarm_rate": 0.1222,
+        "ci95": [
+          0.0696,
+          0.2057
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 79,
+          "SUPPORTED_HYPOTHESIS": 11
+        }
+      },
+      "platt_lr_before_gate": {
+        "n": 90,
+        "supported_hypothesis_false_alarms": 16,
+        "false_alarm_rate": 0.1778,
+        "ci95": [
+          0.1125,
+          0.2694
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 71,
+          "LOW_CONFIDENCE": 3,
+          "SUPPORTED_HYPOTHESIS": 16
+        }
+      },
+      "platt_lr_after_gate": {
+        "n": 90,
+        "supported_hypothesis_false_alarms": 16,
+        "false_alarm_rate": 0.1778,
+        "ci95": [
+          0.1125,
+          0.2694
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 71,
+          "LOW_CONFIDENCE": 3,
+          "SUPPORTED_HYPOTHESIS": 16
+        }
+      }
+    },
+    "quantiles": {
+      "faulty_tp_rate_max": {
+        "0.5": 0.2535,
+        "0.9": 0.4634,
+        "0.95": 0.5089,
+        "0.99": 0.5782
+      },
+      "log_jsd_max": {
+        "0.5": 0.2806,
+        "0.9": 1.0,
+        "0.95": 1.0,
+        "0.99": 1.0
+      },
+      "trace_self_p95_lr_max": {
+        "0.5": 0.0165,
+        "0.9": 0.6729,
+        "0.95": 1.2955,
+        "0.99": 11.2914
+      },
+      "top_p_lgb": {
+        "0.5": 0.0987,
+        "0.9": 0.4116,
+        "0.95": 0.6618,
+        "0.99": 0.8109
+      },
+      "top_p_plr": {
+        "0.5": 0.1674,
+        "0.9": 0.5786,
+        "0.95": 0.6783,
+        "0.99": 0.821
+      }
+    }
+  },
+  "re2_in_domain_systems": {
+    "n_cases": 270,
+    "exceeds_healthy_thr_count": 25,
+    "exceeds_healthy_thr_rate": 0.0926,
+    "policies": {
+      "blend_before_gate": {
+        "n": 270,
+        "supported_hypothesis_false_alarms": 162,
+        "false_alarm_rate": 0.6,
+        "ci95": [
+          0.5406,
+          0.6566
+        ],
+        "status_counts": {
+          "LOW_CONFIDENCE": 108,
+          "SUPPORTED_HYPOTHESIS": 162
+        }
+      },
+      "blend_after_gate": {
+        "n": 270,
+        "supported_hypothesis_false_alarms": 7,
+        "false_alarm_rate": 0.0259,
+        "ci95": [
+          0.0126,
+          0.0525
+        ],
+        "status_counts": {
+          "LOW_CONFIDENCE": 263,
+          "SUPPORTED_HYPOTHESIS": 7
+        }
+      },
+      "lgbm_before_gate": {
+        "n": 270,
+        "supported_hypothesis_false_alarms": 48,
+        "false_alarm_rate": 0.1778,
+        "ci95": [
+          0.1368,
+          0.2278
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 221,
+          "LOW_CONFIDENCE": 1,
+          "SUPPORTED_HYPOTHESIS": 48
+        }
+      },
+      "lgbm_after_gate": {
+        "n": 270,
+        "supported_hypothesis_false_alarms": 48,
+        "false_alarm_rate": 0.1778,
+        "ci95": [
+          0.1368,
+          0.2278
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 221,
+          "LOW_CONFIDENCE": 1,
+          "SUPPORTED_HYPOTHESIS": 48
+        }
+      },
+      "platt_lr_before_gate": {
+        "n": 270,
+        "supported_hypothesis_false_alarms": 21,
+        "false_alarm_rate": 0.0778,
+        "ci95": [
+          0.0514,
+          0.116
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 247,
+          "LOW_CONFIDENCE": 2,
+          "SUPPORTED_HYPOTHESIS": 21
+        }
+      },
+      "platt_lr_after_gate": {
+        "n": 270,
+        "supported_hypothesis_false_alarms": 21,
+        "false_alarm_rate": 0.0778,
+        "ci95": [
+          0.0514,
+          0.116
+        ],
+        "status_counts": {
+          "INSUFFICIENT_EVIDENCE": 247,
+          "LOW_CONFIDENCE": 2,
+          "SUPPORTED_HYPOTHESIS": 21
+        }
+      }
+    },
+    "quantiles": {
+      "faulty_tp_rate_max": {
+        "0.5": 0.2579,
+        "0.9": 0.3846,
+        "0.95": 0.4586,
+        "0.99": 0.5309
+      },
+      "log_jsd_max": {
+        "0.5": 0.0754,
+        "0.9": 1.0,
+        "0.95": 1.0,
+        "0.99": 1.0
+      },
+      "trace_self_p95_lr_max": {
+        "0.5": 0.045,
+        "0.9": 0.2343,
+        "0.95": 0.4463,
+        "0.99": 1.0492
+      },
+      "top_p_lgb": {
+        "0.5": 0.0852,
+        "0.9": 0.496,
+        "0.95": 0.774,
+        "0.99": 0.9084
+      },
+      "top_p_plr": {
+        "0.5": 0.0931,
+        "0.9": 0.3263,
+        "0.95": 0.4232,
+        "0.99": 0.5441
+      }
+    }
+  },
+  "by_suite": {
+    "RE2-OB": {
+      "n_cases": 90,
+      "exceeds_healthy_thr_count": 0,
+      "exceeds_healthy_thr_rate": 0.0,
+      "policies": {
+        "blend_before_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 57,
+          "false_alarm_rate": 0.6333,
+          "ci95": [
+            0.5302,
+            0.7255
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 33,
+            "SUPPORTED_HYPOTHESIS": 57
+          }
+        },
+        "blend_after_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 0,
+          "false_alarm_rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0409
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 90
+          }
+        },
+        "lgbm_before_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 18,
+          "false_alarm_rate": 0.2,
+          "ci95": [
+            0.1304,
+            0.2941
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 72,
+            "SUPPORTED_HYPOTHESIS": 18
+          }
+        },
+        "lgbm_after_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 18,
+          "false_alarm_rate": 0.2,
+          "ci95": [
+            0.1304,
+            0.2941
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 72,
+            "SUPPORTED_HYPOTHESIS": 18
+          }
+        },
+        "platt_lr_before_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 10,
+          "false_alarm_rate": 0.1111,
+          "ci95": [
+            0.0615,
+            0.1926
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 80,
+            "SUPPORTED_HYPOTHESIS": 10
+          }
+        },
+        "platt_lr_after_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 10,
+          "false_alarm_rate": 0.1111,
+          "ci95": [
+            0.0615,
+            0.1926
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 80,
+            "SUPPORTED_HYPOTHESIS": 10
+          }
+        }
+      },
+      "quantiles": {
+        "faulty_tp_rate_max": {
+          "0.5": 0.1132,
+          "0.9": 0.1633,
+          "0.95": 0.1957,
+          "0.99": 0.2612
+        },
+        "log_jsd_max": {
+          "0.5": 0.0015,
+          "0.9": 0.004,
+          "0.95": 0.0049,
+          "0.99": 0.0075
+        },
+        "trace_self_p95_lr_max": {
+          "0.5": 0.0973,
+          "0.9": 0.3564,
+          "0.95": 0.4742,
+          "0.99": 0.6093
+        },
+        "top_p_lgb": {
+          "0.5": 0.0865,
+          "0.9": 0.496,
+          "0.95": 0.6415,
+          "0.99": 0.8362
+        },
+        "top_p_plr": {
+          "0.5": 0.1714,
+          "0.9": 0.3681,
+          "0.95": 0.4465,
+          "0.99": 0.5574
+        }
+      }
+    },
+    "RE2-SS": {
+      "n_cases": 90,
+      "exceeds_healthy_thr_count": 5,
+      "exceeds_healthy_thr_rate": 0.0556,
+      "policies": {
+        "blend_before_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 61,
+          "false_alarm_rate": 0.6778,
+          "ci95": [
+            0.5757,
+            0.7653
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 29,
+            "SUPPORTED_HYPOTHESIS": 61
+          }
+        },
+        "blend_after_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 3,
+          "false_alarm_rate": 0.0333,
+          "ci95": [
+            0.0114,
+            0.0935
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 87,
+            "SUPPORTED_HYPOTHESIS": 3
+          }
+        },
+        "lgbm_before_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 16,
+          "false_alarm_rate": 0.1778,
+          "ci95": [
+            0.1125,
+            0.2694
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 74,
+            "SUPPORTED_HYPOTHESIS": 16
+          }
+        },
+        "lgbm_after_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 16,
+          "false_alarm_rate": 0.1778,
+          "ci95": [
+            0.1125,
+            0.2694
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 74,
+            "SUPPORTED_HYPOTHESIS": 16
+          }
+        },
+        "platt_lr_before_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 1,
+          "false_alarm_rate": 0.0111,
+          "ci95": [
+            0.002,
+            0.0603
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 88,
+            "LOW_CONFIDENCE": 1,
+            "SUPPORTED_HYPOTHESIS": 1
+          }
+        },
+        "platt_lr_after_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 1,
+          "false_alarm_rate": 0.0111,
+          "ci95": [
+            0.002,
+            0.0603
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 88,
+            "LOW_CONFIDENCE": 1,
+            "SUPPORTED_HYPOTHESIS": 1
+          }
+        }
+      },
+      "quantiles": {
+        "faulty_tp_rate_max": {
+          "0.5": 0.2608,
+          "0.9": 0.366,
+          "0.95": 0.4079,
+          "0.99": 0.4922
+        },
+        "log_jsd_max": {
+          "0.5": 0.0754,
+          "0.9": 1.0,
+          "0.95": 1.0,
+          "0.99": 1.0
+        },
+        "trace_self_p95_lr_max": {
+          "0.5": 0.0,
+          "0.9": 0.0,
+          "0.95": 0.0,
+          "0.99": 0.0
+        },
+        "top_p_lgb": {
+          "0.5": 0.06,
+          "0.9": 0.436,
+          "0.95": 0.6603,
+          "0.99": 0.9268
+        },
+        "top_p_plr": {
+          "0.5": 0.0356,
+          "0.9": 0.1549,
+          "0.95": 0.2258,
+          "0.99": 0.4257
+        }
+      }
+    },
+    "RE2-TT": {
+      "n_cases": 90,
+      "exceeds_healthy_thr_count": 20,
+      "exceeds_healthy_thr_rate": 0.2222,
+      "policies": {
+        "blend_before_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 44,
+          "false_alarm_rate": 0.4889,
+          "ci95": [
+            0.3882,
+            0.5905
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 46,
+            "SUPPORTED_HYPOTHESIS": 44
+          }
+        },
+        "blend_after_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 4,
+          "false_alarm_rate": 0.0444,
+          "ci95": [
+            0.0174,
+            0.1088
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 86,
+            "SUPPORTED_HYPOTHESIS": 4
+          }
+        },
+        "lgbm_before_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 14,
+          "false_alarm_rate": 0.1556,
+          "ci95": [
+            0.095,
+            0.2443
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 75,
+            "LOW_CONFIDENCE": 1,
+            "SUPPORTED_HYPOTHESIS": 14
+          }
+        },
+        "lgbm_after_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 14,
+          "false_alarm_rate": 0.1556,
+          "ci95": [
+            0.095,
+            0.2443
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 75,
+            "LOW_CONFIDENCE": 1,
+            "SUPPORTED_HYPOTHESIS": 14
+          }
+        },
+        "platt_lr_before_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 10,
+          "false_alarm_rate": 0.1111,
+          "ci95": [
+            0.0615,
+            0.1926
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 79,
+            "LOW_CONFIDENCE": 1,
+            "SUPPORTED_HYPOTHESIS": 10
+          }
+        },
+        "platt_lr_after_gate": {
+          "n": 90,
+          "supported_hypothesis_false_alarms": 10,
+          "false_alarm_rate": 0.1111,
+          "ci95": [
+            0.0615,
+            0.1926
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 79,
+            "LOW_CONFIDENCE": 1,
+            "SUPPORTED_HYPOTHESIS": 10
+          }
+        }
+      },
+      "quantiles": {
+        "faulty_tp_rate_max": {
+          "0.5": 0.3338,
+          "0.9": 0.4737,
+          "0.95": 0.5138,
+          "0.99": 0.5333
+        },
+        "log_jsd_max": {
+          "0.5": 0.2077,
+          "0.9": 1.0,
+          "0.95": 1.0,
+          "0.99": 1.0
+        },
+        "trace_self_p95_lr_max": {
+          "0.5": 0.0774,
+          "0.9": 0.3743,
+          "0.95": 0.7684,
+          "0.99": 3.221
+        },
+        "top_p_lgb": {
+          "0.5": 0.1079,
+          "0.9": 0.6668,
+          "0.95": 0.8454,
+          "0.99": 0.9029
+        },
+        "top_p_plr": {
+          "0.5": 0.0988,
+          "0.9": 0.3796,
+          "0.95": 0.4396,
+          "0.99": 0.565
+        }
+      }
+    },
+    "RE3-OB": {
+      "n_cases": 30,
+      "exceeds_healthy_thr_count": 0,
+      "exceeds_healthy_thr_rate": 0.0,
+      "policies": {
+        "blend_before_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 16,
+          "false_alarm_rate": 0.5333,
+          "ci95": [
+            0.3614,
+            0.6977
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 14,
+            "SUPPORTED_HYPOTHESIS": 16
+          }
+        },
+        "blend_after_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 0,
+          "false_alarm_rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 30
+          }
+        },
+        "lgbm_before_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 6,
+          "false_alarm_rate": 0.2,
+          "ci95": [
+            0.0951,
+            0.3731
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 24,
+            "SUPPORTED_HYPOTHESIS": 6
+          }
+        },
+        "lgbm_after_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 6,
+          "false_alarm_rate": 0.2,
+          "ci95": [
+            0.0951,
+            0.3731
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 24,
+            "SUPPORTED_HYPOTHESIS": 6
+          }
+        },
+        "platt_lr_before_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 8,
+          "false_alarm_rate": 0.2667,
+          "ci95": [
+            0.1418,
+            0.4445
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 22,
+            "SUPPORTED_HYPOTHESIS": 8
+          }
+        },
+        "platt_lr_after_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 8,
+          "false_alarm_rate": 0.2667,
+          "ci95": [
+            0.1418,
+            0.4445
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 22,
+            "SUPPORTED_HYPOTHESIS": 8
+          }
+        }
+      },
+      "quantiles": {
+        "faulty_tp_rate_max": {
+          "0.5": 0.1787,
+          "0.9": 0.2483,
+          "0.95": 0.2945,
+          "0.99": 0.3191
+        },
+        "log_jsd_max": {
+          "0.5": 0.0069,
+          "0.9": 0.0178,
+          "0.95": 0.0187,
+          "0.99": 0.0211
+        },
+        "trace_self_p95_lr_max": {
+          "0.5": 0.1642,
+          "0.9": 0.5803,
+          "0.95": 0.6489,
+          "0.99": 0.6687
+        },
+        "top_p_lgb": {
+          "0.5": 0.0827,
+          "0.9": 0.5402,
+          "0.95": 0.759,
+          "0.99": 0.8681
+        },
+        "top_p_plr": {
+          "0.5": 0.191,
+          "0.9": 0.4448,
+          "0.95": 0.6017,
+          "0.99": 0.6642
+        }
+      }
+    },
+    "RE3-SS": {
+      "n_cases": 30,
+      "exceeds_healthy_thr_count": 2,
+      "exceeds_healthy_thr_rate": 0.0667,
+      "policies": {
+        "blend_before_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 21,
+          "false_alarm_rate": 0.7,
+          "ci95": [
+            0.5212,
+            0.8334
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 9,
+            "SUPPORTED_HYPOTHESIS": 21
+          }
+        },
+        "blend_after_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 1,
+          "false_alarm_rate": 0.0333,
+          "ci95": [
+            0.0059,
+            0.1667
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 29,
+            "SUPPORTED_HYPOTHESIS": 1
+          }
+        },
+        "lgbm_before_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 4,
+          "false_alarm_rate": 0.1333,
+          "ci95": [
+            0.0531,
+            0.2968
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 26,
+            "SUPPORTED_HYPOTHESIS": 4
+          }
+        },
+        "lgbm_after_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 4,
+          "false_alarm_rate": 0.1333,
+          "ci95": [
+            0.0531,
+            0.2968
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 26,
+            "SUPPORTED_HYPOTHESIS": 4
+          }
+        },
+        "platt_lr_before_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 0,
+          "false_alarm_rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 30
+          }
+        },
+        "platt_lr_after_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 0,
+          "false_alarm_rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 30
+          }
+        }
+      },
+      "quantiles": {
+        "faulty_tp_rate_max": {
+          "0.5": 0.24,
+          "0.9": 0.3651,
+          "0.95": 0.4416,
+          "0.99": 0.6728
+        },
+        "log_jsd_max": {
+          "0.5": 0.4584,
+          "0.9": 1.0,
+          "0.95": 1.0,
+          "0.99": 1.0
+        },
+        "trace_self_p95_lr_max": {
+          "0.5": 0.0,
+          "0.9": 0.0,
+          "0.95": 0.0,
+          "0.99": 0.0
+        },
+        "top_p_lgb": {
+          "0.5": 0.0782,
+          "0.9": 0.4097,
+          "0.95": 0.517,
+          "0.99": 0.7436
+        },
+        "top_p_plr": {
+          "0.5": 0.0329,
+          "0.9": 0.1539,
+          "0.95": 0.176,
+          "0.99": 0.2195
+        }
+      }
+    },
+    "RE3-TT": {
+      "n_cases": 30,
+      "exceeds_healthy_thr_count": 10,
+      "exceeds_healthy_thr_rate": 0.3333,
+      "policies": {
+        "blend_before_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 18,
+          "false_alarm_rate": 0.6,
+          "ci95": [
+            0.4232,
+            0.7541
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 12,
+            "SUPPORTED_HYPOTHESIS": 18
+          }
+        },
+        "blend_after_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 4,
+          "false_alarm_rate": 0.1333,
+          "ci95": [
+            0.0531,
+            0.2968
+          ],
+          "status_counts": {
+            "LOW_CONFIDENCE": 26,
+            "SUPPORTED_HYPOTHESIS": 4
+          }
+        },
+        "lgbm_before_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 1,
+          "false_alarm_rate": 0.0333,
+          "ci95": [
+            0.0059,
+            0.1667
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 29,
+            "SUPPORTED_HYPOTHESIS": 1
+          }
+        },
+        "lgbm_after_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 1,
+          "false_alarm_rate": 0.0333,
+          "ci95": [
+            0.0059,
+            0.1667
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 29,
+            "SUPPORTED_HYPOTHESIS": 1
+          }
+        },
+        "platt_lr_before_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 8,
+          "false_alarm_rate": 0.2667,
+          "ci95": [
+            0.1418,
+            0.4445
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 19,
+            "LOW_CONFIDENCE": 3,
+            "SUPPORTED_HYPOTHESIS": 8
+          }
+        },
+        "platt_lr_after_gate": {
+          "n": 30,
+          "supported_hypothesis_false_alarms": 8,
+          "false_alarm_rate": 0.2667,
+          "ci95": [
+            0.1418,
+            0.4445
+          ],
+          "status_counts": {
+            "INSUFFICIENT_EVIDENCE": 19,
+            "LOW_CONFIDENCE": 3,
+            "SUPPORTED_HYPOTHESIS": 8
+          }
+        }
+      },
+      "quantiles": {
+        "faulty_tp_rate_max": {
+          "0.5": 0.3608,
+          "0.9": 0.5167,
+          "0.95": 0.5379,
+          "0.99": 0.5546
+        },
+        "log_jsd_max": {
+          "0.5": 1.0,
+          "0.9": 1.0,
+          "0.95": 1.0,
+          "0.99": 1.0
+        },
+        "trace_self_p95_lr_max": {
+          "0.5": 0.0605,
+          "0.9": 1.6129,
+          "0.95": 7.5361,
+          "0.99": 11.4144
+        },
+        "top_p_lgb": {
+          "0.5": 0.1065,
+          "0.9": 0.2107,
+          "0.95": 0.2648,
+          "0.99": 0.6142
+        },
+        "top_p_plr": {
+          "0.5": 0.3147,
+          "0.9": 0.7164,
+          "0.95": 0.773,
+          "0.99": 0.9007
+        }
+      }
+    }
+  },
+  "limitations": [
+    "RE2 rankers were trained on RE2 faulty windows (different time slices, same systems); RE3 (n=90) is the strictly unseen zero-shot benchmark.",
+    "Offline replay of pre-injection benchmark windows (360-450 s halves), not live E12.",
+    "M5B-Listwise neural probabilities are not replayed here; E6_lgbm and E6_platt_lr represent the classical calibrated rankers in artifacts/m5_prod_v1/."
+  ],
+  "runtime_seconds": 3967.7,
+  "dataset_name": "RE3-OB,RE3-SS,RE3-TT,RE2-OB,RE2-SS,RE2-TT"
+}

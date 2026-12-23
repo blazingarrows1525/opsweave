@@ -24,7 +24,9 @@ from opsweave.api.schemas import (
     IncidentCreateRequest,
     InvestigationCreateRequest,
     PaginatedResponse,
+    RetentionPurgeRequest,
     ReviewDecisionRequest,
+    TelemetryInvestigationRequest,
 )
 from opsweave.api.service import OpsWeaveBackendService, ReviewConflictError
 from opsweave.api.webhooks import AlertmanagerWebhookPayload, parse_alertmanager_incidents
@@ -109,6 +111,10 @@ def create_app(
             metrics.http_requests.labels(request.method, route, str(status_code)).inc()
             metrics.http_latency.labels(request.method, route).observe(time.monotonic() - now)
 
+        if len(rate_buckets) > 4096:
+            stale = [k for k, dq in rate_buckets.items() if not dq or now - dq[-1] > 60.0]
+            for k in stale:
+                rate_buckets.pop(k, None)
         q = rate_buckets[client_key]
         while q and now - q[0] > 60.0:
             q.popleft()
@@ -282,6 +288,53 @@ def create_app(
             report["investigation_id"],
         )
         return report
+
+    @app.post(
+        "/api/v1/investigations/from-telemetry",
+        status_code=status.HTTP_201_CREATED,
+    )
+    def investigate_from_telemetry(
+        body: TelemetryInvestigationRequest,
+        request: Request,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "analyst")
+        try:
+            result = svc.investigate_uploaded_telemetry(body.model_dump())
+        except (ValueError, json.JSONDecodeError, KeyError) as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid telemetry payload: {exc}",
+            ) from exc
+        inv = result["investigation"]
+        svc.record_audit(
+            request.state.request_id,
+            principal.role,
+            "investigate_from_telemetry",
+            str(inv["investigation_id"]),
+        )
+        return result
+
+    @app.post("/api/v1/admin/retention/purge")
+    def admin_retention_purge(
+        body: RetentionPurgeRequest,
+        request: Request,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "admin")
+        out = svc.purge_expired_investigations(
+            older_than_days=body.older_than_days,
+            dry_run=body.dry_run,
+            include_pending_reviews=body.include_pending_reviews,
+        )
+        count_val = out["matched_count"] if body.dry_run else out["deleted_count"]
+        svc.record_audit(
+            request.state.request_id,
+            principal.role,
+            "retention_purge_dry_run" if body.dry_run else "retention_purge_execute",
+            f"count={count_val}",
+        )
+        return out
 
     @app.get("/api/v1/investigations", response_model=PaginatedResponse)
     def list_investigations(
