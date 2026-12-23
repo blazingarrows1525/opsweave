@@ -151,4 +151,5 @@ export interface ExperimentIndexItem {
   generated_at_utc: string | null;
   dataset: string | null;
   incident_count: number | null;
+  runtime_seconds?: number | null;
 }

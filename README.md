@@ -1,36 +1,23 @@
 # OpsWeave — Evidence-Gated Multimodal Incident Intelligence
 
-OpsWeave is an evidence-gated, reproducible root-cause investigation platform for distributed microservice systems. It aligns multimodal operational telemetry (metrics, Drain3-parsed logs, trace spans, and observed NetworkX dependency graphs), ranks root-cause candidates with calibrated classical/ML models, and orchestrates read-only hybrid RAG + claim-level verification inside a bounded 19-node LangGraph workflow with a Next.js 15 Command Centre UI.
+OpsWeave is an evidence-gated, reproducible root-cause investigation platform for distributed microservice systems. Evaluated across **all `9 / 9` RCAEval suites (`735 / 735` real failure cases, `49.65M` Drain3 log lines, `110.71M` trace spans, `7,154` non-causal call edges)**, it pairs calibrated classical/ML ensembles (`M5A`) and an RTX 3060 GPU `CrossModalGatedMLP` (`M5B`, `<50 MiB` VRAM) with hybrid RAG, claim-level verification, a bounded 19-node LangGraph workflow, FastAPI v1, and a Next.js 15 Command Centre UI.
 
-> **Project status:** Phases 0–12 implemented and verified locally (`495` real RCAEval cases on disk, `465` indexed in the FastAPI SQLite store, `32/32` pytest passing, `mypy --strict` clean, Next.js standalone build clean with `0` warnings). Live Docker Compose, OTel Demo, Ollama GPU LLM, and PyTorch neural fusion (`M5B`) remain `NOT_MEASURED` pending stopped local daemons — see [docs/research/final_research_report.md](docs/research/final_research_report.md).
+> **Project status:** Phases 0–12 complete locally (`735` real incidents indexed, `37/37` pytest passing, `mypy --strict` clean across `59` files, Next.js standalone build clean, Playwright Chromium E2E `0` console errors / `0` failed requests). Only Docker Compose/OTel Demo (`E12`), live Ollama GPU LLM, Qdrant dense embeddings, and remote GitHub CI remain `NOT_MEASURED` pending stopped local daemons. Full synthesis: [docs/research/final_research_report.md](docs/research/final_research_report.md).
 
-## Key Verified Results
+## Headline Verified Results (`phamquiluan/RCAEval @ 8b6c06a7`, `735 / 735` Cases)
 
-| Benchmark / Probe | Best Model / Setting | Verified Metric | Source Artefact |
+| Benchmark / Probe | Best Model / Setting | Verified Metric | Artefact |
 |---|---|---|---|
-| `RE1-OB` (`125` cases, pool `13.45`) | `M4c` Platt-LR (`event_grouped`) | Acc@1 **`0.8720`**, MRR `0.9161`, BSS `0.7224`, ECE `0.0112` | `experiments/metrics/re1ob_m0_m1_v1/results.json` |
-| `RE1-SS` (`125` cases, pool `15.01`) | `M4b` LightGBM (`event_grouped`) | Acc@1 **`0.9280`**, MRR `0.9539`, BSS `0.8052`, ECE `0.0094` | `experiments/metrics/re1ss_m0_m1_v1/results.json` |
-| `RE1-TT` (`125` cases, pool `64.00`) | `M4c` Platt-LR (`event_grouped`) | Acc@1 **`0.8240`**, MRR `0.8938`, BSS **`0.6530`** (vs `-0.2841` raw LR) | `experiments/metrics/re1tt_m0_m1_v1/results.json` |
-| `E10` Zero-shot LOSO (`34` feats) | `M4b` LightGBM | `OB` `0.8000` / `SS` `0.9280` / `TT` `0.7600` | `experiments/metrics/e10_cross_system_re1/results.json` |
-| `RE2-OB` (`90` cases, multimodal) | `E5` LGBM / `E6` Platt-LR | `E5` **`0.9444`** (LOFO **`0.9778`**); `E6` LOSO **`0.9111`** (+16.7 pts from topo) | `experiments/fusion/re2ob_full_v1/results.json` |
-| `RE2-OB -> RE3-OB` (`30` code faults) | `E2` Logs LGBM / `E6` Platt-LR | `E2` **`0.8667`** (`f4=0.83`); `E6` **`0.7667`** (within-RE3 `0.8667`) | `experiments/fusion/re3ob_v1/ood_transfer_results.json` |
-| Verifier (`E8` ON vs `E9` OFF) | `15` injected fake claims | Catch rate **`1.0000`** ON vs `0.0000` OFF; **`4/4`** abstentions | `experiments/retrieval/phase7_8_eval_v1/results.json` |
-
-> **Honest baselines:** `E7` group-excluded historical retrieval scored `same_fault_hit@3 = 0.0000` (`same_service_hit@3 = 0.9889`) with service-name-only queries; runbook unanswerable empty rate is `0.5000`. All `is_causal=False` graph edges represent observed call dependencies, never causal certainty.
-
-## Core Safety & Design Principles
-
-- **Read-only investigation v1:** No shell execution, no production writes, no autonomous remediation.
-- **No silent egress:** `OPSWEAVE_ALLOW_REMOTE_LLM=false` by default; `OllamaLocalProvider` is loopback-only; `LANGCHAIN_TRACING_V2` unset.
-- **Model-first & provenance-tracked:** Every headline metric links to a SHA-256-hashed `experiments/*/results.json` artefact; unmeasured items are explicitly labelled `NOT_MEASURED`.
-
-## Repository Layout
-
-- `docs/` — Research synthesis, model/dataset cards, ADRs (`ADR-0001`–`0009`), threat model, OpenAPI contract, runbooks (`8` files), experiment reports.
-- `src/opsweave/` — Installable Python package: ingestion, preprocessing, detectors, Drain3 logs, trace spans, NetworkX graph, fusion, hybrid RAG, verifier, LangGraph workflow, SQLAlchemy/Alembic persistence, FastAPI v1.
-- `frontend/` — Next.js 15 / React 19 / TypeScript / Tailwind / ECharts / React Flow Command Centre (`10` routes, `output: "standalone"`).
-- `docker/` & `compose.yaml` — Multi-profile Docker/observability setup (`core`, `observability`, `full-demo`).
-- `scripts/` & `tests/` — Reproducible CLI runners + `32` unit, property, contract, security, and real-data integration tests.
+| `RE1-OB` / `RE1-SS` / `RE1-TT` (`375` cases) | `M4c` Platt-LR / `M4b` LGBM | `0.8720` / `0.9280` / `0.8240` (`BSS 0.6530` vs `-0.2841` raw) | `experiments/metrics/re1*_m0_m1_v1/` |
+| `RE2-OB` (`90` cases, multimodal) | `M5B` GPU / `E6` LOSO | `0.9556` (`BSS 0.8391`, `ECE 0.0091`); `LOSO` `0.9111` (`+16.7 pts`) | `experiments/fusion/m5b_neural_v1/` |
+| `RE2-SS` (`90` cases, `0` traces) | `E1` LGBM / `E4` Platt-LR | `0.9667` (`event_grouped`); `LOSO` `0.9444` (`+3.3 pts` from logs) | `experiments/fusion/re2ss_full_v1/` |
+| `RE2-TT` (`90` cases, `68` services!) | `M5A_topo_safe_gated` / `E6` | **`0.9889` (`89/90`, Acc@3 `1.0000`, MRR `0.9944`)**; `LOFO` `0.9667` | `experiments/fusion/m5a_ensemble_v1/` |
+| `RE2-TT` `E11` drop-traces | `M5B` GPU (modality dropout) | **`0.7222`** vs `E6_lgbm` `0.2667` (**`+45.6 pts` rescue**) | `experiments/fusion/m5b_neural_v1/` |
+| `RE2-OB → RE3-OB` code faults | `M5B` GPU / `M5A` gated | **`0.9333` (`28/30`)** / `0.8667` (`BSS +0.4688`) | `experiments/fusion/m5b_neural_v1/` |
+| `LOSO_RE2` holdout OB / `RE2-TT → RE2-SS` | `M5B` GPU | **`0.9444`** (`+11.1 pts`) / **`0.8333`** (`+52.2 pts` vs `E6_lgbm`) | `experiments/fusion/m5b_neural_v1/` |
+| `RE3-SS` `LOSO` (`30` code faults) | `E4` LGBM | `0.9000` (drop-logs crashes to `0.7000`, **`-20.0 pts`**) | `experiments/fusion/re3ss_v1/` |
+| `E7` historical retrieval (LOGO, `n=90`) | Anomaly signature (`E7c`/`E7b`) | Fault Hit@3 **`0.4556`** / `0.3222` (vs `0.0000` service-only) | `experiments/retrieval/phase7_8_eval_v1/` |
+| `E8` vs `E9` verifier + abstentions | Verifier ON vs OFF | **`15/15` (`1.0000`)** caught ON vs `0/15` OFF; `4/4` probes pass | `experiments/retrieval/phase7_8_eval_v1/` |
 
 ## Quick Start
 
@@ -38,10 +25,8 @@ OpsWeave is an evidence-gated, reproducible root-cause investigation platform fo
 
 ```bash
 uv sync --locked
-uv run ruff check src tests scripts
-uv run mypy src/opsweave
-uv run pytest -v
-uv run python scripts/run_api.py
+uv run --no-sync pytest -v
+uv run --no-sync python scripts/run_api.py
 ```
 
 ### Frontend UI (`http://127.0.0.1:3000`)
@@ -49,12 +34,18 @@ uv run python scripts/run_api.py
 ```bash
 cd frontend
 npm ci
-npm run typecheck
-npm run dev        # local development
-# For production standalone builds:
+npm run dev
+# Standalone production build:
 # npm run build && node .next/standalone/server.js
+```
+
+## Optional GPU `M5B` Benchmark (`RTX 3060` / `cu126`)
+
+```bash
+uv pip install --index-url https://download.pytorch.org/whl/cu126 torch
+uv run --no-sync python scripts/evaluate_m5b_neural.py
 ```
 
 ## Licence
 
-OpsWeave source code is MIT-licensed ([LICENSE](LICENSE)). External datasets (RCAEval: MIT; LogHub: academic research licence; OpenTelemetry Demo: Apache-2.0) retain their original licences.
+MIT ([LICENSE](LICENSE)). External datasets retain their original licences (RCAEval: MIT; LogHub: academic; OTel Demo: Apache-2.0).

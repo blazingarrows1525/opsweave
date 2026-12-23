@@ -41,7 +41,7 @@ export default function TopologyPage() {
       const isTop = c?.rank === 1;
       return {
         id: svc,
-        position: { x: (idx % cols) * 230 + 30, y: Math.floor(idx / cols) * 120 + 30 },
+        position: { x: (idx % cols) * 265 + 30, y: Math.floor(idx / cols) * 135 + 30 },
         data: { label: `${svc.split(":").pop()}${c ? ` (#${c.rank} · ${c.score.toFixed(2)})` : ""}` },
         style: {
           background: isTop ? "#3b1d2e" : "#162032",
@@ -51,6 +51,8 @@ export default function TopologyPage() {
           padding: 10,
           fontSize: 12,
           fontFamily: "monospace",
+          width: 215,
+          textAlign: "center",
         },
       };
     });
@@ -61,7 +63,10 @@ export default function TopologyPage() {
       label: `${e.faulty_call_count} calls`,
       animated: false,
       style: { stroke: "#38bdf8" },
-      labelStyle: { fill: "#94a3b8", fontSize: 10 },
+      labelStyle: { fill: "#cbd5e1", fontSize: 10, fontFamily: "monospace" },
+      labelBgStyle: { fill: "#0f172a", fillOpacity: 0.92 },
+      labelBgPadding: [6, 3] as [number, number],
+      labelBgBorderRadius: 4,
     }));
     return { nodes, edges };
   }, [topoQ.data]);
@@ -95,7 +100,7 @@ export default function TopologyPage() {
       />
       {activeId && edges.length > 0 && (
         <div className="h-[520px] rounded-lg border border-ops-border bg-ops-panel overflow-hidden">
-          <ReactFlow nodes={nodes} edges={edges} fitView>
+          <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: 0.22 }}>
             <Background color="#233046" gap={20} />
             <Controls />
           </ReactFlow>

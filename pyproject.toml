@@ -63,7 +63,7 @@ mypy_path = "src"
 packages = ["opsweave"]
 
 [[tool.mypy.overrides]]
-module = ["drain3", "drain3.*", "networkx", "joblib.*", "lightgbm.*", "sklearn.*", "scipy.*", "pandas.*", "pyarrow.*", "huggingface_hub.*"]
+module = ["drain3", "drain3.*", "torch", "torch.*", "networkx", "joblib.*", "lightgbm.*", "sklearn.*", "scipy.*", "pandas.*", "pyarrow.*", "huggingface_hub.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

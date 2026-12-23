@@ -34,11 +34,13 @@ services:
         condition: service_healthy
     environment:
       OPSWEAVE_ENV: production
-      OPSWEAVE_DATABASE_URL: postgresql+psycopg://opsweave:${OPSWEAVE_POSTGRES_PASSWORD:-change_me_in_env}@postgres:5432/opsweave
+      OPSWEAVE_DATABASE_URL: ${OPSWEAVE_DATABASE_URL:-sqlite:////app/data/interim/opsweave.db}
       OPSWEAVE_API_KEY_VIEWER: ${OPSWEAVE_API_KEY_VIEWER:?set OPSWEAVE_API_KEY_VIEWER}
       OPSWEAVE_API_KEY_ANALYST: ${OPSWEAVE_API_KEY_ANALYST:?set OPSWEAVE_API_KEY_ANALYST}
       OPSWEAVE_API_KEY_ADMIN: ${OPSWEAVE_API_KEY_ADMIN:?set OPSWEAVE_API_KEY_ADMIN}
       OPSWEAVE_ALLOW_REMOTE_LLM: "false"
+    volumes:
+      - api_data:/app/data/interim
     ports:
       - "127.0.0.1:8000:8000"
     mem_limit: 1024m
@@ -47,6 +49,8 @@ services:
     build:
       context: .
       dockerfile: docker/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://127.0.0.1:8000}
     profiles: ["full-demo"]
     environment:
       NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
@@ -108,6 +112,7 @@ services:
     mem_limit: 256m
 
 volumes:
+  api_data:
   postgres_data:
   qdrant_data:
   prometheus_data:

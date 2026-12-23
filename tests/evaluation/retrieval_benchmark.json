@@ -1,20 +1,120 @@
 {
-  "benchmark_id": "opsweave_runbook_retrieval_v1",
+  "benchmark_id": "opsweave_runbook_retrieval_v2",
   "description": "Curated deterministic retrieval benchmark over docs/runbooks/ (exact tokens, paraphrases, metadata filters, and unanswerable queries).",
   "queries": [
-    {"query": "sustained cpu saturation CUSUM EWMA log error keywords zero", "expected_doc_ids": ["RB-CPU-001"]},
-    {"query": "diskio contention storage latency iowait pressure", "expected_doc_ids": ["RB-DISK-001"]},
-    {"query": "resident memory leak GC latency OOM restarts", "expected_doc_ids": ["RB-MEM-001"]},
-    {"query": "network latency delay propagation upstream caller self-time trace", "expected_doc_ids": ["RB-NET-DELAY-001"]},
-    {"query": "packet loss intermittent TCP retransmissions retry bursts error ratio", "expected_doc_ids": ["RB-NET-LOSS-001"]},
-    {"query": "socket exhaustion ephemeral ports file descriptors connection timeout", "expected_doc_ids": ["RB-SOCKET-001"]},
-    {"query": "frontendservice alias fans out to currencyservice checkoutservice", "expected_doc_ids": ["RB-ARCH-OB-001"]},
-    {"query": "INSUFFICIENT_EVIDENCE abstention policy inconclusive manual review", "expected_doc_ids": ["RB-OPSWEAVE-001"]},
-    {"query": "slow downstream gRPC call makes caller look faulty", "expected_doc_ids": ["RB-NET-DELAY-001"]},
-    {"query": "running out of RAM garbage collection pauses", "expected_doc_ids": ["RB-MEM-001"]},
-    {"query": "high processor contention on adservice", "expected_doc_ids": ["RB-CPU-001"], "required_tag": "cpu"},
-    {"query": "dropped packets on recommendationservice", "expected_doc_ids": ["RB-NET-LOSS-001"], "required_tag": "loss"},
-    {"query": "quantum GPU shader compiler crash on mars rover", "expected_doc_ids": [], "unanswerable": true},
-    {"query": "oracle rac tablespace licensing renewal billing invoice", "expected_doc_ids": [], "unanswerable": true}
+    {
+      "query": "sustained cpu saturation CUSUM EWMA log error keywords zero",
+      "expected_doc_ids": [
+        "RB-CPU-001"
+      ]
+    },
+    {
+      "query": "diskio contention storage latency iowait pressure",
+      "expected_doc_ids": [
+        "RB-DISK-001"
+      ]
+    },
+    {
+      "query": "resident memory leak GC latency OOM restarts",
+      "expected_doc_ids": [
+        "RB-MEM-001"
+      ]
+    },
+    {
+      "query": "network latency delay propagation upstream caller self-time trace",
+      "expected_doc_ids": [
+        "RB-NET-DELAY-001"
+      ]
+    },
+    {
+      "query": "packet loss intermittent TCP retransmissions retry bursts error ratio",
+      "expected_doc_ids": [
+        "RB-NET-LOSS-001"
+      ]
+    },
+    {
+      "query": "socket exhaustion ephemeral ports file descriptors connection timeout",
+      "expected_doc_ids": [
+        "RB-SOCKET-001"
+      ]
+    },
+    {
+      "query": "frontendservice alias fans out to currencyservice checkoutservice",
+      "expected_doc_ids": [
+        "RB-ARCH-OB-001"
+      ]
+    },
+    {
+      "query": "INSUFFICIENT_EVIDENCE abstention policy inconclusive manual review",
+      "expected_doc_ids": [
+        "RB-OPSWEAVE-001"
+      ]
+    },
+    {
+      "query": "slow downstream gRPC call makes caller look faulty",
+      "expected_doc_ids": [
+        "RB-NET-DELAY-001"
+      ]
+    },
+    {
+      "query": "running out of RAM garbage collection pauses",
+      "expected_doc_ids": [
+        "RB-MEM-001"
+      ]
+    },
+    {
+      "query": "high processor contention on adservice",
+      "expected_doc_ids": [
+        "RB-CPU-001"
+      ],
+      "required_tag": "cpu"
+    },
+    {
+      "query": "dropped packets on recommendationservice",
+      "expected_doc_ids": [
+        "RB-NET-LOSS-001"
+      ],
+      "required_tag": "loss"
+    },
+    {
+      "query": "quantum GPU shader compiler crash on mars rover",
+      "expected_doc_ids": [],
+      "unanswerable": true
+    },
+    {
+      "query": "oracle rac tablespace licensing renewal billing invoice",
+      "expected_doc_ids": [],
+      "unanswerable": true
+    },
+    {
+      "query": "kubernetes rbac clusterrolebinding yaml admission webhook failure",
+      "expected_doc_ids": [],
+      "unanswerable": true
+    },
+    {
+      "query": "tls certificate rotation letsencrypt cert-manager acme renewal",
+      "expected_doc_ids": [],
+      "unanswerable": true
+    },
+    {
+      "query": "redis cluster failover sentinel quorum split brain eviction",
+      "expected_doc_ids": [],
+      "unanswerable": true
+    },
+    {
+      "query": "terraform state lock dynamodb s3 backend drift reconciliation",
+      "expected_doc_ids": [],
+      "unanswerable": true
+    },
+    {
+      "query": "kafka consumer group rebalancing sasl scram acl authentication",
+      "expected_doc_ids": [],
+      "unanswerable": true
+    },
+    {
+      "query": "stripe webhook signature mismatch invoice payout refund dispute",
+      "expected_doc_ids": [],
+      "unanswerable": true
+    }
   ]
 }

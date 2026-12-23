@@ -12,3 +12,27 @@ body {
   color: #e5ecf6;
   overflow-x: hidden;
 }
+
+.react-flow__controls {
+  border: 1px solid #233046 !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+.react-flow__controls-button {
+  background: #111827 !important;
+  color: #cbd5e1 !important;
+  border-bottom: 1px solid #233046 !important;
+  fill: #cbd5e1 !important;
+}
+.react-flow__controls-button:hover {
+  background: #1f2937 !important;
+}
+.react-flow__attribution {
+  background: rgba(11, 15, 23, 0.75) !important;
+  color: #64748b !important;
+  border-top-left-radius: 6px;
+}
+.react-flow__attribution a {
+  color: #94a3b8 !important;
+}

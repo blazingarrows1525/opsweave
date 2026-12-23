@@ -1,0 +1,1370 @@
+{
+  "manifest_id": "rcaeval-re2ss-8b6c06a7",
+  "dataset_name": "rcaeval_re2ss",
+  "source_dataset": "RE2-SS",
+  "source_url": "https://huggingface.co/datasets/phamquiluan/RCAEval",
+  "hf_repo_id": "phamquiluan/RCAEval",
+  "hf_revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "licence": "MIT",
+  "usage_constraints": "MIT licence; cite Pham et al., WWW 2025 (RCAEval).",
+  "downloaded_at_utc": "2026-12-23T00:16:05.069912Z",
+  "file_count": 271,
+  "total_bytes": 101117549,
+  "files": [
+    {
+      "relative_path": "cases.parquet",
+      "size_bytes": 31157,
+      "sha256": "EC0008C90D0C97076BC98370AC824C3C5A49BE95D00BD6D6044EA8061861D271"
+    },
+    {
+      "relative_path": "re2ss_carts_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "3F36B0FC7D05C41DC5677B85FA6226B558EDD1281A83F632B0495A0B3516AB34"
+    },
+    {
+      "relative_path": "re2ss_carts_cpu_1/logs.parquet",
+      "size_bytes": 965576,
+      "sha256": "E1CDF34912A1A00B5A612594917C1D5F4AAF82714BED08731F216D53000B913D"
+    },
+    {
+      "relative_path": "re2ss_carts_cpu_1/metrics.parquet",
+      "size_bytes": 163868,
+      "sha256": "86600D6CB1D76A764602FCC1A5B9FB62E213FE33F01E5366F7CB4682470C9D8E"
+    },
+    {
+      "relative_path": "re2ss_carts_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "3FD6917E0E99DF4DCA61C0E1A46A142ED3663CDEDF0687B2AA83106598840862"
+    },
+    {
+      "relative_path": "re2ss_carts_cpu_2/logs.parquet",
+      "size_bytes": 961639,
+      "sha256": "A3B7E5A320C04E8FD3B8483D046BD6FA344F68DEF9302C55376B73298B7D93ED"
+    },
+    {
+      "relative_path": "re2ss_carts_cpu_2/metrics.parquet",
+      "size_bytes": 159665,
+      "sha256": "F51A39A9925C881DAF517B2100E5F3B3E6F44FB8174E16A8E784120557F3AE8A"
+    },
+    {
+      "relative_path": "re2ss_carts_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "52CF22ADDEFA264570C708F3EB705C2F68272B2BD5A9E7730C1D03CCFAB1F437"
+    },
+    {
+      "relative_path": "re2ss_carts_cpu_3/logs.parquet",
+      "size_bytes": 970707,
+      "sha256": "C497F587B9B0657AD0EA416E6D0A63E5C528B0E79EA465CC27C1976483956A14"
+    },
+    {
+      "relative_path": "re2ss_carts_cpu_3/metrics.parquet",
+      "size_bytes": 158053,
+      "sha256": "3213CEF96225F4DB4FD9D7CD701C0DF5283C6F27800EE6FA9378C0667A27B950"
+    },
+    {
+      "relative_path": "re2ss_carts_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E03D56F9096F1C428B587EF5273AA9678C24695428448C4C6FFAC8056D66FCE8"
+    },
+    {
+      "relative_path": "re2ss_carts_delay_1/logs.parquet",
+      "size_bytes": 930796,
+      "sha256": "63658D9AD8E0E88F1B82D811219F1DDE863E4603FFE1D62CDE15FDCA10D64488"
+    },
+    {
+      "relative_path": "re2ss_carts_delay_1/metrics.parquet",
+      "size_bytes": 168010,
+      "sha256": "CDD740FF7715F0C77ACDB7BD4E8045EBC04F26FA54857C0AC5D8BAA68286712C"
+    },
+    {
+      "relative_path": "re2ss_carts_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9C72A5181EF6FFDB3C44F9DB9922797196D476D99EC752D435EA45E52882D6D5"
+    },
+    {
+      "relative_path": "re2ss_carts_delay_2/logs.parquet",
+      "size_bytes": 933465,
+      "sha256": "86BE29DBC447465CD6A79345F886380523F55E8157B5C3A84A758E32BD00719C"
+    },
+    {
+      "relative_path": "re2ss_carts_delay_2/metrics.parquet",
+      "size_bytes": 160392,
+      "sha256": "D007A519F3718DF19951081AC7CB50983BC87A78085ABF0A0C22AA9A73C89F20"
+    },
+    {
+      "relative_path": "re2ss_carts_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "82A1CF14EB0F2FF01EDB68910A52C84DF6F18400A387A071AE2598BC68065D58"
+    },
+    {
+      "relative_path": "re2ss_carts_delay_3/logs.parquet",
+      "size_bytes": 923213,
+      "sha256": "95A3A35E249F5BFC6D7F6693C7665EFDF9D0E232583A7757BB12061194A78493"
+    },
+    {
+      "relative_path": "re2ss_carts_delay_3/metrics.parquet",
+      "size_bytes": 163368,
+      "sha256": "1818445052DBB850160E3ABC8BB5F13F68CF9ECF8138CCA37406550DFDE5E2B2"
+    },
+    {
+      "relative_path": "re2ss_carts_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "DF31E6CCEF10F7B026E7A67FA100473E9B77C94DD2B948AF27FBD491BD7E1894"
+    },
+    {
+      "relative_path": "re2ss_carts_disk_1/logs.parquet",
+      "size_bytes": 979092,
+      "sha256": "0A5B65146260BAC514998F3BC5D5CD3FDD512A988248784F164EFB6FFA0F1844"
+    },
+    {
+      "relative_path": "re2ss_carts_disk_1/metrics.parquet",
+      "size_bytes": 171547,
+      "sha256": "2F98E3CBF7213EA0B0D5B6CA89DF4B87B1408503B17E5CD62C4321AF68BB8679"
+    },
+    {
+      "relative_path": "re2ss_carts_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "18BF47CFFACB14BEF56C751884C6199F052F80119595C846DFE34C7F5E84DAF6"
+    },
+    {
+      "relative_path": "re2ss_carts_disk_2/logs.parquet",
+      "size_bytes": 984270,
+      "sha256": "C443B4EA4F8FAF37CF36A5CA5B8D5A1DCCF1D4A9F6A0F695B27799C25FCA8811"
+    },
+    {
+      "relative_path": "re2ss_carts_disk_2/metrics.parquet",
+      "size_bytes": 165557,
+      "sha256": "50E99003ED635392934E9D688404165D60CD0BD09B478ABAFC1D11F8FF932E52"
+    },
+    {
+      "relative_path": "re2ss_carts_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "2FBCB62E0445EB3427EED4294BB2050AF317A451BF471EB94D57F3306F7D9640"
+    },
+    {
+      "relative_path": "re2ss_carts_disk_3/logs.parquet",
+      "size_bytes": 981301,
+      "sha256": "AB913E270BF550DD316035F71E007C38E49D34303710A7446B6DF0911E5E3513"
+    },
+    {
+      "relative_path": "re2ss_carts_disk_3/metrics.parquet",
+      "size_bytes": 168325,
+      "sha256": "F2F78AF0A44F2285B00AB79BB3635CF4CC3DC04B3F29C0C058846A8F541125A1"
+    },
+    {
+      "relative_path": "re2ss_carts_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "26D3BA537C2C88CE14A2D9F995148F96DC57EC11898F3A895C1680000974144B"
+    },
+    {
+      "relative_path": "re2ss_carts_loss_1/logs.parquet",
+      "size_bytes": 949534,
+      "sha256": "EC8A2CE2D135488E258315EAD451481AF5A77B7294244874E8C01A453661AB7A"
+    },
+    {
+      "relative_path": "re2ss_carts_loss_1/metrics.parquet",
+      "size_bytes": 169085,
+      "sha256": "271524C44320A953384F0A538EF9B3DF76E4D1860672B64CB229C9E72E4AA5BF"
+    },
+    {
+      "relative_path": "re2ss_carts_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "A9CA3F0F50F5B9548DA4243975CF314C4EBF462CCDF0C2C23D9DD554EAB37E23"
+    },
+    {
+      "relative_path": "re2ss_carts_loss_2/logs.parquet",
+      "size_bytes": 959001,
+      "sha256": "39F3F20CEEC5887EEE96DDF4173FF03230988A4AC2ACD81EB8D0243E967A1AF8"
+    },
+    {
+      "relative_path": "re2ss_carts_loss_2/metrics.parquet",
+      "size_bytes": 178862,
+      "sha256": "24C0674B235D150AB5D5196A5FB8A2DD370DAF022B2DE989B831FE64FEFAE5E5"
+    },
+    {
+      "relative_path": "re2ss_carts_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "3F848F2E3BF1ED9FAE2ACB63B54788FB4FFBF12A9FCF794BCD6E0B741C0D1983"
+    },
+    {
+      "relative_path": "re2ss_carts_loss_3/logs.parquet",
+      "size_bytes": 947653,
+      "sha256": "386EE9C7247357FCCB0673C5DEB64F0968BDDEFCFE063EF6BB00EF2952E05681"
+    },
+    {
+      "relative_path": "re2ss_carts_loss_3/metrics.parquet",
+      "size_bytes": 168608,
+      "sha256": "1432013B8788C7F4430A4386BF0474580AF2123943ACC5A3E32AFCEA7E83E38C"
+    },
+    {
+      "relative_path": "re2ss_carts_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "65C7C87148DC187009FAA4882F804E702428F0819B309741608D5B1A3F777D5B"
+    },
+    {
+      "relative_path": "re2ss_carts_mem_1/logs.parquet",
+      "size_bytes": 988366,
+      "sha256": "8B8DC79C832D406DD726766EB2B58261AB0B191B3EE070F8C870923CC429514D"
+    },
+    {
+      "relative_path": "re2ss_carts_mem_1/metrics.parquet",
+      "size_bytes": 179443,
+      "sha256": "A396C62384A6B2D9F6CE18E1856E0B96117B435D678DDCEF4879DD6268E4A524"
+    },
+    {
+      "relative_path": "re2ss_carts_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "3008AEFD482CCF4BDDE2305D02B10EAD1AF57291EEEC2D52D94149A28BE1571B"
+    },
+    {
+      "relative_path": "re2ss_carts_mem_2/logs.parquet",
+      "size_bytes": 959965,
+      "sha256": "7E49B1462A83C94B42D8A64F636F21086C0CA1570E74B2F519BA3A403747A849"
+    },
+    {
+      "relative_path": "re2ss_carts_mem_2/metrics.parquet",
+      "size_bytes": 156165,
+      "sha256": "9533F1D3D66F1996A3C834EEEC1805CE150B2D91AC7CB03E19B174C87BF078EF"
+    },
+    {
+      "relative_path": "re2ss_carts_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "0AF9553426E06427905877E224849D455DEBE053CD6FD0978F75152B5BA2382E"
+    },
+    {
+      "relative_path": "re2ss_carts_mem_3/logs.parquet",
+      "size_bytes": 970164,
+      "sha256": "79F8CF1BCEEEA812A7E86BB30785606D5A9AC3727C0D9FCE069F3834A2CADBCC"
+    },
+    {
+      "relative_path": "re2ss_carts_mem_3/metrics.parquet",
+      "size_bytes": 174232,
+      "sha256": "6DF58E29853B69A960C8C752F2B55FB089A3EC47430F7AC3018824BE24E427A8"
+    },
+    {
+      "relative_path": "re2ss_carts_socket_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "5BCBBCB618C4B73A20E6635A88912184CFF45E426F274A672A9A94AC78879B53"
+    },
+    {
+      "relative_path": "re2ss_carts_socket_1/logs.parquet",
+      "size_bytes": 1080754,
+      "sha256": "068E77E2E6D9C55F5325F2B2DC4CAEE6B16F1AE6F05AAFD703333FBA32EC1F37"
+    },
+    {
+      "relative_path": "re2ss_carts_socket_1/metrics.parquet",
+      "size_bytes": 166459,
+      "sha256": "776F606C19EA31A1949F846825D15D35E8ED71AB27467FAB69434A1291614B70"
+    },
+    {
+      "relative_path": "re2ss_carts_socket_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "71DFF5B818252A92C1523A0AEC59EE85AAF45940770C20868FAE83F8891EEDF5"
+    },
+    {
+      "relative_path": "re2ss_carts_socket_2/logs.parquet",
+      "size_bytes": 964286,
+      "sha256": "D07AAEE26A046548DFB84069D0DBA151631DDBF37555680BCD6665CE1EB3F4DD"
+    },
+    {
+      "relative_path": "re2ss_carts_socket_2/metrics.parquet",
+      "size_bytes": 165812,
+      "sha256": "9DC40966D4464B1F0CF0363AC0C7ED13A4B161598D0714DF9131AFB4D80AE9DB"
+    },
+    {
+      "relative_path": "re2ss_carts_socket_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "42A6C87A3E11F0B9D8EDEF2D63453EB183FA6DA5C54BCA0F82AF213E97B38D20"
+    },
+    {
+      "relative_path": "re2ss_carts_socket_3/logs.parquet",
+      "size_bytes": 967158,
+      "sha256": "7B17E122209B2C0A1C6C57E93C5FD00230CF3EDDD6992AE36842DA9DA67F46D6"
+    },
+    {
+      "relative_path": "re2ss_carts_socket_3/metrics.parquet",
+      "size_bytes": 164594,
+      "sha256": "E07CD6E54B8F7E794879FF236D6E37E4B55D2D3521AA8006B81ADE6A8E0B73BE"
+    },
+    {
+      "relative_path": "re2ss_catalogue_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "B7AF3604A9F1B10AF3285872575A14FFB9E9EAB53FD4AB350A775BA2B51179C7"
+    },
+    {
+      "relative_path": "re2ss_catalogue_cpu_1/logs.parquet",
+      "size_bytes": 868007,
+      "sha256": "AAA8A86C7AE76D9ABF55828C53C8C7C78AF3B7BFC5EDFE0286AEE7331018A887"
+    },
+    {
+      "relative_path": "re2ss_catalogue_cpu_1/metrics.parquet",
+      "size_bytes": 157940,
+      "sha256": "7FFA0441BB55D710F1D18FD27486EB8F1B8202931B49C14A23DE656FE6D6F45C"
+    },
+    {
+      "relative_path": "re2ss_catalogue_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "6B59F6D23AB2CF3D01BB083040DC81093E5DE00E534AE96E5C75C7DB7D861257"
+    },
+    {
+      "relative_path": "re2ss_catalogue_cpu_2/logs.parquet",
+      "size_bytes": 836988,
+      "sha256": "C9945C2A4E25364573803AC2D66F527F1409D9E89003F2C97E75B15958F05518"
+    },
+    {
+      "relative_path": "re2ss_catalogue_cpu_2/metrics.parquet",
+      "size_bytes": 160850,
+      "sha256": "877E13F25A5F8B8BF0366CED3AC9AF2F020E936B42103AFE79A5ACCADEEEC40A"
+    },
+    {
+      "relative_path": "re2ss_catalogue_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "926E3E0B37339E18D268F45D9714AB813C2568A9388A346469C22DE10B524E1A"
+    },
+    {
+      "relative_path": "re2ss_catalogue_cpu_3/logs.parquet",
+      "size_bytes": 971573,
+      "sha256": "E1FB062E0406E36A1F513D08FA996477DB9372610623AA9B355288E93B62FBDF"
+    },
+    {
+      "relative_path": "re2ss_catalogue_cpu_3/metrics.parquet",
+      "size_bytes": 163825,
+      "sha256": "A4EE3D5B15EAAE38BE6D520995A521E5CBF6E5918F8C58AEBDF2167A3B41A80A"
+    },
+    {
+      "relative_path": "re2ss_catalogue_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4E6AD4CA192123CA9961C644B0900E0024C4A57EC55C60C7EBC6D2F5D08F47AB"
+    },
+    {
+      "relative_path": "re2ss_catalogue_delay_1/logs.parquet",
+      "size_bytes": 1111561,
+      "sha256": "880DB79465D5448DE304A22072BC5C535058D6F783779510BC191FA496282EEB"
+    },
+    {
+      "relative_path": "re2ss_catalogue_delay_1/metrics.parquet",
+      "size_bytes": 166831,
+      "sha256": "7EE964C5AEF51816A519D3DC4A4B707D89A58EE21D1D88D649A608096852A66D"
+    },
+    {
+      "relative_path": "re2ss_catalogue_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "63CBA8377F7FBF0B59BA9C6181706EBDCDF625242E57B8DC3C1E22ECA9006F37"
+    },
+    {
+      "relative_path": "re2ss_catalogue_delay_2/logs.parquet",
+      "size_bytes": 948578,
+      "sha256": "265ED49E0491F9A1E957DC0711D5AC0D5471EDDF4C1727DFF86814B5521EA4F8"
+    },
+    {
+      "relative_path": "re2ss_catalogue_delay_2/metrics.parquet",
+      "size_bytes": 158021,
+      "sha256": "FFF7549271BFD2F7E694B161B92618C48D6C6B5039C62965233A212A7C6DD692"
+    },
+    {
+      "relative_path": "re2ss_catalogue_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "3EE4EF26EE5CF429892B4F37E692E6E69A52DA7C346EB6B977FA55A0D51A8A01"
+    },
+    {
+      "relative_path": "re2ss_catalogue_delay_3/logs.parquet",
+      "size_bytes": 884699,
+      "sha256": "CFBE64FFA430B482333777F2317DC5A635156F7988E85BB2CB66B5E42BA74333"
+    },
+    {
+      "relative_path": "re2ss_catalogue_delay_3/metrics.parquet",
+      "size_bytes": 175716,
+      "sha256": "D8A5B4FB19196DA7EC02E533A4E8B84A857832185C6969057F3C67D042271EBE"
+    },
+    {
+      "relative_path": "re2ss_catalogue_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "DBD1C8AB1C1871003F1087CCCB81C248371632555EF996B5034FF09340C89A58"
+    },
+    {
+      "relative_path": "re2ss_catalogue_disk_1/logs.parquet",
+      "size_bytes": 1038041,
+      "sha256": "4B09CEE4DAAC88131165D9A5C7B7BA86953484744C586B281B7BB53D466EBE08"
+    },
+    {
+      "relative_path": "re2ss_catalogue_disk_1/metrics.parquet",
+      "size_bytes": 169426,
+      "sha256": "710C4ADB549BE827BB7C6A98657B5FD91DB2D5660647E9DC8F94C9027C8C6C92"
+    },
+    {
+      "relative_path": "re2ss_catalogue_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "DC62E9993D1482F7E392E8523D1499172D97D37854CCEE918D5C73071834E819"
+    },
+    {
+      "relative_path": "re2ss_catalogue_disk_2/logs.parquet",
+      "size_bytes": 964435,
+      "sha256": "A0E25C85ED1147E1D4A4640229A33D155130D7E3E2C2EBB2BF7CB53CB28D125E"
+    },
+    {
+      "relative_path": "re2ss_catalogue_disk_2/metrics.parquet",
+      "size_bytes": 176164,
+      "sha256": "F804248894F18FC8040CFED1712804A5C2091D1334BF378C0813D7CDE1A4A703"
+    },
+    {
+      "relative_path": "re2ss_catalogue_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "995D40D2B9D02AA42BE9B5144A08E2A3A36A46D5B6CF0E017B137B1F0B9E8D99"
+    },
+    {
+      "relative_path": "re2ss_catalogue_disk_3/logs.parquet",
+      "size_bytes": 963519,
+      "sha256": "2FD138E7277841E810E8BF1433C450F51E8973368F5C100F6424C8E0638B4F50"
+    },
+    {
+      "relative_path": "re2ss_catalogue_disk_3/metrics.parquet",
+      "size_bytes": 164909,
+      "sha256": "40CE4CE6534ED7CB062CBA2CCCFDF1B925A976694C61BDAF5A0DCC9D949CEC38"
+    },
+    {
+      "relative_path": "re2ss_catalogue_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "78A2D76B68E40209A99253D51D673F9BF4E0D6B45C5D00B7849B856E34CBDF67"
+    },
+    {
+      "relative_path": "re2ss_catalogue_loss_1/logs.parquet",
+      "size_bytes": 636536,
+      "sha256": "799A11372E63E42B95F23F4819C7976C220E04081CE4AB9CAE82776D6B5F2627"
+    },
+    {
+      "relative_path": "re2ss_catalogue_loss_1/metrics.parquet",
+      "size_bytes": 156003,
+      "sha256": "8D94A9276EF819CB6B6C09FC7EFAD007AE44E1CA2C753D437B37A35CB5890948"
+    },
+    {
+      "relative_path": "re2ss_catalogue_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "B5FECDC90A1B0DC16A430149A8F1A4848AAC9DEB0002BFD9121041097129E885"
+    },
+    {
+      "relative_path": "re2ss_catalogue_loss_2/logs.parquet",
+      "size_bytes": 662892,
+      "sha256": "F142C10666CB6C3878378491ACE31B1F897767785109CBE5AD47651DA45E45D2"
+    },
+    {
+      "relative_path": "re2ss_catalogue_loss_2/metrics.parquet",
+      "size_bytes": 162912,
+      "sha256": "A4769B56AD2AE0E8DD34EEEDD9FF7439A21A82E5A745F7D1778E28EDB9D4D711"
+    },
+    {
+      "relative_path": "re2ss_catalogue_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "43523042E2EA35B6366A0AC171205B45D1150A1F4A98F6557A5A4C5AA99F7A91"
+    },
+    {
+      "relative_path": "re2ss_catalogue_loss_3/logs.parquet",
+      "size_bytes": 684406,
+      "sha256": "346936D92C9A1D37347B6F0B8B81706201097C6173782FD60DB4E59DB98F9C3C"
+    },
+    {
+      "relative_path": "re2ss_catalogue_loss_3/metrics.parquet",
+      "size_bytes": 163724,
+      "sha256": "E99EF22D087B8044F678A1EA1C3107D24B85F950738D3F8A095FAF1898791D69"
+    },
+    {
+      "relative_path": "re2ss_catalogue_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9A23FE7A2739D6E7ADFD0B24EACE49CA5C2B617E75B14E2B17480E43E915CB5E"
+    },
+    {
+      "relative_path": "re2ss_catalogue_mem_1/logs.parquet",
+      "size_bytes": 973028,
+      "sha256": "A3B2D126049B2010722B76367261D108C1E43BBB56DC910CDAB1C18D9B0E262C"
+    },
+    {
+      "relative_path": "re2ss_catalogue_mem_1/metrics.parquet",
+      "size_bytes": 167902,
+      "sha256": "13D067F4D128AC64A949744DC4F6363BF517651F91D7333D46132FC9F1AC7D5F"
+    },
+    {
+      "relative_path": "re2ss_catalogue_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "0927913026F986EBFBFB480119DA3FD77FB598231FB2AB980CA4C6F7DCB53510"
+    },
+    {
+      "relative_path": "re2ss_catalogue_mem_2/logs.parquet",
+      "size_bytes": 972964,
+      "sha256": "0F39FAFB37D5E4F57CBF8A3C53756EC5327AABFE0C26B1FE2F10D8C8CA812276"
+    },
+    {
+      "relative_path": "re2ss_catalogue_mem_2/metrics.parquet",
+      "size_bytes": 163574,
+      "sha256": "46C4FE0FE75DEB3D207DBD8DA4A4D89B6B307762D60F8EB8D9D4E93A1ACFB9E6"
+    },
+    {
+      "relative_path": "re2ss_catalogue_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E4FEE12AA8B87B16541F08F3A4E0A970C61CE5C977DEB4FCB1DA021845B5644F"
+    },
+    {
+      "relative_path": "re2ss_catalogue_mem_3/logs.parquet",
+      "size_bytes": 971031,
+      "sha256": "607BB7F0C05111DBB5705E2D5C0FA37A477B15A8025A8B301D5950B150933258"
+    },
+    {
+      "relative_path": "re2ss_catalogue_mem_3/metrics.parquet",
+      "size_bytes": 164541,
+      "sha256": "5E35E2C7650946EE28A798A3501FC7C3302EDEA541C5CD9F8BB2D6295F699CEC"
+    },
+    {
+      "relative_path": "re2ss_catalogue_socket_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "7B4AA7CE6BA1F5883965A571380E91F10F5C152C03E92E8BD5EE80D74A4D719A"
+    },
+    {
+      "relative_path": "re2ss_catalogue_socket_1/logs.parquet",
+      "size_bytes": 1120529,
+      "sha256": "1266580A431F8B047A1A8156AE5B38754DB60A8AD1A049D32B5B289C90E07329"
+    },
+    {
+      "relative_path": "re2ss_catalogue_socket_1/metrics.parquet",
+      "size_bytes": 163454,
+      "sha256": "47A7BB4C5F852B2157B31EC3AB80364485DD6A72375F192126C4397C5C1708FF"
+    },
+    {
+      "relative_path": "re2ss_catalogue_socket_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "DC665AB536E925F212D3F5898459495B3191275D64E151278461474958A6AED3"
+    },
+    {
+      "relative_path": "re2ss_catalogue_socket_2/logs.parquet",
+      "size_bytes": 982898,
+      "sha256": "9CEE5D65E8D662FF9779E823951F2B4CC58D064341AB80DE0595140358589D17"
+    },
+    {
+      "relative_path": "re2ss_catalogue_socket_2/metrics.parquet",
+      "size_bytes": 164785,
+      "sha256": "214DAE7695A3D935F908DB539264DB4A1DE28DC0BFEF7AFB94440DFB5ECE7F85"
+    },
+    {
+      "relative_path": "re2ss_catalogue_socket_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "84FD6C0268962F353264452C39635482CDEFE89C4FECF524B7C3FEA9D1FE07C5"
+    },
+    {
+      "relative_path": "re2ss_catalogue_socket_3/logs.parquet",
+      "size_bytes": 968914,
+      "sha256": "D2B496E1BD1AF1CED86A3A30B65139A23840F6D9296039C614649AEBD2E7619F"
+    },
+    {
+      "relative_path": "re2ss_catalogue_socket_3/metrics.parquet",
+      "size_bytes": 162390,
+      "sha256": "45ECBE82209F7420E7154B4BCDDD664020282C340786FC3E96DDE57EE234A858"
+    },
+    {
+      "relative_path": "re2ss_orders_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9EEF1A9F2BF785336456979E857D428240E86BD87AF6771851498F9012F8A66E"
+    },
+    {
+      "relative_path": "re2ss_orders_cpu_1/logs.parquet",
+      "size_bytes": 964880,
+      "sha256": "4885FB15DD12517FA77D0E5B4E1EBCE85954308E5CF353C1C89AEF9C64D19EC1"
+    },
+    {
+      "relative_path": "re2ss_orders_cpu_1/metrics.parquet",
+      "size_bytes": 163341,
+      "sha256": "0B725ED140CD405B5B7C0B9A01D65271FD628B016D524905FFE108E54BFB01CB"
+    },
+    {
+      "relative_path": "re2ss_orders_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "FAD7E6196B6F5081DCEC6533F82C6126EE56FE7E28474F9E8775B11BF759990E"
+    },
+    {
+      "relative_path": "re2ss_orders_cpu_2/logs.parquet",
+      "size_bytes": 961393,
+      "sha256": "A72B23B74D41500EB8C3F55321FD7722FF4E7B90A7BB9A6691E0828932A6FCC7"
+    },
+    {
+      "relative_path": "re2ss_orders_cpu_2/metrics.parquet",
+      "size_bytes": 165898,
+      "sha256": "E994F36632845A3F4E277C92E22FF895DD2575656192D94807C1408B7D68E65A"
+    },
+    {
+      "relative_path": "re2ss_orders_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "EB00959E4071B4DF9CF1540F6BD9DE3411E0EC4BF217E8AA5FB5F2C7B354827C"
+    },
+    {
+      "relative_path": "re2ss_orders_cpu_3/logs.parquet",
+      "size_bytes": 965899,
+      "sha256": "8EAA13C599D9A029C6FBB2F0EF1CE1EC7806605B2FC6ACD1917D473477D4928B"
+    },
+    {
+      "relative_path": "re2ss_orders_cpu_3/metrics.parquet",
+      "size_bytes": 169209,
+      "sha256": "F86C9782E7EFECC781AB42C1581BC6882588307C1AFA9D96088801D7266F5D0E"
+    },
+    {
+      "relative_path": "re2ss_orders_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "69C7233DEC3528459153849D8863AA9EEDFD83F01A48E70CB614E69097DF5C94"
+    },
+    {
+      "relative_path": "re2ss_orders_delay_1/logs.parquet",
+      "size_bytes": 1155556,
+      "sha256": "2C847500D5C265C72025855B919D3FE2E235E17045D90672F80589ECB259066A"
+    },
+    {
+      "relative_path": "re2ss_orders_delay_1/metrics.parquet",
+      "size_bytes": 164851,
+      "sha256": "CD747527C03E6ED848513342DEED517FEBCBE9B36C7153093FCB3835601B730F"
+    },
+    {
+      "relative_path": "re2ss_orders_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1C5902D2015AD3517DB697198E9D795B105889B7B3C9EB3D720860D9CE0468CF"
+    },
+    {
+      "relative_path": "re2ss_orders_delay_2/logs.parquet",
+      "size_bytes": 972739,
+      "sha256": "22F3F8AC40707EEB3D5A9D18CC59518E06EED2893DCB1F36EACCB46F70ADACCE"
+    },
+    {
+      "relative_path": "re2ss_orders_delay_2/metrics.parquet",
+      "size_bytes": 162553,
+      "sha256": "15DECEA2A3B185311A64E73957FA9581BEC019E5EE3E1CD7C02ECEDCAA9FA73A"
+    },
+    {
+      "relative_path": "re2ss_orders_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "D6D4759E756897AFC3AB3AC3CE38BD10D3B46730F7C959FD6F3F0D147CD5A7A8"
+    },
+    {
+      "relative_path": "re2ss_orders_delay_3/logs.parquet",
+      "size_bytes": 959645,
+      "sha256": "719D913092F62240263747F6404733F43B3245335B9922D9DACD6DE761FCCB22"
+    },
+    {
+      "relative_path": "re2ss_orders_delay_3/metrics.parquet",
+      "size_bytes": 157871,
+      "sha256": "0264E014C6F2E9716C2DF98ADDF6ECAE2ECECB56F69F056BCEE3BF1EE548D9A7"
+    },
+    {
+      "relative_path": "re2ss_orders_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "B1C46C258A60FC247CFB2CBE78257C5924AEBC4F669488A3E19703EFEE92AA0C"
+    },
+    {
+      "relative_path": "re2ss_orders_disk_1/logs.parquet",
+      "size_bytes": 789472,
+      "sha256": "61C57B4250EE87AA3D6FBA21FBF3C1506ACEADB58D538A4AC7EAC96970836F45"
+    },
+    {
+      "relative_path": "re2ss_orders_disk_1/metrics.parquet",
+      "size_bytes": 180973,
+      "sha256": "F2563901C968F33B7AF328701C6BD4CA65A5AC9398862EA519836962BF9CD15A"
+    },
+    {
+      "relative_path": "re2ss_orders_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E6E094030D0CDA97A268557DD3D2C4A6A2FB814070ED4DE8244C33F54E9569AE"
+    },
+    {
+      "relative_path": "re2ss_orders_disk_2/logs.parquet",
+      "size_bytes": 964291,
+      "sha256": "D8D15B1DB25B5E8964B928398511FD30E42D939DF778E7F4DD8612040043E8E0"
+    },
+    {
+      "relative_path": "re2ss_orders_disk_2/metrics.parquet",
+      "size_bytes": 180022,
+      "sha256": "1CA2A9A4F1E9B296A242FB8DB460A2BF59CD40A8E056F22B5C6DE4AD5925E685"
+    },
+    {
+      "relative_path": "re2ss_orders_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "994D6BAC7B5D5A3F953790AC4117E653859C587BAFF9F1922BF51E47E89DE761"
+    },
+    {
+      "relative_path": "re2ss_orders_disk_3/logs.parquet",
+      "size_bytes": 958211,
+      "sha256": "0F260230A8083E44DBEC6A96E2ED71D19CF79CE6E6208FD7547DB91B29ECB062"
+    },
+    {
+      "relative_path": "re2ss_orders_disk_3/metrics.parquet",
+      "size_bytes": 163282,
+      "sha256": "122D81FAB7C73D863C9D1E84EB60C7C96D40AE3C4C8F96D9D01CDEED23706274"
+    },
+    {
+      "relative_path": "re2ss_orders_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "78A246C95A688EFA63CC5FC6DF1CE1F1B877EFB9661CECB37B20392B1F7AF4DE"
+    },
+    {
+      "relative_path": "re2ss_orders_loss_1/logs.parquet",
+      "size_bytes": 978673,
+      "sha256": "BAB9FF1D284B952D1872E2FA0CE6E51190DCFF330815F47F294FBB0A98829B7C"
+    },
+    {
+      "relative_path": "re2ss_orders_loss_1/metrics.parquet",
+      "size_bytes": 164063,
+      "sha256": "FB61D06BD040DEB2F9F610B62976CB2C069F5A038975A04B5E72B7EF93446C6C"
+    },
+    {
+      "relative_path": "re2ss_orders_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "522C7D07B3C74005D6E83AA423BF443DCAB5E5FB8BFAEBC325B172ABBBFBF42E"
+    },
+    {
+      "relative_path": "re2ss_orders_loss_2/logs.parquet",
+      "size_bytes": 965740,
+      "sha256": "9AC4D533A5BF620EABD41DA6C1801E0F1414926F61F198C16781553836764E5E"
+    },
+    {
+      "relative_path": "re2ss_orders_loss_2/metrics.parquet",
+      "size_bytes": 157848,
+      "sha256": "84C180302D1447D72F864F6AD6D60864A38CC7972E0D49C0FC48A9245BD8B2BC"
+    },
+    {
+      "relative_path": "re2ss_orders_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "DF7202A43278B5E421847FFEC0E23173F4E494C6259356797693E7748062A0B8"
+    },
+    {
+      "relative_path": "re2ss_orders_loss_3/logs.parquet",
+      "size_bytes": 975099,
+      "sha256": "43D130281C4A8ECCBE603681371A31A4D1B76982FAA32AAEBA85C9257ABB7E6F"
+    },
+    {
+      "relative_path": "re2ss_orders_loss_3/metrics.parquet",
+      "size_bytes": 157221,
+      "sha256": "BF7BEEFB45A4DDAB130D260987BFF0E75034E56A33C94930360E69F920CBF1E8"
+    },
+    {
+      "relative_path": "re2ss_orders_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "80B7657C222B52F16F7D088E9D4B2F83EE02CD4C5B0BDE33AB4586E12CB96AC7"
+    },
+    {
+      "relative_path": "re2ss_orders_mem_1/logs.parquet",
+      "size_bytes": 970159,
+      "sha256": "7404FC4FD8464257573B83F8C6EED622C424BD97B225170316F55383DBE75DA7"
+    },
+    {
+      "relative_path": "re2ss_orders_mem_1/metrics.parquet",
+      "size_bytes": 169237,
+      "sha256": "A659F2EAA202D5262E7F503864790019E192717B3E287458A2A273A21019FAAF"
+    },
+    {
+      "relative_path": "re2ss_orders_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "A6DB47EFBF7259E394C3C0A1A410734D62CF7D97D7CBC07B0042CD2DE4A3B50D"
+    },
+    {
+      "relative_path": "re2ss_orders_mem_2/logs.parquet",
+      "size_bytes": 972444,
+      "sha256": "945555DB4213A13098B28CFF93955FAF32651E2DBE77C66587F204F711B67D08"
+    },
+    {
+      "relative_path": "re2ss_orders_mem_2/metrics.parquet",
+      "size_bytes": 165761,
+      "sha256": "A890B52FAAAB6D71D9EB151FF18399C261FEB3D45CF28F84E91F4CC4E0245775"
+    },
+    {
+      "relative_path": "re2ss_orders_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "DFCB009BA419E4D645D15BA0A949A80DF04AA66A462A5250C52B60521B687044"
+    },
+    {
+      "relative_path": "re2ss_orders_mem_3/logs.parquet",
+      "size_bytes": 971697,
+      "sha256": "F486C6C6B0A9024ADB8A1432AE9CB79BE0373C451F6098D7355BD787A23CCD64"
+    },
+    {
+      "relative_path": "re2ss_orders_mem_3/metrics.parquet",
+      "size_bytes": 167196,
+      "sha256": "00F1F5E4E40B6A0A4EF0079D3D481906A1F4E7371F9D8AA7E7ED901F62230B90"
+    },
+    {
+      "relative_path": "re2ss_orders_socket_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "6985203F627D7A245FDA641ABA3A240F9B0378008E85468DAC3DB3A5A908A394"
+    },
+    {
+      "relative_path": "re2ss_orders_socket_1/logs.parquet",
+      "size_bytes": 1164519,
+      "sha256": "375B51333A4F20773B58260418FBF550200CB679BFAC679D7D499222A3B6F1C7"
+    },
+    {
+      "relative_path": "re2ss_orders_socket_1/metrics.parquet",
+      "size_bytes": 167563,
+      "sha256": "EC15DD90C7C67477D6C121BA83E9DAC16F019D7802A6C33265342F341BB9743D"
+    },
+    {
+      "relative_path": "re2ss_orders_socket_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9A5B29901A88A6EE89EB8C7E06D7A6B119DBD0AD43C504161A6BF8A65F25EBC9"
+    },
+    {
+      "relative_path": "re2ss_orders_socket_2/logs.parquet",
+      "size_bytes": 966771,
+      "sha256": "ED3DB0BC6BD80DD6DC3FFD035A7348C722397E64881BEC6EDAF4CA6B2C34F6B3"
+    },
+    {
+      "relative_path": "re2ss_orders_socket_2/metrics.parquet",
+      "size_bytes": 161547,
+      "sha256": "292A6BF4A4C4804ED5896591F121075D4CCC80EBBB79DF642C2E98EE44783FDC"
+    },
+    {
+      "relative_path": "re2ss_orders_socket_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9961BC301618363A3BB8C7E38C85BBBBD0DF6B2288D93DC6EBF9730E7A149A10"
+    },
+    {
+      "relative_path": "re2ss_orders_socket_3/logs.parquet",
+      "size_bytes": 963556,
+      "sha256": "39244CF0E1EC74C2D84B0E743A7F3348B99397349F635E4B20E52E1AFDE0F2DD"
+    },
+    {
+      "relative_path": "re2ss_orders_socket_3/metrics.parquet",
+      "size_bytes": 162643,
+      "sha256": "4EEBB210195A64BB65F02C0655FABF341F0DE30FB83A3E9FDD822C8AA9B254CE"
+    },
+    {
+      "relative_path": "re2ss_payment_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "38EF69414B4E1601A2D2C2E391B135198CAF9D3817E98609CEDADF27179F06F0"
+    },
+    {
+      "relative_path": "re2ss_payment_cpu_1/logs.parquet",
+      "size_bytes": 972307,
+      "sha256": "1EF03E7D7285A615D9181AD51CE9B7A70D09CFE76C692A722166B262A03FBABB"
+    },
+    {
+      "relative_path": "re2ss_payment_cpu_1/metrics.parquet",
+      "size_bytes": 164242,
+      "sha256": "09BC7398424FF96CCA4E7D57189558172D51BD7FCE0CF55D9C313FED7CC8C0BB"
+    },
+    {
+      "relative_path": "re2ss_payment_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "25E5BD2D5E92A31F4F0B14191DF14B0054306242EA930C179A0DB951F87D5B6E"
+    },
+    {
+      "relative_path": "re2ss_payment_cpu_2/logs.parquet",
+      "size_bytes": 958324,
+      "sha256": "24991A36B99B38B4E82B56DDCF95CC47781B875384084C69EC2596EFB74A0AFF"
+    },
+    {
+      "relative_path": "re2ss_payment_cpu_2/metrics.parquet",
+      "size_bytes": 158525,
+      "sha256": "BF71EFDEF0418328922BEE3D796321A24EF61928FD8A6BD21FF8B2EEB132646E"
+    },
+    {
+      "relative_path": "re2ss_payment_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "B351A36F445094036DB479C0251428DFB2933EBE4AB604680A163DB083602525"
+    },
+    {
+      "relative_path": "re2ss_payment_cpu_3/logs.parquet",
+      "size_bytes": 963127,
+      "sha256": "3854A4E52879A852BF5725BF6069248714A5AFF0CDEDDC3BE1B7D3E965912D5B"
+    },
+    {
+      "relative_path": "re2ss_payment_cpu_3/metrics.parquet",
+      "size_bytes": 160444,
+      "sha256": "EB516D43907DC7495D30959131D00E8E74F5ABCA7065D87FEDED3770E6251D1D"
+    },
+    {
+      "relative_path": "re2ss_payment_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "535C4ABA1CA43260455F76DA3D51BBAC5A1086CE7F681DDFAB62196932B05CFD"
+    },
+    {
+      "relative_path": "re2ss_payment_delay_1/logs.parquet",
+      "size_bytes": 1152733,
+      "sha256": "09C1AE57DAF95B60AE1FB5605B21A920A2C74A62B294998575CC14846845871D"
+    },
+    {
+      "relative_path": "re2ss_payment_delay_1/metrics.parquet",
+      "size_bytes": 166534,
+      "sha256": "2D5FC2E2775DF334161147578D7E3064D689F86C81625D31AE3510EABB141979"
+    },
+    {
+      "relative_path": "re2ss_payment_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "5BFECE9D0FA4B7C38B51F3D205F0D34DA2354222531EA66F83AFB4856BD519E9"
+    },
+    {
+      "relative_path": "re2ss_payment_delay_2/logs.parquet",
+      "size_bytes": 969665,
+      "sha256": "AAF03F2C36EF6B8D97FBAB7C4A5DEA613C46EF6D73E520969276D19F190DEB0C"
+    },
+    {
+      "relative_path": "re2ss_payment_delay_2/metrics.parquet",
+      "size_bytes": 157219,
+      "sha256": "105DC1FDE3CBD552613A6AD061AE80FE0917009DF8EF8406025A0B9D64B3EA9F"
+    },
+    {
+      "relative_path": "re2ss_payment_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1DC08248BAD7BEC130E72699DF9F390F53CF0B335F8CFBF1B19310D8EF880240"
+    },
+    {
+      "relative_path": "re2ss_payment_delay_3/logs.parquet",
+      "size_bytes": 966672,
+      "sha256": "F7A1E14FE904DD788AE5B47170F718C6D08C52B3D5E3E7EE473CB7593CF01B8F"
+    },
+    {
+      "relative_path": "re2ss_payment_delay_3/metrics.parquet",
+      "size_bytes": 166278,
+      "sha256": "AAEEC67B570E73D4C596EB5B91F9D3795B9EFFCD8DA25E78108D3C46DE5CCA3A"
+    },
+    {
+      "relative_path": "re2ss_payment_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "70509F03A2B60020F1D1A40F01CC8D9C800A4B263910F8814F28CE7DB218ADC5"
+    },
+    {
+      "relative_path": "re2ss_payment_disk_1/logs.parquet",
+      "size_bytes": 1157498,
+      "sha256": "592A83AE78FB787EEEE4CBF42AEBC47FB9D1C9B7D7A548BBD0941E6869B8547E"
+    },
+    {
+      "relative_path": "re2ss_payment_disk_1/metrics.parquet",
+      "size_bytes": 169047,
+      "sha256": "F3E71713372CBC44DF404F030CD69D0DE406B384E98E9CF5C78B086155B6F0A8"
+    },
+    {
+      "relative_path": "re2ss_payment_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "C22A2011632BC832996C7855F3EC83597A5407F3033457BBFB718B75AC872283"
+    },
+    {
+      "relative_path": "re2ss_payment_disk_2/logs.parquet",
+      "size_bytes": 962506,
+      "sha256": "98E330B9C8074122E18F70E8189B80192DD1B5A98728F393BADB0EFA0CEC511A"
+    },
+    {
+      "relative_path": "re2ss_payment_disk_2/metrics.parquet",
+      "size_bytes": 173388,
+      "sha256": "BBCF79D5791D8EFA3D999B04D2DA236E81F1262E8F9EE4B57B403F3FF302BD30"
+    },
+    {
+      "relative_path": "re2ss_payment_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "27BD8E5AAFAF9CE65BE576C3EC286FE1E7D9FB7C6A4B103712C85CE08B6591F4"
+    },
+    {
+      "relative_path": "re2ss_payment_disk_3/logs.parquet",
+      "size_bytes": 954254,
+      "sha256": "8EBB54A8A4BDFC1A40BFDA12B17409FE2E2918089B526EA84AB836D48BEFF72C"
+    },
+    {
+      "relative_path": "re2ss_payment_disk_3/metrics.parquet",
+      "size_bytes": 161724,
+      "sha256": "CD6D4E303A07EE428C9444BC1EBBAF5F310CF6419FA1705A1DDD993AEB579BA9"
+    },
+    {
+      "relative_path": "re2ss_payment_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "6A792964F8E8CEBB47658406BB7522D0B64032F53ACBE134F746A109CB99BAF0"
+    },
+    {
+      "relative_path": "re2ss_payment_loss_1/logs.parquet",
+      "size_bytes": 947072,
+      "sha256": "8FB17973D2E4AD80262441E353568B9CBA75F3E660D63B831F983A58D5C6AB66"
+    },
+    {
+      "relative_path": "re2ss_payment_loss_1/metrics.parquet",
+      "size_bytes": 166535,
+      "sha256": "F15F66C05BE157814C41DF5FD994134A8BBC9F3F4D351F7E896D156306837D91"
+    },
+    {
+      "relative_path": "re2ss_payment_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E83C43A01722262CC7E63047A6BD883E81637C8C0E69120B6B42C2C37FEE35BB"
+    },
+    {
+      "relative_path": "re2ss_payment_loss_2/logs.parquet",
+      "size_bytes": 911691,
+      "sha256": "64B03207AD72D641207FF551ECD97CD66E5B24386A33029A057D95C8A61553F8"
+    },
+    {
+      "relative_path": "re2ss_payment_loss_2/metrics.parquet",
+      "size_bytes": 164255,
+      "sha256": "8A6F0243D11A286F4085778DD81457118E5986A5C765B2EF9D99BE7EEFE828F9"
+    },
+    {
+      "relative_path": "re2ss_payment_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "7D139AC2AB161CC2132D351995E745FB562B29809D6B04CACFC32B1845095F20"
+    },
+    {
+      "relative_path": "re2ss_payment_loss_3/logs.parquet",
+      "size_bytes": 935859,
+      "sha256": "837111F2973424470980DB5A601689D2DBEEC259A2D3EE15209AC157756329E2"
+    },
+    {
+      "relative_path": "re2ss_payment_loss_3/metrics.parquet",
+      "size_bytes": 166806,
+      "sha256": "6E7A1B1E098389C5F6F0486207FD146CF7B5396639173C06AAB5EA517F32900C"
+    },
+    {
+      "relative_path": "re2ss_payment_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "79355FD6F1F55462E68F1DD5BA83C02953D4F79BABDB0B55544C66EABD31A64B"
+    },
+    {
+      "relative_path": "re2ss_payment_mem_1/logs.parquet",
+      "size_bytes": 964118,
+      "sha256": "27A508B8ED6686FC9321C822F37312D359D7495C6513A38FD6B7A02BE2205E7D"
+    },
+    {
+      "relative_path": "re2ss_payment_mem_1/metrics.parquet",
+      "size_bytes": 168181,
+      "sha256": "A0DF03E26373D8C2C5A464625838C7FE64EE38187AE46F0F00E1163E6A62CCEE"
+    },
+    {
+      "relative_path": "re2ss_payment_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "AFF0A2AD12628C9FBB34AFCCA3D6BD8A3F24C9221221AF34A1EF04162144CE7F"
+    },
+    {
+      "relative_path": "re2ss_payment_mem_2/logs.parquet",
+      "size_bytes": 960909,
+      "sha256": "70AFEF0B8F8CD5E7328F13D205C379A382B2AD6BF679137ABEA9A1DB6C5004FC"
+    },
+    {
+      "relative_path": "re2ss_payment_mem_2/metrics.parquet",
+      "size_bytes": 161329,
+      "sha256": "01616D020289FBD1C701E78C5B75D0629561150CCA8992B7B3C00C8B54F3E635"
+    },
+    {
+      "relative_path": "re2ss_payment_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4F08A9DE648D84013EF5FD0AE8B5F7F673EC3FFBD16F0CBCA63C85C18CE46E55"
+    },
+    {
+      "relative_path": "re2ss_payment_mem_3/logs.parquet",
+      "size_bytes": 974606,
+      "sha256": "D41D8D9363465F5DC09BEAB50DB7F70A8359A20958D30D60B8EB41A01E7299FA"
+    },
+    {
+      "relative_path": "re2ss_payment_mem_3/metrics.parquet",
+      "size_bytes": 159274,
+      "sha256": "8A06C595696DBC14DBF60E03F4F492F0FEB1C3DA2B180006FFF7EB8345C8F007"
+    },
+    {
+      "relative_path": "re2ss_payment_socket_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "83E03A2D8078DEECA250F78B3EF072207B24D25B69C21D777ADF5BA9FC5437F1"
+    },
+    {
+      "relative_path": "re2ss_payment_socket_1/logs.parquet",
+      "size_bytes": 1140624,
+      "sha256": "5211AF76E9EAB2520DB49958DF47F77FA84014AE8F770BA1D17083A9F813AC71"
+    },
+    {
+      "relative_path": "re2ss_payment_socket_1/metrics.parquet",
+      "size_bytes": 169066,
+      "sha256": "0F26C03E237C9A051BE15548F602BDCC8DC01A902A8E10204DDA6FDDCD06917D"
+    },
+    {
+      "relative_path": "re2ss_payment_socket_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "167690E48980E94E1C3E9ABD7E7212BAA0A7C7DEE0506309B8A18F0D856110BE"
+    },
+    {
+      "relative_path": "re2ss_payment_socket_2/logs.parquet",
+      "size_bytes": 960846,
+      "sha256": "E24B717206475E93B8E80B25B8FD534BD8374358517D958D25C5DDB960DCF22C"
+    },
+    {
+      "relative_path": "re2ss_payment_socket_2/metrics.parquet",
+      "size_bytes": 158204,
+      "sha256": "61C77F07A1ED5F438998F957A94A131DE0F4675294943856B1918B5460A2FAC5"
+    },
+    {
+      "relative_path": "re2ss_payment_socket_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "D33E43ED6597AEB4D2EEDA91E87AB171522E66F5AAEF2BE7C12325D20B0A5896"
+    },
+    {
+      "relative_path": "re2ss_payment_socket_3/logs.parquet",
+      "size_bytes": 972810,
+      "sha256": "ED7E880758ABA43F645021A8E9812CBDD360D7A3C06F4BE0F422D227C83D9A08"
+    },
+    {
+      "relative_path": "re2ss_payment_socket_3/metrics.parquet",
+      "size_bytes": 159050,
+      "sha256": "6FD649E76646DC940F325FAEC5D86899651F9AD16FE20D906D68A2D203486D7C"
+    },
+    {
+      "relative_path": "re2ss_user_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "8D4AC5D701811F8178AD47D78B228276EEBD559E9B025473CC172C254572FBC3"
+    },
+    {
+      "relative_path": "re2ss_user_cpu_1/logs.parquet",
+      "size_bytes": 892360,
+      "sha256": "F763D300F283B499DD562DBE62E62687934D8F8F27C59C94C118DD3ED59355B5"
+    },
+    {
+      "relative_path": "re2ss_user_cpu_1/metrics.parquet",
+      "size_bytes": 159747,
+      "sha256": "7B471A0963ADD6FC8EDEA47CE7EA134C76177213A8868B15BDD3AC63D8EE8DD5"
+    },
+    {
+      "relative_path": "re2ss_user_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "F595E2C261B47AB3F7B1FC0CE34C5350977B6A63A3DBF9662E7324629DDE69E5"
+    },
+    {
+      "relative_path": "re2ss_user_cpu_2/logs.parquet",
+      "size_bytes": 864017,
+      "sha256": "37E3227F08526B39906383139EE6BF32E9E18501BD638B09BD7C19B59DB5912E"
+    },
+    {
+      "relative_path": "re2ss_user_cpu_2/metrics.parquet",
+      "size_bytes": 156116,
+      "sha256": "18353C97E431318615E3EC86B570900DDEDAD8AE68BACAC12DB7C9A61AB66DD0"
+    },
+    {
+      "relative_path": "re2ss_user_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "6A29510DDBD0AAC072CC3189E6D17A064E30010491B6BCB52E61275706C7CB0B"
+    },
+    {
+      "relative_path": "re2ss_user_cpu_3/logs.parquet",
+      "size_bytes": 970987,
+      "sha256": "9574EAEE828E161D81072BE1907F241691095087CD5540E194C5375A057D6CB8"
+    },
+    {
+      "relative_path": "re2ss_user_cpu_3/metrics.parquet",
+      "size_bytes": 160826,
+      "sha256": "F295E917FAFF65E754FDF89C4C1D806506DCD9B74607A96B123B6C4F8FD08F64"
+    },
+    {
+      "relative_path": "re2ss_user_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4B06AF735463945661412C7A2BAE31EF952A9820601200C580C0B0E3E8722AC1"
+    },
+    {
+      "relative_path": "re2ss_user_delay_1/logs.parquet",
+      "size_bytes": 1105610,
+      "sha256": "4E471A822E5D8B2EBFB84AA26C6A5C87690E69D90E8B37809511F54851A80944"
+    },
+    {
+      "relative_path": "re2ss_user_delay_1/metrics.parquet",
+      "size_bytes": 166393,
+      "sha256": "A8C9F53EDFD045363303B886577FE60CFBABD930BE7509E0151DB333E45D1582"
+    },
+    {
+      "relative_path": "re2ss_user_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "38BA53B9B353AEC7EE77CEF46F2C0D1ACE7B7C266C1502898664AB2F75D99CB3"
+    },
+    {
+      "relative_path": "re2ss_user_delay_2/logs.parquet",
+      "size_bytes": 947990,
+      "sha256": "0C63F25BFE35446D5B6C9AE685B76B68158B6654BBD514224AC35495FF80DEA8"
+    },
+    {
+      "relative_path": "re2ss_user_delay_2/metrics.parquet",
+      "size_bytes": 158153,
+      "sha256": "86F7CCF530F373ED1A2526FBD539EC9A933F73A3EE5D1ECA9F684254885E2A2C"
+    },
+    {
+      "relative_path": "re2ss_user_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "265F1AB204A3CD9F0D9A5A6C96FDFDA0E4FA0D1E6C12BC99015EB2ADD2A3FA90"
+    },
+    {
+      "relative_path": "re2ss_user_delay_3/logs.parquet",
+      "size_bytes": 942346,
+      "sha256": "F8541926E83B5E670E3CC4E8B3761BCDDCE75F75F2FE74E95F11B76B589AA531"
+    },
+    {
+      "relative_path": "re2ss_user_delay_3/metrics.parquet",
+      "size_bytes": 160345,
+      "sha256": "3C736F744CF147B4B80A2533E53C8F8DBBBEBBE13B4C328FEBEABCA16ABF5B1C"
+    },
+    {
+      "relative_path": "re2ss_user_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "04E119BE4DA1A7051E2BD2B61430F12C339EEFDFC87D032557D6B0187DCB88DC"
+    },
+    {
+      "relative_path": "re2ss_user_disk_1/logs.parquet",
+      "size_bytes": 1076014,
+      "sha256": "3A7B923DB5185F36A9844AD3C0D1D6982E2AEB4D1105FEC4D1C9BE4D35DF1345"
+    },
+    {
+      "relative_path": "re2ss_user_disk_1/metrics.parquet",
+      "size_bytes": 166955,
+      "sha256": "F803DEF38A9E1CDCD45F25CD1877C882EB9D9FC3B81DB20DFCF5ED30F43055F0"
+    },
+    {
+      "relative_path": "re2ss_user_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E0557128667E6A2869DC800AD7DC66A88B912428EB0F37C829483372B894CCD0"
+    },
+    {
+      "relative_path": "re2ss_user_disk_2/logs.parquet",
+      "size_bytes": 965035,
+      "sha256": "BC14B79892D52F76CBA3296A5B1124317F0C613E04A359C641766D8C4A232267"
+    },
+    {
+      "relative_path": "re2ss_user_disk_2/metrics.parquet",
+      "size_bytes": 161890,
+      "sha256": "D146EDF638FD59F267C639773BC42C6DA42FE9D4A6311135EF0E6EC9577AD721"
+    },
+    {
+      "relative_path": "re2ss_user_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "440D38C65CBD9D563F3D5F87A9481E72FF16F30E3E6A61E467EAB8D834B9A11C"
+    },
+    {
+      "relative_path": "re2ss_user_disk_3/logs.parquet",
+      "size_bytes": 968380,
+      "sha256": "7317199518E5AAB41B81E4C2587ADD6A87E848B1B0C6DCFE3A4072E2CE20F766"
+    },
+    {
+      "relative_path": "re2ss_user_disk_3/metrics.parquet",
+      "size_bytes": 164588,
+      "sha256": "8D767FAD9F20F3777A942F43D7D8964592BF8B633227FD3E499E9B5B621537FC"
+    },
+    {
+      "relative_path": "re2ss_user_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "5121FAC8647A74D81625C334E4E7B841F1A4CBD6C810444F533F8CD1854324E9"
+    },
+    {
+      "relative_path": "re2ss_user_loss_1/logs.parquet",
+      "size_bytes": 608605,
+      "sha256": "F5DE66BFD598EDFFF7833BCC23AC7065F3A15082815F16D6A800570AFFA5B029"
+    },
+    {
+      "relative_path": "re2ss_user_loss_1/metrics.parquet",
+      "size_bytes": 161371,
+      "sha256": "529070CD91EC1436F37ECAF14568623F3B76FB269212BE66505B2AECA3E1D5EE"
+    },
+    {
+      "relative_path": "re2ss_user_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "7ED3BFD628625C97657B4873D18F1F836BE46EE2C4AB4DE27EE1778E43E1311A"
+    },
+    {
+      "relative_path": "re2ss_user_loss_2/logs.parquet",
+      "size_bytes": 662081,
+      "sha256": "1C407902F120F8993449934BBB5638FCB13995CE181FBB5DD5165A4F092204C6"
+    },
+    {
+      "relative_path": "re2ss_user_loss_2/metrics.parquet",
+      "size_bytes": 163334,
+      "sha256": "2AF61B6B443E2D7742EA3A9C3E6A9AEB425E4FA3F77D77AF08FC91E2128BB9F6"
+    },
+    {
+      "relative_path": "re2ss_user_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "2909CBD4D4BB3DF433378749C1D49B714128C9EED18FBB5CA24324E983A66134"
+    },
+    {
+      "relative_path": "re2ss_user_loss_3/logs.parquet",
+      "size_bytes": 752858,
+      "sha256": "21BDBC31B3825898232C5A12115B8DDE536141B61F361453EA8A4881B17364A4"
+    },
+    {
+      "relative_path": "re2ss_user_loss_3/metrics.parquet",
+      "size_bytes": 164164,
+      "sha256": "25E3B566DA528B02B547A976621C2787B547C1966737560CAD7495689B0A7CF3"
+    },
+    {
+      "relative_path": "re2ss_user_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "F04AC701097CB88E6176BDE8FA965C399E1FB5A9ECEFC0DC4CAB6369100FF75B"
+    },
+    {
+      "relative_path": "re2ss_user_mem_1/logs.parquet",
+      "size_bytes": 984404,
+      "sha256": "892031C6242BDD07DAF346E586D8DF1C8471D17ACC763A483FF3C96F53991A28"
+    },
+    {
+      "relative_path": "re2ss_user_mem_1/metrics.parquet",
+      "size_bytes": 166001,
+      "sha256": "9D3699EAD96FC022EABCD23200566024A82AA4B76F642AB85BD4BF64C2FD3BC5"
+    },
+    {
+      "relative_path": "re2ss_user_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E628B0104AF551E2F89BDA711A5267CF85B25F7F7DBD59379BCE25E6E4FCC6A2"
+    },
+    {
+      "relative_path": "re2ss_user_mem_2/logs.parquet",
+      "size_bytes": 979914,
+      "sha256": "F01057A60C630DD60DC0986965C2E08DA41712DB39A5CDA6E597D66011D2CE74"
+    },
+    {
+      "relative_path": "re2ss_user_mem_2/metrics.parquet",
+      "size_bytes": 172533,
+      "sha256": "0BD0FA7744DA49CA8BD86BD60CCC932B4AF31440F69929AAABD35B39BD3EC020"
+    },
+    {
+      "relative_path": "re2ss_user_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "63A83E75458656E6018A6810D51513D52D87A76E3A0E0F139D3363F2DB2239E8"
+    },
+    {
+      "relative_path": "re2ss_user_mem_3/logs.parquet",
+      "size_bytes": 975604,
+      "sha256": "1B9D69914B73B9529970269D73AD6748976D470E0E75B8481336551F57FC94AE"
+    },
+    {
+      "relative_path": "re2ss_user_mem_3/metrics.parquet",
+      "size_bytes": 161969,
+      "sha256": "80CCE14280705307F891165E1082F60D1A0F4E8075EF59EE9101344E83D04D5B"
+    },
+    {
+      "relative_path": "re2ss_user_socket_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "914BF0A2DFC79FBFEEF1F1B8D53A337A749C07860DE4DFF3FDAE4F1A0BBE891E"
+    },
+    {
+      "relative_path": "re2ss_user_socket_1/logs.parquet",
+      "size_bytes": 1160458,
+      "sha256": "487F80604902861611A53DA4AAADC53AD36FB0F2F350EDE531F18252E15CC7FA"
+    },
+    {
+      "relative_path": "re2ss_user_socket_1/metrics.parquet",
+      "size_bytes": 165684,
+      "sha256": "F160807523B94FE890DE348F7C464F8CD9D7FD55E46C221C6668BCA73E90D4AD"
+    },
+    {
+      "relative_path": "re2ss_user_socket_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4F7525F7C2C46249BC6893D71E47F91F5BB6DC0EC84F64BA01D7377B40951255"
+    },
+    {
+      "relative_path": "re2ss_user_socket_2/logs.parquet",
+      "size_bytes": 977231,
+      "sha256": "852D979D66F6C2FD806DACB7BCEFC13DD9B93B062BD46C4198B7A5ED033C2AB8"
+    },
+    {
+      "relative_path": "re2ss_user_socket_2/metrics.parquet",
+      "size_bytes": 161282,
+      "sha256": "80FDAB29E70DCFCB10769C3E91059B4E38C3823D8CBEC44020A6AA6611BCEBDC"
+    },
+    {
+      "relative_path": "re2ss_user_socket_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "F24EB2BF46133637D6A7FE3F07FA10EEC4566821B842CA1EEBCDA200DF5A4C99"
+    },
+    {
+      "relative_path": "re2ss_user_socket_3/logs.parquet",
+      "size_bytes": 986205,
+      "sha256": "FC782E496387D82504915ED595A245615A4B4A04EA1B9B373746FEABA4FD0863"
+    },
+    {
+      "relative_path": "re2ss_user_socket_3/metrics.parquet",
+      "size_bytes": 173946,
+      "sha256": "E8A71FBDB959DC8B0A07F466C8717FE5C56FEEB8D8EF6EA0AE33CA13FA32D87C"
+    }
+  ]
+}

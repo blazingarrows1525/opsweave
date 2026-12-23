@@ -8,7 +8,7 @@ RUN uv sync --locked --no-dev --no-editable
 
 FROM python:3.12-slim AS runtime
 WORKDIR /app
-RUN useradd --create-home --uid 10001 opsweave
+RUN useradd --create-home --uid 10001 opsweave && mkdir -p /app/data/interim && chown -R opsweave:opsweave /app/data
 COPY --from=builder /app/.venv /app/.venv
 COPY --chown=opsweave:opsweave docs/runbooks ./docs/runbooks
 COPY --chown=opsweave:opsweave experiments ./experiments
@@ -17,7 +17,8 @@ ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     OPSWEAVE_ENV=production \
-    OPSWEAVE_ALLOW_REMOTE_LLM=false
+    OPSWEAVE_ALLOW_REMOTE_LLM=false \
+    OPSWEAVE_SEED_ON_STARTUP=true
 USER opsweave
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \

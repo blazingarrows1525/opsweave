@@ -45,21 +45,44 @@ class OpsWeaveBackendService:
         )
 
     def _load_real_feature_tables(self) -> None:
-        for rel in ("experiments/fusion/re2ob_full_v1", "experiments/fusion/re2ob_rep1_v1"):
+        feat_frames: list[pd.DataFrame] = []
+        edge_frames: list[pd.DataFrame] = []
+        all_chunks = []
+        loaded_re2 = False
+        for rel in (
+            "experiments/fusion/re2ob_full_v1",
+            "experiments/fusion/re2ob_rep1_v1",
+            "experiments/fusion/re2ss_full_v1",
+            "experiments/fusion/re2tt_full_v1",
+            "experiments/fusion/re3ob_v1",
+            "experiments/fusion/re3ss_v1",
+            "experiments/fusion/re3tt_v1",
+        ):
+            if rel == "experiments/fusion/re2ob_rep1_v1" and loaded_re2:
+                continue
             base = self.repo_root / rel
             feat_p = base / "multimodal_features.parquet"
             edge_p = base / "observed_edges.parquet"
-            if feat_p.exists():
-                self._multimodal_df = pd.read_parquet(feat_p)
-                self._edges_df = pd.read_parquet(edge_p) if edge_p.exists() else pd.DataFrame()
-                all_ids = set(self._multimodal_df["incident_id"].astype(str).unique().tolist())
-                chunks = build_historical_incident_chunks(
-                    self._multimodal_df,
-                    allowed_incident_ids=all_ids,
-                    dataset_version=base.name,
+            if not feat_p.exists():
+                continue
+            if rel == "experiments/fusion/re2ob_full_v1":
+                loaded_re2 = True
+            fdf = pd.read_parquet(feat_p)
+            feat_frames.append(fdf)
+            if edge_p.exists():
+                edge_frames.append(pd.read_parquet(edge_p))
+            ids = set(fdf["incident_id"].astype(str).unique().tolist())
+            all_chunks.extend(
+                build_historical_incident_chunks(
+                    fdf, allowed_incident_ids=ids, dataset_version=base.name
                 )
-                self._historical_index = HybridKnowledgeIndex(chunks)
-                break
+            )
+        if feat_frames:
+            self._multimodal_df = pd.concat(feat_frames, ignore_index=True)
+            self._edges_df = (
+                pd.concat(edge_frames, ignore_index=True) if edge_frames else pd.DataFrame()
+            )
+            self._historical_index = HybridKnowledgeIndex(all_chunks)
 
     def seed_real_incidents(self) -> int:
         """Idempotently populate incidents table from processed real benchmark manifests."""
@@ -114,12 +137,18 @@ class OpsWeaveBackendService:
                         mods.append("logs")
                     if "has_traces" in g.columns and float(g["has_traces"].max()) > 0:
                         mods.append("traces")
+                    src_ds = inc_str.split(":", 1)[0] if ":" in inc_str else "RE2-OB"
+                    sys_id = (
+                        "ss"
+                        if src_ds.endswith("-SS")
+                        else ("tt" if src_ds.endswith("-TT") else "ob")
+                    )
                     db.add(
                         IncidentRow(
                             incident_id=inc_str,
-                            source_dataset="RE2-OB",
+                            source_dataset=src_ds,
                             source_case_id=inc_str.split(":", 1)[-1],
-                            system_id="ob",
+                            system_id=sys_id,
                             environment="benchmark_rcaeval",
                             fault_type=fault,
                             ground_truth_service_id=gt,
@@ -355,24 +384,94 @@ class OpsWeaveBackendService:
             row = db.get(InvestigationRow, investigation_id)
             return dict(row.report_json) if row else None
 
+    @staticmethod
+    def _extract_experiment_meta(data: dict[str, Any], path: Path) -> dict[str, Any]:
+        raw_ext = data.get("extraction_meta")
+        ext: dict[str, Any] = raw_ext if isinstance(raw_ext, dict) else {}
+        raw_re3 = data.get("re3_meta")
+        re3m: dict[str, Any] = raw_re3 if isinstance(raw_re3, dict) else {}
+        systems = data.get("systems")
+        folder_label = path.parent.name.upper()
+        dataset = (
+            data.get("source_dataset")
+            or data.get("dataset_name")
+            or ext.get("dataset_name")
+            or re3m.get("dataset_name")
+            or (",".join(str(s) for s in systems) if isinstance(systems, list) else None)
+            or (
+                Path(str(data["source_features_path"])).parent.name.upper()
+                if data.get("source_features_path")
+                else None
+            )
+            or folder_label
+        )
+        e7_meta = data.get("E7_historical_retrieval_logo")
+        loso_cnt = None
+        loso = data.get("leave_one_system_out")
+        if isinstance(loso, dict):
+            vals = []
+            for hv in loso.values():
+                if isinstance(hv, dict) and hv:
+                    first_m = next(iter(hv.values()))
+                    if isinstance(first_m, dict) and isinstance(first_m.get("overall"), dict):
+                        nc = first_m["overall"].get("n_cases")
+                        if isinstance(nc, (int, float)):
+                            vals.append(int(nc))
+            if vals:
+                loso_cnt = sum(vals)
+        inc_cnt = (
+            data.get("incident_count")
+            or ext.get("case_count")
+            or ext.get("n_cases")
+            or re3m.get("case_count")
+            or re3m.get("n_cases")
+            or (e7_meta.get("n_cases") if isinstance(e7_meta, dict) else None)
+            or loso_cnt
+        )
+        gen_ts = (
+            data.get("generated_at_utc")
+            or ext.get("extracted_at_utc")
+            or ext.get("generated_at_utc")
+            or re3m.get("extracted_at_utc")
+            or re3m.get("generated_at_utc")
+        )
+        return {
+            "model_id": str(data.get("experiment_id", path.parent.name)),
+            "path": path.name,
+            "generated_at_utc": gen_ts,
+            "dataset": dataset,
+            "incident_count": int(inc_cnt) if isinstance(inc_cnt, (int, float)) else None,
+            "runtime_seconds": (
+                data.get("runtime_seconds")
+                or ext.get("extract_seconds")
+                or re3m.get("extract_seconds")
+            ),
+        }
+
     def list_models_and_experiments(self) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
-        for p in sorted((self.repo_root / "experiments").rglob("results.json")):
+        seen_ids: set[str] = set()
+        exp_root = self.repo_root / "experiments"
+        if not exp_root.exists():
+            return out
+        for p in sorted(
+            [*exp_root.rglob("results.json"), *exp_root.rglob("ood_transfer_results.json")]
+        ):
             data = json.loads(p.read_text(encoding="utf-8"))
-            out.append(
-                {
-                    "model_id": str(data.get("experiment_id", p.parent.name)),
-                    "path": p.relative_to(self.repo_root).as_posix(),
-                    "sha256": sha256_file(p),
-                    "generated_at_utc": data.get("generated_at_utc"),
-                    "dataset": data.get("source_dataset") or data.get("dataset_name"),
-                    "incident_count": data.get("incident_count"),
-                }
-            )
+            meta = self._extract_experiment_meta(data, p)
+            if meta["model_id"] in seen_ids:
+                continue
+            seen_ids.add(meta["model_id"])
+            meta["path"] = p.relative_to(self.repo_root).as_posix()
+            meta["sha256"] = sha256_file(p)
+            out.append(meta)
         return out
 
     def get_model_metrics(self, model_id: str) -> dict[str, Any] | None:
-        for p in sorted((self.repo_root / "experiments").rglob("results.json")):
+        exp_root = self.repo_root / "experiments"
+        for p in sorted(
+            [*exp_root.rglob("results.json"), *exp_root.rglob("ood_transfer_results.json")]
+        ):
             data = json.loads(p.read_text(encoding="utf-8"))
             eid = str(data.get("experiment_id", p.parent.name))
             if eid == model_id or p.parent.name == model_id:

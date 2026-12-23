@@ -1,4 +1,4 @@
-"""CLI: extract RE2-OB multimodal features and run E1-E6 & E11 ablations."""
+"""CLI: extract RCAEval RE2/RE3 multimodal features and run E1-E6 & E11 ablations."""
 
 from __future__ import annotations
 
@@ -16,24 +16,28 @@ from opsweave.fusion.multimodal_runner import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--raw-dir", type=Path, default=Path("data/raw/rcaeval_re2ob_rep1"))
-    parser.add_argument("--out-dir", type=Path, default=Path("experiments/fusion/re2ob_rep1_v1"))
+    parser.add_argument("--raw-dir", type=Path, required=True)
+    parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--source-dataset", type=str, default="RE2-OB")
+    parser.add_argument("--system-id", type=str, default="ob")
+    parser.add_argument("--data-config", type=Path, default=Path("configs/data/rcaeval_re2ob.yaml"))
     parser.add_argument("--no-drain3", action="store_true")
     parser.add_argument("--max-cases", type=int, default=None)
-    parser.add_argument("--experiment-id", type=str, default="exp_re2ob_full_multimodal_v1")
+    parser.add_argument("--experiment-id", type=str, required=True)
     args = parser.parse_args()
     configure_logging()
     cfg = EvaluationConfig(
         experiment_id=args.experiment_id,
-        data_config=Path("configs/data/rcaeval_re2ob_rep1.yaml"),
-        processed_dir=Path("data/processed/rcaeval_re2ob_rep1"),
+        data_config=args.data_config,
+        processed_dir=Path("data/processed")
+        / f"rcaeval_{args.source_dataset.lower().replace('-', '')}",
         output_dir=args.out_dir,
-        artifacts_dir=Path("artifacts/re2ob_rep1_v1"),
+        artifacts_dir=Path("artifacts") / args.out_dir.name,
     )
     df, meta = extract_re2ob_multimodal_features(
         raw_dir=args.raw_dir,
-        source_dataset="RE2-OB",
-        system_id="ob",
+        source_dataset=args.source_dataset,
+        system_id=args.system_id,
         detector_params=cfg.detector_params,
         out_dir=args.out_dir,
         seed=cfg.random_seed,
@@ -41,7 +45,19 @@ def main() -> None:
         max_cases=args.max_cases,
     )
     rep = run_re2ob_ablations(df, meta, cfg, args.out_dir)
-    print(json.dumps({"case_count": meta["case_count"], "feature_counts": rep["feature_counts"]}))
+    print(
+        json.dumps(
+            {
+                "dataset": args.source_dataset,
+                "case_count": meta["case_count"],
+                "cases_with_logs": meta["cases_with_logs"],
+                "cases_with_traces": meta["cases_with_traces"],
+                "extract_seconds": meta["extract_seconds"],
+                "feature_counts": rep["feature_counts"],
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
