@@ -52,12 +52,16 @@ def resolve_principal(
     if not configured:
         if env == "development":
             return AuthPrincipal(role="admin", auth_mode="dev_unconfigured_keys")
+        if os.getenv("OPSWEAVE_PUBLIC_DEMO_READONLY", "false").strip().lower() == "true":
+            return AuthPrincipal(role="viewer", auth_mode="public_demo_readonly")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Authentication keys not configured for non-development environment.",
         )
 
     if not token:
+        if os.getenv("OPSWEAVE_PUBLIC_DEMO_READONLY", "false").strip().lower() == "true":
+            return AuthPrincipal(role="viewer", auth_mode="public_demo_readonly")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing API key or Bearer token.",

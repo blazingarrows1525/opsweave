@@ -120,3 +120,38 @@ def test_helm_chart_metadata_and_hardening() -> None:
     assert (Path("deploy/helm/opsweave/templates/deployment.yaml")).exists()
     assert (Path("deploy/helm/opsweave/templates/networkpolicy.yaml")).exists()
     assert (Path(".github/workflows/release.yml")).exists()
+
+
+def test_public_demo_readonly_mode_allows_get_blocks_post(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("OPSWEAVE_ENV", "production")
+    monkeypatch.setenv("OPSWEAVE_PUBLIC_DEMO_READONLY", "true")
+    monkeypatch.setenv("OPSWEAVE_SEED_DEMO_SAMPLES", "true")
+    monkeypatch.setenv("OPSWEAVE_API_KEY_ANALYST", "secret-analyst")
+    monkeypatch.delenv("OPSWEAVE_API_KEY_VIEWER", raising=False)
+    monkeypatch.delenv("OPSWEAVE_API_KEY_ADMIN", raising=False)
+
+    app = create_app(
+        database_url=f"sqlite:///{(tmp_path / 'demo.db').as_posix()}",
+        repo_root=Path("."),
+        seed_on_startup=True,
+    )
+    client = TestClient(app)
+    # Public unauthenticated GET succeeds with viewer-only role
+    st = client.get("/api/v1/system/status")
+    assert st.status_code == 200
+    assert st.json()["auth_mode"] == "public_demo_readonly"
+    assert st.json()["role"] == "viewer"
+    invs = client.get("/api/v1/investigations").json()["items"]
+    assert any(i["investigation_id"] == "demo-quickstart_csv" for i in invs)
+    # Public unauthenticated POST strictly blocked (403)
+    bad = client.post("/api/v1/incidents", json={"source_case_id": "hack", "system_id": "x"})
+    assert bad.status_code == 403
+    # Valid analyst key still works
+    ok = client.post(
+        "/api/v1/incidents",
+        headers={"X-API-Key": "secret-analyst"},
+        json={"source_case_id": "ok1", "system_id": "x"},
+    )
+    assert ok.status_code == 201

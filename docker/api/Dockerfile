@@ -13,14 +13,16 @@ COPY --from=builder /app/.venv /app/.venv
 COPY --chown=opsweave:opsweave docs/runbooks ./docs/runbooks
 COPY --chown=opsweave:opsweave experiments ./experiments
 COPY --chown=opsweave:opsweave configs ./configs
+COPY --chown=opsweave:opsweave examples ./examples
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     OPSWEAVE_ENV=production \
     OPSWEAVE_ALLOW_REMOTE_LLM=false \
-    OPSWEAVE_SEED_ON_STARTUP=true
+    OPSWEAVE_SEED_ON_STARTUP=true \
+    OPSWEAVE_SEED_DEMO_SAMPLES=true
 USER opsweave
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')" || exit 1
-CMD ["uvicorn", "opsweave.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn opsweave.api.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
