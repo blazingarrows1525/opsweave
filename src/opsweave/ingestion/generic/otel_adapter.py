@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from opsweave.common.redaction import detect_prompt_injection_signals
-from opsweave.ingestion.generic.adapter import _service_cusum
+from opsweave.ingestion.generic.adapter import _service_cusum, max_exceedance, merge_exceedance
 
 
 def _otlp_attr(attrs: list[dict[str, Any]], key: str) -> str | None:
@@ -25,9 +25,16 @@ def _otlp_attr(attrs: list[dict[str, Any]], key: str) -> str | None:
 
 
 def parse_prometheus_query_range(
-    prom_path: Path, *, alert_time: float | None = None, system_id: str = "otel"
+    prom_path: Path,
+    *,
+    alert_time: float | None = None,
+    system_id: str = "otel",
+    exceedance: dict[str, tuple[int, int]] | None = None,
 ) -> dict[str, tuple[float, float]]:
-    """Parse Prometheus HTTP ``/api/v1/query_range`` JSON into per-service (CUSUM, EWMA)."""
+    """Parse Prometheus HTTP ``/api/v1/query_range`` JSON into per-service (CUSUM, EWMA).
+
+    Post-alert exceedance counts are accumulated into ``exceedance`` when it is given.
+    """
     doc = json.loads(prom_path.read_text(encoding="utf-8"))
     out: dict[str, tuple[float, float]] = {}
     for series in (doc.get("data") or {}).get("result") or []:
@@ -49,6 +56,8 @@ def parse_prometheus_query_range(
         ts_arr, v_arr = ts_arr[order], v_arr[order]
         base_len = int(np.sum(ts_arr < alert_time)) if alert_time is not None else len(v_arr) // 2
         c_max, e_max = _service_cusum(v_arr, base_len)
+        if exceedance is not None:
+            merge_exceedance(exceedance, svc_id, v_arr, base_len)
         prev_c, prev_e = out.get(svc_id, (0.0, 0.0))
         out[svc_id] = (max(prev_c, c_max), max(prev_e, e_max))
     return out
@@ -176,8 +185,11 @@ def build_signal_input_from_otlp(
     system_id: str = "otel",
 ) -> dict[str, Any]:
     """Combine Prometheus query_range JSON + OTLP resourceSpans + resourceLogs."""
+    exceedance: dict[str, tuple[int, int]] = {}
     sm = (
-        parse_prometheus_query_range(prom_path, alert_time=alert_time, system_id=system_id)
+        parse_prometheus_query_range(
+            prom_path, alert_time=alert_time, system_id=system_id, exceedance=exceedance
+        )
         if prom_path and prom_path.exists()
         else {}
     )
@@ -218,6 +230,7 @@ def build_signal_input_from_otlp(
     return {
         "available_modalities": mods,
         "ranked_candidates": ranked,
+        "incident_exceedance": max_exceedance(exceedance),
         "metrics": {
             "available": bool(sm),
             "top_services": [

@@ -41,6 +41,13 @@ class InvestigationCreateRequest(BaseModel):
     min_modalities: int = Field(default=1, ge=1, le=3)
 
 
+class ReviewDecisionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Literal["approve", "reject"]
+    notes: str = Field(default="", max_length=2000)
+
+
 class FeedbackCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

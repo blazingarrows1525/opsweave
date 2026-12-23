@@ -4,16 +4,20 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from opsweave.agents.workflow import build_investigation_graph
+from opsweave.agents.workflow import build_investigation_graph, compose_report
 from opsweave.api.attribution import NativeTreeShapExplainer, render_investigation_markdown
 from opsweave.api.formatters import (
     render_discord_embed,
@@ -22,9 +26,16 @@ from opsweave.api.formatters import (
 )
 from opsweave.common.security import sha256_file
 from opsweave.evaluation.agent_eval import _case_signal_input
+from opsweave.observability.metrics import AppMetrics
 from opsweave.persistence.models import AuditLogRow, FeedbackRow, IncidentRow, InvestigationRow
 from opsweave.retrieval.historical import build_historical_incident_chunks
 from opsweave.retrieval.hybrid import HybridKnowledgeIndex, build_runbook_index
+
+REVIEW_PENDING = "REQUIRES_HUMAN_REVIEW"
+
+
+class ReviewConflictError(RuntimeError):
+    """The investigation is not waiting for review, or its paused state is gone."""
 
 
 class OpsWeaveBackendService:
@@ -35,8 +46,13 @@ class OpsWeaveBackendService:
         *,
         session_factory: sessionmaker[Session],
         repo_root: Path = Path("."),
+        checkpointer: BaseCheckpointSaver[str] | None = None,
+        metrics: AppMetrics | None = None,
     ) -> None:
         self.session_factory = session_factory
+        self.checkpointer = checkpointer if checkpointer is not None else MemorySaver()
+        self.metrics = metrics if metrics is not None else AppMetrics()
+        self._review_lock = threading.Lock()
         self.repo_root = repo_root
         self.runbooks_dir = repo_root / "docs" / "runbooks"
         self.runbook_index: HybridKnowledgeIndex | None = (
@@ -57,7 +73,29 @@ class OpsWeaveBackendService:
         self.workflow = build_investigation_graph(
             runbook_index=self.runbook_index,
             historical_index=self._historical_index,
+            checkpointer=self.checkpointer,
         )
+        self.metrics.pending_reviews.set_function(self._count_pending_reviews)
+
+    def _count_pending_reviews(self) -> int:
+        with self.session_factory() as db:
+            stmt = select(func.count()).where(InvestigationRow.status == REVIEW_PENDING)
+            return int(db.execute(stmt).scalar_one())
+
+    def _invoke_workflow(self, payload: Any, investigation_id: str) -> dict[str, Any]:
+        """Run or resume the graph. Returns the report, marked pending if it paused for review."""
+        config: Any = {"configurable": {"thread_id": investigation_id}}
+        out = self.workflow.invoke(payload, config=config)
+        if "__interrupt__" in out:
+            report = compose_report(out).model_dump(mode="json")
+            report["status"] = REVIEW_PENDING
+        else:
+            report = dict(out["report"])
+            # Finished runs live in the investigations table; keep only paused checkpoints.
+            self.checkpointer.delete_thread(investigation_id)
+            self.metrics.observe_nodes(report["node_timings"])
+        self.metrics.investigations.labels(status=str(report["status"])).inc()
+        return report
 
     def _load_prod_ranker_bundle(self) -> None:
         bundle_dir = self.repo_root / "artifacts" / "m5_prod_v1"
@@ -220,7 +258,9 @@ class OpsWeaveBackendService:
         from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
 
         added = 0
-        specs: list[tuple[str, str, str, list[str], dict[str, Any]]] = []
+        # The last field is the service whose fault was written into the synthetic files. It is
+        # known by construction and is never taken from the ranker's own answer.
+        specs: list[tuple[str, str, str, list[str], dict[str, Any], str]] = []
         q_csv = self.repo_root / "examples" / "quickstart_incident"
         if (q_csv / "metrics.csv").exists():
             specs.append(
@@ -237,6 +277,7 @@ class OpsWeaveBackendService:
                         alert_time=1730000240.0,
                         system_id="shop",
                     ),
+                    "shop:payment",
                 )
             )
         q_otlp = self.repo_root / "examples" / "quickstart_otlp"
@@ -255,11 +296,12 @@ class OpsWeaveBackendService:
                         alert_time=1730000120.0,
                         system_id="otel",
                     ),
+                    "otel:orders",
                 )
             )
 
         with self.session_factory() as db:
-            for inc_id, src_ds, sys_id, mods, sig in specs:
+            for inc_id, src_ds, sys_id, mods, sig, injected_service in specs:
                 if db.get(IncidentRow, inc_id) is None:
                     db.add(
                         IncidentRow(
@@ -269,11 +311,7 @@ class OpsWeaveBackendService:
                             system_id=sys_id,
                             environment="public_demo",
                             fault_type="latency_cpu_error",
-                            ground_truth_service_id=(
-                                str(sig["ranked_candidates"][0]["service_id"])
-                                if sig.get("ranked_candidates")
-                                else None
-                            ),
+                            ground_truth_service_id=injected_service,
                             available_modalities=mods,
                             metadata_json={"synthetic_quickstart": True},
                         )
@@ -281,7 +319,7 @@ class OpsWeaveBackendService:
                     added += 1
                 inv_id = f"demo-{src_ds}"
                 if db.get(InvestigationRow, inv_id) is None:
-                    out = self.workflow.invoke(
+                    rep = self._invoke_workflow(
                         {
                             "investigation_id": inv_id,
                             "incident_id": inc_id,
@@ -295,9 +333,8 @@ class OpsWeaveBackendService:
                                 "min_modalities": 1,
                             },
                         },
-                        config={"configurable": {"thread_id": inv_id}},
+                        inv_id,
                     )
-                    rep = dict(out["report"])
                     ranked = rep.get("ranked_candidates") or []
                     db.add(
                         InvestigationRow(
@@ -485,7 +522,7 @@ class OpsWeaveBackendService:
             inv_id = f"inv-{uuid.uuid4().hex[:12]}"
             sig = self._build_signal_input_for_incident(row)
             meta = row.metadata_json or {}
-            out = self.workflow.invoke(
+            report = self._invoke_workflow(
                 {
                     "investigation_id": inv_id,
                     "incident_id": row.incident_id,
@@ -504,9 +541,8 @@ class OpsWeaveBackendService:
                         "min_modalities": min_modalities,
                     },
                 },
-                config={"configurable": {"thread_id": inv_id}},
+                inv_id,
             )
-            report: dict[str, Any] = dict(out["report"])
             ranked = report.get("ranked_candidates") or []
             db.add(
                 InvestigationRow(
@@ -524,6 +560,31 @@ class OpsWeaveBackendService:
                 )
             )
             db.commit()
+            return report
+
+    def review_investigation(
+        self, investigation_id: str, *, approved: bool, notes: str
+    ) -> dict[str, Any] | None:
+        """Resume a paused investigation with the analyst's decision."""
+        with self._review_lock, self.session_factory() as db:
+            row = db.get(InvestigationRow, investigation_id)
+            if row is None:
+                return None
+            if row.status != REVIEW_PENDING:
+                raise ReviewConflictError(f"Investigation is not awaiting review: {row.status}")
+            config: Any = {"configurable": {"thread_id": investigation_id}}
+            if not self.workflow.get_state(config).next:
+                raise ReviewConflictError(
+                    "The paused workflow state is no longer available; run a new investigation."
+                )
+            report = self._invoke_workflow(
+                Command(resume={"approved": approved, "notes": notes}), investigation_id
+            )
+            row.report_json = report
+            row.status = str(report["status"])
+            row.abstention_reason = report.get("abstention_reason")
+            db.commit()
+            self.metrics.reviews.labels(decision="approve" if approved else "reject").inc()
             return report
 
     def list_investigations(

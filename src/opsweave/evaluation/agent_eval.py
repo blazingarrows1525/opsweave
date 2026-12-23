@@ -152,6 +152,9 @@ def _case_signal_input(
     return {
         "available_modalities": mods,
         "ranked_candidates": ranked,
+        "incident_exceedance": (
+            float(g["faulty_tp_rate"].max()) if "faulty_tp_rate" in g.columns else None
+        ),
         "metrics": {"available": "metrics" in mods, "top_services": m_top},
         "logs": {"available": "logs" in mods, "top_services": l_top},
         "traces": {"available": "traces" in mods, "top_services": t_top},

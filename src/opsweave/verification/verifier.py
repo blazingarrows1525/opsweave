@@ -2,12 +2,39 @@
 
 from __future__ import annotations
 
+import re
+
 from opsweave.schemas.multimodal import (
     ClaimKind,
     EvidenceItem,
     SufficiencyDecision,
     VerifiedClaim,
 )
+
+# Calibrated on 375 real fault-free windows (alpha=0.05): `pooled_thresholds.faulty_tp_rate` in
+# experiments/evaluation/e12_offline_no_fault_v1/results.json. The statistic is the largest
+# per-service share of post-alert metric samples with robust |z| > 3.5 against the baseline.
+HEALTHY_EXCEEDANCE_THRESHOLD = 0.41203703703703703
+
+# Standalone numbers only: skips digits inside names such as "db-cluster-99" or "p95".
+_NUMBER = re.compile(r"(?<![\w.\-])-?\d+(?:\.\d+)?")
+
+
+def _unsupported_numbers(claim_text: str, evidence: list[EvidenceItem]) -> list[str]:
+    """Numbers stated in a claim that no cited record contains (at the claim's precision)."""
+    known = [float(n) for ev in evidence for n in _NUMBER.findall(ev.summary)]
+    known += [
+        float(v)
+        for ev in evidence
+        for v in ev.structured_facts.values()
+        if isinstance(v, (int, float)) and not isinstance(v, bool)
+    ]
+    missing = []
+    for text in _NUMBER.findall(claim_text):
+        decimals = len(text.partition(".")[2])
+        if not any(round(k, decimals) == float(text) for k in known):
+            missing.append(text)
+    return missing
 
 
 def verify_claim(
@@ -19,6 +46,7 @@ def verify_claim(
     evidence_index: dict[str, EvidenceItem],
     expected_service_id: str | None = None,
     contradicting_ids: list[str] | None = None,
+    expected_incident_id: str | None = None,
 ) -> VerifiedClaim:
     """Verify a single claim against source-resolvable EvidenceItem records."""
     issues: list[str] = []
@@ -37,7 +65,13 @@ def verify_claim(
             and expected_service_id not in item.service_ids
         ):
             issues.append(f"service_mismatch:{eid}")
+        if expected_incident_id is not None and item.incident_id != expected_incident_id:
+            issues.append(f"incident_mismatch:{eid}")
         resolved.append(eid)
+
+    if claim_kind == "observation" and resolved:
+        cited = [evidence_index[eid] for eid in resolved]
+        issues += [f"unsupported_number:{n}" for n in _unsupported_numbers(claim_text, cited)]
 
     if claim_kind in ("observation", "derived_calculation") and not resolved:
         issues.append("factual_claim_missing_resolved_evidence")
@@ -48,7 +82,10 @@ def verify_claim(
 
     supported = (
         len(unresolved) == 0
-        and not any(i.startswith("service_mismatch:") for i in issues)
+        and not any(
+            i.startswith(("service_mismatch:", "incident_mismatch:", "unsupported_number:"))
+            for i in issues
+        )
         and (claim_kind == "interpretation" or len(resolved) > 0)
         and len(contra_resolved) == 0
     )
@@ -75,10 +112,14 @@ def evaluate_evidence_sufficiency(
     min_top_score: float = 0.35,
     min_margin: float = 0.10,
     min_modalities: int = 1,
+    incident_exceedance: float | None = None,
+    score_is_calibrated: bool = False,
 ) -> SufficiencyDecision:
     """Apply explicit, configurable abstention policy before issuing a root-cause claim.
 
-    Thresholds MUST be calibrated on held-out validation splits before production use.
+    Candidate scores are relative within one incident, so the top service scores high even when
+    nothing is wrong. ``incident_exceedance`` is the absolute check: at or below the healthy-window
+    threshold, metric-only incidents abstain and uncalibrated multimodal ones are low confidence.
     """
     if data_quality_failed:
         return SufficiencyDecision(
@@ -125,6 +166,23 @@ def evaluate_evidence_sufficiency(
             contradiction_count=contradiction_count,
             reasons=[f"top_score_below_threshold:{top_score:.4f}<{min_top_score:.4f}"],
         )
+
+    if incident_exceedance is not None and incident_exceedance <= HEALTHY_EXCEEDANCE_THRESHOLD:
+        metrics_only = set(modalities_present) <= {"metrics"}
+        if metrics_only or not score_is_calibrated:
+            return SufficiencyDecision(
+                status="INSUFFICIENT_EVIDENCE" if metrics_only else "LOW_CONFIDENCE",
+                top_candidate_service_id=top_svc,
+                top_candidate_score=float(top_score),
+                margin_over_second=margin,
+                modalities_present=sorted(set(modalities_present)),
+                supporting_signal_count=supporting_signal_count,
+                contradiction_count=contradiction_count,
+                reasons=[
+                    "metrics_within_healthy_range:"
+                    f"{incident_exceedance:.4f}<={HEALTHY_EXCEEDANCE_THRESHOLD:.4f}"
+                ],
+            )
 
     if margin < min_margin:
         return SufficiencyDecision(

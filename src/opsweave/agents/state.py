@@ -13,7 +13,7 @@ from opsweave.schemas.multimodal import (
     VerifiedClaim,
 )
 
-GRAPH_VERSION = "opsweave_graph_v1.0.0"
+GRAPH_VERSION = "opsweave_graph_v1.1.0"
 
 
 class NodeTiming(BaseModel):
@@ -41,6 +41,7 @@ class InvestigationReport(BaseModel):
     status: InvestigationStatus
     abstention_reason: str | None = None
     human_review_status: str = "not_required"
+    human_review_notes: str = ""
     data_availability: list[str] = Field(default_factory=list)
     data_quality_warnings: list[str] = Field(default_factory=list)
     ranked_candidates: list[dict[str, Any]] = Field(default_factory=list)
@@ -89,6 +90,7 @@ class InvestigationState(TypedDict, total=False):
     abstention_status: str
     abstention_reason: str | None
     human_review_status: str
+    human_review_notes: str
     require_human_review: bool
     enable_verifier: bool
     retrieval_retries: int

@@ -1,8 +1,8 @@
 {
   "experiment_id": "exp_phase7_phase8_rag_langgraph_verifier_v2",
-  "generated_at_utc": "2026-12-23T00:14:20.597162Z",
+  "generated_at_utc": "2026-12-23T13:52:31.494209Z",
   "source_features_path": "experiments/fusion/re2ob_full_v1/multimodal_features.parquet",
-  "runtime_seconds": 28.473,
+  "runtime_seconds": 27.264,
   "runbook_retrieval_benchmark": {
     "benchmark_id": "opsweave_runbook_retrieval_v2",
     "chunk_count": 31,
@@ -60,7 +60,7 @@
   },
   "E7_historical_retrieval_logo": {
     "n_cases": 90,
-    "note": "Updated to unsupervised anomaly-signature + top-metric query; E7a kept for comparison.",
+    "note": "Unsupervised anomaly-signature + top-metric query; E7a kept for comparison.",
     "same_fault_hit_at_1": 0.1444,
     "same_fault_hit_at_3": 0.3222,
     "same_service_hit_at_3": 0.7333

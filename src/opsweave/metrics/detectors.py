@@ -78,6 +78,14 @@ def _robust_z_scores(
     return np.clip(out, 0.0, 1.0e4)
 
 
+def exceedance_counts(
+    baseline: np.ndarray, test: np.ndarray, *, z_threshold: float = 3.5, mad_epsilon: float = 1.0e-6
+) -> tuple[int, int]:
+    """Return (samples with robust |z| above threshold, samples) for the post-alert window."""
+    z = _robust_z_scores(baseline, test, mad_epsilon)
+    return int((z > z_threshold).sum()), int(z.size)
+
+
 def _ewma_scores(
     normal_vals: np.ndarray,
     full_vals: np.ndarray,

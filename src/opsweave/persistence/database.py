@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import os
+import sqlite3
 from collections.abc import Generator
 from pathlib import Path
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -28,6 +33,24 @@ def create_db_engine(database_url: str) -> Engine:
 def init_schema(engine: Engine) -> None:
     """Create tables idempotently for local dev/tests (use Alembic in production)."""
     Base.metadata.create_all(bind=engine)
+
+
+def make_checkpointer(database_url: str) -> BaseCheckpointSaver[str]:
+    """Persist paused investigations so an analyst can resume them after a restart.
+
+    Uses a SQLite file beside the app database, or ``OPSWEAVE_CHECKPOINT_PATH`` when set.
+    """
+    path = os.getenv("OPSWEAVE_CHECKPOINT_PATH", "").strip()
+    if not path:
+        if database_url in ("sqlite://", "sqlite:///:memory:"):
+            return MemorySaver()
+        path = (
+            f"{database_url.removeprefix('sqlite:///')}.checkpoints"
+            if database_url.startswith("sqlite:///")
+            else "data/interim/checkpoints.db"
+        )
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    return SqliteSaver(sqlite3.connect(path, check_same_thread=False))
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
