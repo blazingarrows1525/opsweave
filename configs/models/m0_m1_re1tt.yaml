@@ -1,0 +1,30 @@
+experiment_id: exp_re1tt_m0_m1_metrics_baseline_v1
+data_config: configs/data/rcaeval_re1tt.yaml
+processed_dir: data/processed/rcaeval_re1tt
+output_dir: experiments/metrics/re1tt_m0_m1_v1
+artifacts_dir: artifacts/re1tt_m0_m1_v1
+random_seed: 42
+cv_folds: 5
+bootstrap_samples: 1000
+detector_params:
+  mad_epsilon: 1.0e-6
+  min_normal_points: 10
+  zscore_threshold: 3.5
+  ewma_alpha: 0.2
+  ewma_threshold: 3.0
+  cusum_k: 0.5
+  cusum_h: 5.0
+  iforest_estimators: 100
+  iforest_contamination: 0.05
+supervised_params:
+  logreg_c: 1.0
+  logreg_max_iter: 1000
+  lgbm_n_estimators: 120
+  lgbm_learning_rate: 0.05
+  lgbm_num_leaves: 7
+  lgbm_min_child_samples: 15
+infra_noise_prefixes:
+  - passthroughcluster
+  - inboundpassthroughclusteripv4
+  - frontend-external
+  - main

@@ -35,6 +35,15 @@
 - **RE1-OB duration variance:** `n_timesteps` ranges from 721 (12 min: 360 normal + 361 faulty) to 4,201 (70 min: 2,100 normal + 2,101 faulty).
 - **Known upstream gaps:** `re2tt_ts-auth-service_cpu_1` lacks logs; Sock Shop (`RE2-SS`, `RE3-SS`) lacks traces; RE1 is metric-only; RE3 has opaque fault codes `f1`-`f5`; root-cause service pools differ between RE1-OB and RE2-OB.
 
+### Verified Full RE1-OB Ingestion Findings (125 Cases, 2026-12-23)
+
+- **Quality status:** `114 valid`, `11 warning` (all `missing_values` only), `0 quarantined`, `0` duplicates, `0` non-finite values, `0` invalid timestamps, `0` unparseable columns.
+- **Volume:** `262,603` wide rows -> `13,385,542` canonical long points; raw `30.67 MiB`, processed `83.11 MiB` (Zstd Parquet).
+- **Unique `metric_name` values observed (8):** `cpu`, `error`, `latency`, `latency-50`, `latency-90`, `load`, `mem`, `workload`.
+- **Upstream data-integrity anomaly #1 (`re1ob_productcatalogservice_cpu_3`):** `99,312` missing values (`40.76%`). All 24 `*_load` and `*_error` columns are missing for `4,138/4,201` rows (only first 63 s populated). That same 63 s window (`1685371155..1685371217`) also contains stale **Sock Shop** entity series (`carts`, `catalogue`, `front-end`, `orders`, `InboundPassthroughClusterIpv4`) from a prior deployment scrape.
+- **Upstream data-integrity anomaly #2 (`re1ob_cartservice_disk_3`):** Contains ephemeral `frontend-check_mem` (`300/721` non-null rows, `1702362774..1702363073`).
+- **Remaining 9 warning cases:** Missingness ranges from `0.06%` (`re1ob_adservice_cpu_5`, 119 cells) to `2.28%` (`re1ob_checkoutservice_cpu_4`, 2,987 cells). No case is silently dropped; valid-only vs warning-only diagnostics are reported separately.
+
 ### Subset Selection for Milestone 1
 
 - **Selected:** **RE1-OB** (`125 cases`, `30.64 MiB`, MIT).

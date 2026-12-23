@@ -1,0 +1,113 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["core", "full-demo"]
+    environment:
+      POSTGRES_DB: opsweave
+      POSTGRES_USER: opsweave
+      POSTGRES_PASSWORD: ${OPSWEAVE_POSTGRES_PASSWORD:-change_me_in_env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opsweave -d opsweave"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    profiles: ["core", "full-demo"]
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    mem_limit: 512m
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    profiles: ["core", "full-demo"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      OPSWEAVE_ENV: production
+      OPSWEAVE_DATABASE_URL: postgresql+psycopg://opsweave:${OPSWEAVE_POSTGRES_PASSWORD:-change_me_in_env}@postgres:5432/opsweave
+      OPSWEAVE_API_KEY_VIEWER: ${OPSWEAVE_API_KEY_VIEWER:?set OPSWEAVE_API_KEY_VIEWER}
+      OPSWEAVE_API_KEY_ANALYST: ${OPSWEAVE_API_KEY_ANALYST:?set OPSWEAVE_API_KEY_ANALYST}
+      OPSWEAVE_API_KEY_ADMIN: ${OPSWEAVE_API_KEY_ADMIN:?set OPSWEAVE_API_KEY_ADMIN}
+      OPSWEAVE_ALLOW_REMOTE_LLM: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    mem_limit: 1024m
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    profiles: ["full-demo"]
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+    mem_limit: 512m
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    profiles: ["observability", "full-demo"]
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./docker/otel/otel-collector-config.yaml:/etc/otel/config.yaml:ro
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    mem_limit: 256m
+
+  prometheus:
+    image: prom/prometheus:v3.2.0
+    profiles: ["observability", "full-demo"]
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    mem_limit: 256m
+
+  loki:
+    image: grafana/loki:3.4.0
+    profiles: ["observability", "full-demo"]
+    volumes:
+      - ./docker/loki/loki-config.yaml:/etc/loki/local-config.yaml:ro
+    ports:
+      - "127.0.0.1:3100:3100"
+    mem_limit: 256m
+
+  tempo:
+    image: grafana/tempo:2.7.0
+    profiles: ["observability", "full-demo"]
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./docker/tempo/tempo-config.yaml:/etc/tempo.yaml:ro
+    ports:
+      - "127.0.0.1:3200:3200"
+    mem_limit: 256m
+
+  grafana:
+    image: grafana/grafana:11.5.0
+    profiles: ["observability", "full-demo"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change_me_in_env}
+    volumes:
+      - ./docker/grafana/provisioning/datasources/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+    ports:
+      - "127.0.0.1:3001:3000"
+    mem_limit: 256m
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  prometheus_data:

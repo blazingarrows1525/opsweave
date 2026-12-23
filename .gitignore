@@ -53,9 +53,11 @@ mlruns/
 # Notebooks checkpoints
 .ipynb_checkpoints/
 
-# Frontend (deferred)
+# Frontend
 frontend/node_modules/
 frontend/.next/
+frontend/next-env.d.ts
+*.tsbuildinfo
 
 # OS & IDE
 .DS_Store

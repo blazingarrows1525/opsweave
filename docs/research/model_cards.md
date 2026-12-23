@@ -1,0 +1,67 @@
+# OpsWeave Model Cards
+
+All metrics below come verbatim from tracked `experiments/*/results.json` artefacts (`phamquiluan/RCAEval @ 8b6c06a7a15bcecdbf70b611a13b789c5925dc17`). Anything not executed is marked `NOT_MEASURED`.
+
+---
+
+## 1. Unsupervised Metrics Detectors (`M0a`, `M0b`, `M1a`, `M1b`, `M1c`, `M1d`)
+
+- **Module:** `src/opsweave/metrics/detectors.py` (`metrics_v1.1.0`)
+- **Inputs:** Canonical per-service multivariate metric time series split into pre-fault baseline and fault window; zero label usage.
+- **Intended Use:** Fast zero-training baselines, fallback scoring on novel systems without historical faults, and anomaly feature generators for supervised rankers.
+- **Key Verified Results (All Observed Entities, No Pool Filtering):**
+  - `M0a_random_uniform`: `RE1-OB` `0.0640`, `RE1-SS` `0.0720`, `RE1-TT` `0.0000` (expected `~1/pool`).
+  - `M0b_max_abs_raw_value`: `RE1-OB` `0.3040`, `RE1-SS` `0.0960`, `RE1-TT` `0.0480` (scale-confounded baseline).
+  - `M1a_robust_zscore_mad`: `RE1-OB` `0.4960`, `RE1-SS` `0.7120`, `RE1-TT` `0.2000`.
+  - `M1b_ewma`: `RE1-OB` `0.5360`, `RE1-SS` `0.7200`, `RE1-TT` `0.2000`.
+  - **`M1c_cusum` (Best Unsupervised):** `RE1-OB` **`0.7120`** (Acc@3 `0.8960`), `RE1-SS` **`0.8560`** (Acc@3 `0.9840`), `RE1-TT` **`0.6000`** (Acc@3 `0.9120`).
+  - `M1d_isolation_forest`: `RE1-OB` `0.4400`, `RE1-SS` `0.3600`, `RE1-TT` `0.0640` (univariate-aggregated IsolationForest trails sequential change-point detection).
+- **Known Limitations & Warnings:**
+  - Weak on packet-loss (`loss`) faults in `RE1-OB` (`M1c_cusum` Acc@1 `0.32`).
+  - Raw CUSUM top-1 margins are **NOT calibrated probabilities** (`cusum_top1_margin_ece_diagnostic = 0.188889` on `RE2-OB`).
+
+---
+
+## 2. Log Template Anomaly Analyser (`M2` — Drain3 + JSD)
+
+- **Module:** `src/opsweave/logs/analyzer.py` (`logs_v1.1.0`)
+- **Implementation:** In-memory Drain3 (`persistence_handler=None` to eliminate `jsonpickle` deserialisation risk), secret/PII redaction via `common/redaction.py`, Jensen–Shannon divergence (JSD) between pre-fault and fault template distributions, prompt-injection scan counter (`0` hits across `17.15M` total `RE2-OB` + `RE3-OB` lines).
+- **Verified Results:**
+  - `RE2-OB` (infra faults, `E2_logs_only` LightGBM): Acc@1 **`0.2556`** (Platt-LR `0.1000`); mainly useful on `loss` (`0.40`).
+  - **`RE3-OB` (code-level faults, zero-shot `RE2-OB -> RE3-OB`, `E2_logs_only` LightGBM): Acc@1 `0.8667`, Acc@3 `1.0000`, MRR `0.9333` (`f4 = 0.83`).**
+- **Known Limitations:** Weak alone on silent resource saturation (`cpu`, `disk`, `mem`, `socket`); missing logs in cases such as `re2tt_ts-auth-service_cpu_1` require graceful modality drop handling.
+
+---
+
+## 3. Trace Span & Observed Call Graph Analyser (`M3` — Spans + NetworkX)
+
+- **Modules:** `src/opsweave/traces/analyzer.py` (`traces_v1.1.0`), `src/opsweave/graph/service_graph.py`
+- **Design Choices:** `(traceID, spanID)` composite span keying; `null` `statusCode` treated as unset (NOT error); service alias normalisation (`frontendservice -> frontend`); NetworkX `DiGraph` with explicit **`is_causal=False`** metadata.
+- **Verified Results:**
+  - `RE2-OB` `E3_traces_only`: LightGBM Acc@1 **`0.6556`** (Platt-LR `0.4333`, MRR `0.6428`).
+  - `RE2-OB` `E11_drop_traces_at_test`: Platt-LR drops **`-7.8 pts`** (`0.9222 -> 0.8444`).
+  - `RE3-OB` zero-shot `E3_traces_only`: collapses to **`0.1000`** (`f2`–`f5 = 0.00`).
+- **Known Limitations:** `RE2-SS` and `RE3-SS` contain 0 traces; hub services can dominate raw trace scores without topology normalisation (`E5` hurt `leave_one_service_out` vs `E1` until topology features were added in `E6`).
+
+---
+
+## 4. Classical Tabular & Multimodal Rankers (`M4a` LogReg, `M4b` LightGBM, `M4c` Platt-LR)
+
+- **Modules:** `src/opsweave/evaluation/{runner,cross_system}.py`, `src/opsweave/fusion/multimodal_runner.py`
+- **Features:** `34` shared cross-system metrics features (`E10`); `35` (`E1`), `46` (`E4`), `57` (`E5`), `69` (`E6` = metrics + logs + traces + 12 topology propagation features).
+- **Verified In-System CV (`event_grouped`):**
+  - Metrics-only: `RE1-OB` `M4c` **`0.8720`** (BSS `0.7224`, ECE `0.011152`); `RE1-SS` `M4b` **`0.9280`** (BSS `0.8052`, ECE `0.009430`); `RE1-TT` `M4c` **`0.8240`** (BSS `0.6530`, ECE `0.002500`).
+  - Multimodal `RE2-OB`: `E5` LightGBM **`0.9444`** (LOFO **`0.9778`**); `E6` Platt-LR **`0.9222`** (Brier `0.01317`, BSS `0.827`, ECE `0.0170`); `E6` `leave_one_service_out` LightGBM **`0.9111`** (+16.7 pts over `E5` `0.7444`).
+  - Within-`RE3-OB` `E6` Platt-LR: **`0.8667`** (Acc@3 `1.0000`, BSS `0.728`).
+- **Zero-Shot Transfer:**
+  - `E10` (`RE1` LOSO): `M4b` LightGBM `RE1-OB` `0.8000`, `RE1-SS` `0.9280`, `RE1-TT` `0.7600`.
+  - `RE2-OB -> RE3-OB`: `E6` Platt-LR `0.7667` (Acc@3 `1.0000`); `E2` LightGBM `0.8667`.
+- **CRITICAL Calibration Warning:** Uncalibrated `class_weight="balanced"` Logistic Regression (`M4a`) produces **negative BSS** under extreme class imbalance (`RE1-TT` 1/64 base rate: `-0.2841` in-system, `-1.0120` zero-shot). Always use Platt-calibrated probabilities (`M4c` / `E6` Platt-LR) when driving confidence thresholds or abstention.
+
+---
+
+## 5. Deep / Neural Fusion (`M5B` PyTorch `cu126`) & Local Generative LLM (`Qwen`/`Llama` via Ollama)
+
+- **Status:** **`NOT_MEASURED` / Deferred.**
+- **Reason:** Display-attached RTX 3060 Laptop GPU leaves ~`4.36 GiB` free VRAM and desktop RAM leaves `1.54–2.67 GiB` free; Ollama server was stopped and PyTorch CUDA was intentionally not installed before classical baselines & full-stack verification finished.
+- **Active Synthesis Engine:** `DeterministicGroundedSynthesizer` (zero hallucination egress, 100% reproducible, loopback-only `OllamaLocalProvider` adapter ready once Ollama server is started).

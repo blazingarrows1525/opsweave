@@ -1,0 +1,350 @@
+"""FastAPI v1 application factory with security headers, error envelopes, RBAC, and SSE."""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+import uuid
+from collections import defaultdict, deque
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from pathlib import Path
+from typing import Any
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, StreamingResponse
+
+from opsweave.api.auth import AuthPrincipal, require_role, resolve_principal
+from opsweave.api.schemas import (
+    FeedbackCreateRequest,
+    IncidentCreateRequest,
+    InvestigationCreateRequest,
+    PaginatedResponse,
+)
+from opsweave.api.service import OpsWeaveBackendService
+from opsweave.persistence.database import create_db_engine, init_schema, make_session_factory
+
+
+def create_app(
+    *,
+    database_url: str | None = None,
+    repo_root: Path | None = None,
+    seed_on_startup: bool = True,
+) -> FastAPI:
+    """Create and configure the OpsWeave FastAPI v1 modular-monolith app."""
+    db_url = database_url or os.getenv(
+        "OPSWEAVE_DATABASE_URL", "sqlite:///data/interim/opsweave.db"
+    )
+    root = repo_root or Path(".")
+    engine = create_db_engine(db_url)
+    init_schema(engine)
+    svc = OpsWeaveBackendService(session_factory=make_session_factory(engine), repo_root=root)
+    if seed_on_startup:
+        svc.seed_real_incidents()
+
+    app = FastAPI(
+        title="OpsWeave API",
+        version="0.1.0",
+        description="Evidence-gated multimodal incident intelligence API (read-only).",
+    )
+    app.state.service = svc
+
+    allowed_origins = [
+        o.strip()
+        for o in os.getenv(
+            "OPSWEAVE_CORS_ORIGINS", "http://127.0.0.1:3000,http://localhost:3000"
+        ).split(",")
+        if o.strip()
+    ]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "X-API-Key", "Authorization", "X-Request-ID"],
+    )
+
+    rate_buckets: dict[str, deque[float]] = defaultdict(deque)
+    rate_limit_rpm = int(os.getenv("OPSWEAVE_RATE_LIMIT_RPM", "300"))
+
+    @app.middleware("http")
+    async def request_context_and_security_headers(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Any]],
+    ) -> Any:
+        req_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+        request.state.request_id = req_id
+        client_key = request.client.host if request.client else "unknown"
+        now = time.monotonic()
+        q = rate_buckets[client_key]
+        while q and now - q[0] > 60.0:
+            q.popleft()
+        if len(q) >= rate_limit_rpm:
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "error": {
+                        "code": "rate_limit_exceeded",
+                        "message": "Too many requests; retry shortly.",
+                        "request_id": req_id,
+                    }
+                },
+            )
+        q.append(now)
+
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = req_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    @app.exception_handler(HTTPException)
+    async def http_exc_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        req_id = getattr(request.state, "request_id", "unknown")
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "error": {
+                    "code": f"http_{exc.status_code}",
+                    "message": str(exc.detail),
+                    "request_id": req_id,
+                }
+            },
+        )
+
+    @app.get("/api/v1/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "version": "0.1.0"}
+
+    @app.get("/api/v1/readiness")
+    def readiness() -> dict[str, Any]:
+        st = svc.system_status()
+        return {"ready": True, "incidents_indexed": st["incidents_indexed"]}
+
+    @app.get("/api/v1/system/status")
+    def system_status(principal: AuthPrincipal = Depends(resolve_principal)) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        return {**svc.system_status(), "auth_mode": principal.auth_mode, "role": principal.role}
+
+    @app.get("/api/v1/incidents", response_model=PaginatedResponse)
+    def list_incidents(
+        source_dataset: str | None = Query(default=None),
+        system_id: str | None = Query(default=None),
+        fault_type: str | None = Query(default=None),
+        limit: int = Query(default=50, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> PaginatedResponse:
+        require_role(principal, "viewer")
+        items, total = svc.list_incidents(
+            source_dataset=source_dataset,
+            system_id=system_id,
+            fault_type=fault_type,
+            limit=limit,
+            offset=offset,
+        )
+        return PaginatedResponse(items=items, total=total, limit=limit, offset=offset)
+
+    @app.post("/api/v1/incidents", status_code=status.HTTP_201_CREATED)
+    def create_incident(
+        body: IncidentCreateRequest,
+        request: Request,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "analyst")
+        created = svc.create_incident(body.model_dump())
+        svc.record_audit(
+            request.state.request_id, principal.role, "create_incident", created["incident_id"]
+        )
+        return created
+
+    @app.get("/api/v1/incidents/{incident_id:path}")
+    def get_incident(
+        incident_id: str,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        item = svc.get_incident(incident_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail=f"Incident not found: {incident_id}")
+        return item
+
+    @app.post(
+        "/api/v1/incidents/{incident_id:path}/investigations",
+        status_code=status.HTTP_201_CREATED,
+    )
+    def trigger_investigation(
+        incident_id: str,
+        body: InvestigationCreateRequest,
+        request: Request,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "analyst")
+        report = svc.run_investigation(
+            incident_id,
+            idempotency_key=body.idempotency_key,
+            enable_verifier=body.enable_verifier,
+            require_human_review=body.require_human_review,
+            min_top_score=body.min_top_score,
+            min_margin=body.min_margin,
+            min_modalities=body.min_modalities,
+        )
+        if report is None:
+            raise HTTPException(status_code=404, detail=f"Incident not found: {incident_id}")
+        svc.record_audit(
+            request.state.request_id,
+            principal.role,
+            "run_investigation",
+            report["investigation_id"],
+        )
+        return report
+
+    @app.get("/api/v1/investigations", response_model=PaginatedResponse)
+    def list_investigations(
+        limit: int = Query(default=25, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> PaginatedResponse:
+        require_role(principal, "viewer")
+        items, total = svc.list_investigations(limit=limit, offset=offset)
+        return PaginatedResponse(items=items, total=total, limit=limit, offset=offset)
+
+    @app.get("/api/v1/investigations/{investigation_id}")
+    def get_investigation(
+        investigation_id: str,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        rep = svc.get_investigation(investigation_id)
+        if rep is None:
+            raise HTTPException(
+                status_code=404, detail=f"Investigation not found: {investigation_id}"
+            )
+        return rep
+
+    @app.get("/api/v1/investigations/{investigation_id}/events")
+    async def investigation_events(
+        investigation_id: str,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> StreamingResponse:
+        require_role(principal, "viewer")
+        rep = svc.get_investigation(investigation_id)
+        if rep is None:
+            raise HTTPException(
+                status_code=404, detail=f"Investigation not found: {investigation_id}"
+            )
+
+        async def _sse() -> AsyncGenerator[str, None]:
+            for t in rep.get("node_timings", []):
+                yield f"event: node\ndata: {json.dumps(t)}\n\n"
+            yield f"event: complete\ndata: {json.dumps({'status': rep['status']})}\n\n"
+
+        return StreamingResponse(_sse(), media_type="text/event-stream")
+
+    @app.get("/api/v1/investigations/{investigation_id}/evidence")
+    def investigation_evidence(
+        investigation_id: str,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        rep = svc.get_investigation(investigation_id)
+        if rep is None:
+            raise HTTPException(
+                status_code=404, detail=f"Investigation not found: {investigation_id}"
+            )
+        return {
+            "investigation_id": investigation_id,
+            "evidence_items": rep.get("evidence_items", []),
+            "historical_matches": rep.get("historical_matches", []),
+            "runbook_references": rep.get("runbook_references", []),
+            "verified_claims": rep.get("verified_claims", []),
+        }
+
+    @app.get("/api/v1/investigations/{investigation_id}/timeline")
+    def investigation_timeline(
+        investigation_id: str,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        rep = svc.get_investigation(investigation_id)
+        if rep is None:
+            raise HTTPException(
+                status_code=404, detail=f"Investigation not found: {investigation_id}"
+            )
+        return {"investigation_id": investigation_id, "events": rep.get("timeline_events", [])}
+
+    @app.get("/api/v1/investigations/{investigation_id}/topology")
+    def investigation_topology(
+        investigation_id: str,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        rep = svc.get_investigation(investigation_id)
+        if rep is None:
+            raise HTTPException(
+                status_code=404, detail=f"Investigation not found: {investigation_id}"
+            )
+        return {
+            "investigation_id": investigation_id,
+            "is_causal": False,
+            "edges": rep.get("dependency_edges", []),
+            "ranked_candidates": rep.get("ranked_candidates", []),
+        }
+
+    @app.get("/api/v1/models")
+    def list_models(principal: AuthPrincipal = Depends(resolve_principal)) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        return {"items": svc.list_models_and_experiments()}
+
+    @app.get("/api/v1/models/{model_id}/metrics")
+    def get_model_metrics(
+        model_id: str,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        data = svc.get_model_metrics(model_id)
+        if data is None:
+            raise HTTPException(status_code=404, detail=f"Model/experiment not found: {model_id}")
+        return data
+
+    @app.get("/api/v1/knowledge/search")
+    def search_knowledge(
+        q: str = Query(min_length=1, max_length=500),
+        top_k: int = Query(default=5, ge=1, le=20),
+        method: str = Query(default="rrf_hybrid"),
+        source_type: str | None = Query(default=None),
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        if method not in ("bm25_lexical", "tfidf_cosine", "rrf_hybrid"):
+            raise HTTPException(status_code=400, detail=f"Unsupported method: {method}")
+        return {
+            "query": q,
+            "method": method,
+            "items": svc.search_knowledge(q, top_k=top_k, method=method, source_type=source_type),
+        }
+
+    @app.post("/api/v1/feedback", status_code=status.HTTP_201_CREATED)
+    def post_feedback(
+        body: FeedbackCreateRequest,
+        request: Request,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "analyst")
+        fb = svc.create_feedback(principal.role, body.model_dump())
+        if fb is None:
+            raise HTTPException(status_code=404, detail="Investigation not found")
+        svc.record_audit(
+            request.state.request_id,
+            principal.role,
+            "create_feedback",
+            body.investigation_id,
+        )
+        return fb
+
+    return app
+
+
+app = create_app(seed_on_startup=False)

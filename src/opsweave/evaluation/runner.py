@@ -2,18 +2,24 @@
 
 from __future__ import annotations
 
+import ctypes
 import json
 import platform
 import subprocess
+import sys
 import time
+from ctypes import wintypes
 from datetime import UTC, datetime
 from pathlib import Path
 
+import joblib
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss
+from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -43,6 +49,49 @@ def _git_commit() -> str:
         return "UNCOMMITTED"
 
 
+def _process_memory_mib() -> dict[str, float | None]:
+    """Return current and peak process RSS / working-set MiB using stdlib only."""
+    if sys.platform == "win32":
+        try:
+
+            class _MemCounters(ctypes.Structure):
+                _fields_ = [
+                    ("cb", wintypes.DWORD),
+                    ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+
+            counters = _MemCounters()
+            counters.cb = ctypes.sizeof(counters)
+            k32 = ctypes.windll.kernel32
+            k32.GetCurrentProcess.restype = wintypes.HANDLE
+            psapi = ctypes.windll.psapi
+            psapi.GetProcessMemoryInfo.argtypes = [
+                wintypes.HANDLE,
+                ctypes.POINTER(_MemCounters),
+                wintypes.DWORD,
+            ]
+            psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+            ok = psapi.GetProcessMemoryInfo(
+                k32.GetCurrentProcess(), ctypes.byref(counters), counters.cb
+            )
+            if ok:
+                return {
+                    "rss_mib": round(counters.WorkingSetSize / (1024 * 1024), 2),
+                    "peak_rss_mib": round(counters.PeakWorkingSetSize / (1024 * 1024), 2),
+                }
+        except Exception:
+            return {"rss_mib": None, "peak_rss_mib": None}
+    return {"rss_mib": None, "peak_rss_mib": None}
+
+
 def _evaluate_score_dict(
     scores_by_case: dict[str, dict[str, float]],
     inc_meta: dict[str, dict[str, str]],
@@ -50,10 +99,13 @@ def _evaluate_score_dict(
     exclude_prefixes: set[str],
     bootstrap_samples: int,
     seed: int,
+    include_ids: set[str] | None = None,
 ) -> tuple[dict[str, object], dict[str, dict[str, object]]]:
     rows: list[dict[str, float]] = []
     by_fault: dict[str, list[dict[str, float]]] = {}
     for inc_id in sorted(scores_by_case.keys()):
+        if include_ids is not None and inc_id not in include_ids:
+            continue
         raw_scores = scores_by_case[inc_id]
         filtered = {
             svc: val
@@ -73,14 +125,59 @@ def _evaluate_score_dict(
     return overall, fault_summary
 
 
+def _make_lr_pipeline(cfg: EvaluationConfig, *, class_weight: str | None) -> Pipeline:
+    return Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            (
+                "clf",
+                LogisticRegression(
+                    alpha=1.0 / cfg.supervised_params.logreg_c,
+                    max_iter=cfg.supervised_params.logreg_max_iter,
+                    class_weight=class_weight,
+                    random_state=cfg.random_seed,
+                ),
+            ),
+        ]
+    )
+
+
+def _make_lgbm_clf(cfg: EvaluationConfig) -> lgb.LGBMClassifier:
+    return lgb.LGBMClassifier(
+        n_estimators=cfg.supervised_params.lgbm_n_estimators,
+        learning_rate=cfg.supervised_params.lgbm_learning_rate,
+        num_leaves=cfg.supervised_params.lgbm_num_leaves,
+        min_child_samples=cfg.supervised_params.lgbm_min_child_samples,
+        class_weight="balanced",
+        random_state=cfg.random_seed,
+        n_jobs=1,
+        verbose=-1,
+    )
+
+
+def _fit_calibrated_lr(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    groups_train: np.ndarray,
+    cfg: EvaluationConfig,
+) -> CalibratedClassifierCV:
+    unique_groups = len(set(groups_train.tolist()))
+    inner_splits = min(3, unique_groups)
+    base = _make_lr_pipeline(cfg, class_weight=None)
+    gkf_splits = list(GroupKFold(n_splits=inner_splits).split(x_train, y_train, groups_train))
+    cal = CalibratedClassifierCV(estimator=base, method="sigmoid", cv=gkf_splits)
+    cal.fit(x_train, y_train)
+    return cal
+
+
 def _run_supervised_cv(
     features_df: pd.DataFrame,
     incidents_df: pd.DataFrame,
     fold_map: dict[str, int],
     group_col: str,
     cfg: EvaluationConfig,
-) -> tuple[dict[str, dict[str, dict[str, float]]], dict[str, dict[str, float]]]:
-    """Run strictly grouped CV for M0c frequency prior, M4a LogReg, and M4b LightGBM."""
+) -> tuple[dict[str, dict[str, dict[str, float]]], dict[str, object]]:
+    """Run strictly grouped CV for M0c prior, M4a LogReg, M4b LightGBM, M4c Platt LogReg."""
     inc_ids = incidents_df["incident_id"].astype(str).tolist()
     groups = incidents_df[group_col].astype(str).tolist()
     assert_no_group_overlap(inc_ids, groups, fold_map)
@@ -92,6 +189,13 @@ def _run_supervised_cv(
             strict=True,
         )
     )
+    event_map = dict(
+        zip(
+            incidents_df["incident_id"].astype(str),
+            incidents_df["split_group_event"].astype(str),
+            strict=True,
+        )
+    )
     feat_cols = [c for c in features_df.columns if c not in _NON_FEATURE_COLS]
     df = features_df.copy()
     df["_label"] = [
@@ -99,15 +203,18 @@ def _run_supervised_cv(
         for i, s in zip(df["incident_id"], df["candidate_service_id"], strict=True)
     ]
     df["_fold"] = [fold_map[str(i)] for i in df["incident_id"]]
+    df["_event_group"] = [event_map[str(i)] for i in df["incident_id"]]
 
     preds: dict[str, dict[str, dict[str, float]]] = {
         "M0c_frequency_prior": {},
         "M4a_metrics_logreg": {},
         "M4b_metrics_lightgbm": {},
+        "M4c_metrics_logreg_platt": {},
     }
     y_true_all: list[int] = []
     prob_lr_all: list[float] = []
     prob_lgb_all: list[float] = []
+    prob_cal_all: list[float] = []
 
     for fold_idx in sorted(set(fold_map.values())):
         train_df = df[df["_fold"] != fold_idx]
@@ -120,68 +227,153 @@ def _run_supervised_cv(
 
         x_train = train_df[feat_cols].to_numpy(dtype="float64")
         y_train = train_df["_label"].to_numpy(dtype="int64")
+        g_train = train_df["_event_group"].to_numpy()
         x_test = test_df[feat_cols].to_numpy(dtype="float64")
         y_test = test_df["_label"].to_numpy(dtype="int64")
 
-        lr_pipe = Pipeline(
-            [
-                ("scaler", StandardScaler()),
-                (
-                    "clf",
-                    LogisticRegression(
-                        C=cfg.supervised_params.logreg_c,
-                        max_iter=cfg.supervised_params.logreg_max_iter,
-                        class_weight="balanced",
-                        random_state=cfg.random_seed,
-                    ),
-                ),
-            ]
-        )
+        lr_pipe = _make_lr_pipeline(cfg, class_weight="balanced")
         lr_pipe.fit(x_train, y_train)
         p_lr = lr_pipe.predict_proba(x_test)[:, 1]
 
-        lgbm_clf = lgb.LGBMClassifier(
-            n_estimators=cfg.supervised_params.lgbm_n_estimators,
-            learning_rate=cfg.supervised_params.lgbm_learning_rate,
-            num_leaves=cfg.supervised_params.lgbm_num_leaves,
-            min_child_samples=cfg.supervised_params.lgbm_min_child_samples,
-            class_weight="balanced",
-            random_state=cfg.random_seed,
-            n_jobs=1,
-            verbose=-1,
-        )
+        lgbm_clf = _make_lgbm_clf(cfg)
         lgbm_clf.fit(x_train, y_train)
         p_lgb = np.asarray(lgbm_clf.predict_proba(x_test), dtype="float64")[:, 1]
+
+        cal_lr = _fit_calibrated_lr(x_train, y_train, g_train, cfg)
+        p_cal = np.asarray(cal_lr.predict_proba(x_test), dtype="float64")[:, 1]
 
         y_true_all.extend(y_test.tolist())
         prob_lr_all.extend(p_lr.tolist())
         prob_lgb_all.extend(p_lgb.tolist())
+        prob_cal_all.extend(p_cal.tolist())
 
-        for inc_id, svc_id, plr, plgb in zip(
+        for inc_id, svc_id, plr, plgb, pcal in zip(
             test_df["incident_id"].astype(str),
             test_df["candidate_service_id"].astype(str),
             p_lr.tolist(),
             p_lgb.tolist(),
+            p_cal.tolist(),
             strict=True,
         ):
             preds["M0c_frequency_prior"].setdefault(inc_id, {})[svc_id] = prior_map.get(svc_id, 0.0)
             preds["M4a_metrics_logreg"].setdefault(inc_id, {})[svc_id] = float(plr)
             preds["M4b_metrics_lightgbm"].setdefault(inc_id, {})[svc_id] = float(plgb)
+            preds["M4c_metrics_logreg_platt"].setdefault(inc_id, {})[svc_id] = float(pcal)
 
     y_arr = np.asarray(y_true_all, dtype="float64")
-    lr_arr = np.asarray(prob_lr_all, dtype="float64")
-    lgb_arr = np.asarray(prob_lgb_all, dtype="float64")
-    calibration = {
-        "M4a_metrics_logreg": {
-            "brier_score": round(float(brier_score_loss(y_arr, lr_arr)), 6),
-            "ece_10bin": expected_calibration_error(y_arr, lr_arr, n_bins=10),
-        },
-        "M4b_metrics_lightgbm": {
-            "brier_score": round(float(brier_score_loss(y_arr, lgb_arr)), 6),
-            "ece_10bin": expected_calibration_error(y_arr, lgb_arr, n_bins=10),
-        },
+    base_rate = float(np.mean(y_arr)) if len(y_arr) else 0.0
+    brier_const = float(base_rate * (1.0 - base_rate))
+
+    def _cal_summary(arr: np.ndarray) -> dict[str, float]:
+        brier = float(brier_score_loss(y_arr, arr))
+        bss = 1.0 - (brier / brier_const) if brier_const > 0 else 0.0
+        return {
+            "brier_score": round(brier, 6),
+            "brier_skill_vs_const": round(bss, 4),
+            "ece_10bin": expected_calibration_error(y_arr, arr, n_bins=10),
+        }
+
+    calibration: dict[str, object] = {
+        "positive_base_rate": round(base_rate, 6),
+        "constant_baseline_brier": round(brier_const, 6),
+        "M4a_metrics_logreg": _cal_summary(np.asarray(prob_lr_all, dtype="float64")),
+        "M4b_metrics_lightgbm": _cal_summary(np.asarray(prob_lgb_all, dtype="float64")),
+        "M4c_metrics_logreg_platt": _cal_summary(np.asarray(prob_cal_all, dtype="float64")),
     }
     return preds, calibration
+
+
+def _persist_model_artifacts(
+    features_df: pd.DataFrame,
+    incidents_df: pd.DataFrame,
+    cfg: EvaluationConfig,
+    report: dict[str, object],
+) -> dict[str, object]:
+    """Fit deployable reference M4 models on full dataset and write §9.8 artefact manifest."""
+    gt_map = dict(
+        zip(
+            incidents_df["incident_id"].astype(str),
+            incidents_df["ground_truth_root_cause_service_id"].astype(str),
+            strict=True,
+        )
+    )
+    event_map = dict(
+        zip(
+            incidents_df["incident_id"].astype(str),
+            incidents_df["split_group_event"].astype(str),
+            strict=True,
+        )
+    )
+    feat_cols = [c for c in features_df.columns if c not in _NON_FEATURE_COLS]
+    x_all = features_df[feat_cols].to_numpy(dtype="float64")
+    y_all = np.asarray(
+        [
+            1 if str(s) == gt_map[str(i)] else 0
+            for i, s in zip(
+                features_df["incident_id"], features_df["candidate_service_id"], strict=True
+            )
+        ],
+        dtype="int64",
+    )
+    g_all = np.asarray([event_map[str(i)] for i in features_df["incident_id"]])
+
+    cfg.artifacts_dir.mkdir(parents=True, exist_ok=True)
+    saved: dict[str, dict[str, object]] = {}
+    specs = {
+        "M4a_metrics_logreg": (
+            "m4a_logreg.joblib",
+            _make_lr_pipeline(cfg, class_weight="balanced").fit(x_all, y_all),
+        ),
+        "M4b_metrics_lightgbm": ("m4b_lightgbm.joblib", _make_lgbm_clf(cfg).fit(x_all, y_all)),
+        "M4c_metrics_logreg_platt": (
+            "m4c_logreg_platt.joblib",
+            _fit_calibrated_lr(x_all, y_all, g_all, cfg),
+        ),
+    }
+    for model_id, (fname, model_obj) in specs.items():
+        path = cfg.artifacts_dir / fname
+        joblib.dump({"model": model_obj, "feature_columns": feat_cols}, path)
+        saved[model_id] = {
+            "path": str(path),
+            "sha256": sha256_file(path),
+            "size_bytes": path.stat().st_size,
+        }
+
+    manifest: dict[str, object] = {
+        "experiment_id": report["experiment_id"],
+        "created_at_utc": report["generated_at_utc"],
+        "git_commit": report["git_commit"],
+        "dataset_name": report["dataset_name"],
+        "manifest_id": report["manifest_id"],
+        "hf_revision": report["hf_revision"],
+        "split_hash_sha256": report["split_hash_sha256"],
+        "feature_set_version": FEATURE_SET_VERSION,
+        "feature_columns": feat_cols,
+        "random_seed": cfg.random_seed,
+        "env_lock_sha256": report["env_lock_sha256"],
+        "hyperparameters": {
+            "detector_params": cfg.detector_params.model_dump(),
+            "supervised_params": cfg.supervised_params.model_dump(),
+        },
+        "train_incident_ids": sorted(incidents_df["incident_id"].astype(str).tolist()),
+        "models": saved,
+        "note": (
+            "Full-data reference fits for inference plumbing only; reported metrics come "
+            "strictly from out-of-fold grouped CV in results.json."
+        ),
+        "known_limitations": [
+            "RE1-OB is metric-only (no logs, no traces, no dependency topology).",
+            "Single-system Online Boutique benchmark; cross-system generalisation NOT_MEASURED.",
+            (
+                "re1ob_productcatalogservice_cpu_3 contains 63s stale Sock Shop "
+                "residue and missing load/error."
+            ),
+            "re1ob_cartservice_disk_3 contains ephemeral frontend-check_mem (300 rows).",
+        ],
+    }
+    manifest_path = cfg.artifacts_dir / "artifact_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return {"manifest_path": str(manifest_path), "sha256": sha256_file(manifest_path)}
 
 
 def run_metrics_baseline_evaluation(cfg: EvaluationConfig) -> dict[str, object]:
@@ -197,7 +389,15 @@ def run_metrics_baseline_evaluation(cfg: EvaluationConfig) -> dict[str, object]:
     split_path = Path("data/manifests") / f"{dataset_name}_splits.json"
     split_manifest = json.loads(split_path.read_text(encoding="utf-8"))
 
+    dq_path = Path("data/interim") / dataset_name / "data_quality_report.json"
+    warning_case_ids: set[str] = set()
+    if dq_path.exists():
+        dq_data = json.loads(dq_path.read_text(encoding="utf-8"))
+        warning_case_ids = {str(x) for x in dq_data["summary"].get("warning_case_ids", [])}
+
     inc_meta: dict[str, dict[str, str]] = {}
+    warning_inc_ids: set[str] = set()
+    valid_inc_ids: set[str] = set()
     unsupervised_scores: dict[str, dict[str, dict[str, float]]] = {}
     feat_frames: list[pd.DataFrame] = []
     rc_delays: list[float] = []
@@ -207,12 +407,18 @@ def run_metrics_baseline_evaluation(cfg: EvaluationConfig) -> dict[str, object]:
     total_fault_tp = 0.0
     total_fault_pts = 0.0
 
-    for row in incidents_df.to_dict(orient="records"):
+    records = incidents_df.to_dict(orient="records")
+    total_cases = len(records)
+    for idx, row in enumerate(records, start=1):
         inc_id = str(row["incident_id"])
         case_id = str(row["source_case_id"])
         gt = str(row["ground_truth_root_cause_service_id"])
         fault = str(row["fault_type"])
         inc_meta[inc_id] = {"gt": gt, "fault": fault}
+        if case_id in warning_case_ids:
+            warning_inc_ids.add(inc_id)
+        else:
+            valid_inc_ids.add(inc_id)
 
         part_path = ensure_within_directory(parts_dir, parts_dir / f"{case_id}.parquet")
         long_df = pd.read_parquet(part_path)
@@ -236,11 +442,23 @@ def run_metrics_baseline_evaluation(cfg: EvaluationConfig) -> dict[str, object]:
             total_fault_tp += pm["faulty_tp_hits"]
             total_fault_pts += pm["faulty_points"]
 
+        if idx % 25 == 0 or idx == total_cases:
+            mem = _process_memory_mib()
+            logger.info(
+                "evaluation_progress",
+                completed=idx,
+                total=total_cases,
+                elapsed_s=round(time.perf_counter() - t0, 1),
+                rss_mib=mem["rss_mib"],
+            )
+
     features_df = pd.concat(feat_frames, ignore_index=True)
     infra_prefixes = {p.strip().lower() for p in cfg.infra_noise_prefixes}
 
     results_all_entities: dict[str, object] = {}
     results_infra_filtered: dict[str, object] = {}
+    results_valid_only: dict[str, object] = {}
+    results_warning_only: dict[str, object] = {}
     per_fault_all: dict[str, object] = {}
     for model_id, sc_map in sorted(unsupervised_scores.items()):
         overall, by_fault = _evaluate_score_dict(
@@ -260,6 +478,25 @@ def run_metrics_baseline_evaluation(cfg: EvaluationConfig) -> dict[str, object]:
         results_all_entities[model_id] = overall
         results_infra_filtered[model_id] = overall_filt
         per_fault_all[model_id] = by_fault
+        if warning_inc_ids:
+            ov_val, _ = _evaluate_score_dict(
+                sc_map,
+                inc_meta,
+                exclude_prefixes=set(),
+                bootstrap_samples=cfg.bootstrap_samples,
+                seed=cfg.random_seed,
+                include_ids=valid_inc_ids,
+            )
+            ov_warn, _ = _evaluate_score_dict(
+                sc_map,
+                inc_meta,
+                exclude_prefixes=set(),
+                bootstrap_samples=cfg.bootstrap_samples,
+                seed=cfg.random_seed,
+                include_ids=warning_inc_ids,
+            )
+            results_valid_only[model_id] = ov_val
+            results_warning_only[model_id] = ov_warn
 
     supervised_by_scheme: dict[str, object] = {}
     group_col_map = {
@@ -300,8 +537,9 @@ def run_metrics_baseline_evaluation(cfg: EvaluationConfig) -> dict[str, object]:
             "infra_filtered_diagnostic": scheme_filt,
             "per_fault_all_entities": scheme_fault,
             "calibration_note": (
-                "Probabilities use class_weight='balanced'; raw scores must NOT be interpreted "
-                "as calibrated event probabilities without post-hoc calibration."
+                "M4a/M4b use class_weight='balanced' and MUST NOT be treated as calibrated "
+                "probabilities; M4c uses unweighted LogisticRegression with train-fold GroupKFold "
+                "sigmoid (Platt) calibration."
             ),
             "calibration_metrics": calibration,
         }
@@ -323,6 +561,7 @@ def run_metrics_baseline_evaluation(cfg: EvaluationConfig) -> dict[str, object]:
     features_df.to_parquet(feat_path, index=False, compression="zstd")
 
     lock_path = Path("uv.lock")
+    mem_end = _process_memory_mib()
     report: dict[str, object] = {
         "experiment_id": cfg.experiment_id,
         "generated_at_utc": datetime.now(tz=UTC).isoformat().replace("+00:00", "Z"),
@@ -340,9 +579,13 @@ def run_metrics_baseline_evaluation(cfg: EvaluationConfig) -> dict[str, object]:
             "python": platform.python_version(),
             "device": "cpu",
             "gpu_used": False,
+            "process_rss_mib_end": mem_end["rss_mib"],
+            "process_peak_rss_mib": mem_end["peak_rss_mib"],
         },
         "runtime_seconds": elapsed_s,
         "incident_count": len(incidents_df),
+        "valid_status_case_count": len(valid_inc_ids),
+        "warning_status_case_count": len(warning_inc_ids),
         "candidate_row_count": len(features_df),
         "candidate_features_sha256": sha256_file(feat_path),
         "rc_point_detection_robust_z": {
@@ -365,11 +608,14 @@ def run_metrics_baseline_evaluation(cfg: EvaluationConfig) -> dict[str, object]:
         },
         "unsupervised_all_observed_entities": results_all_entities,
         "unsupervised_infra_filtered_diagnostic": results_infra_filtered,
+        "unsupervised_valid_only_diagnostic": results_valid_only,
+        "unsupervised_warning_only_diagnostic": results_warning_only,
         "unsupervised_per_fault_all_entities": per_fault_all,
         "supervised_cv": supervised_by_scheme,
         "excluded_infra_prefixes_diagnostic_only": sorted(infra_prefixes),
     }
 
+    report["model_artifacts"] = _persist_model_artifacts(features_df, incidents_df, cfg, report)
     out_json = cfg.output_dir / "results.json"
     out_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     logger.info("evaluation_complete", output=str(out_json), elapsed_s=elapsed_s)

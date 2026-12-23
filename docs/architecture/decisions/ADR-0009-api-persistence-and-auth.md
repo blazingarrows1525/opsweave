@@ -1,0 +1,3 @@
+# ADR-0009: FastAPI v1, SQLAlchemy 2.x (SQLite/PostgreSQL), and Hashed API-Key RBAC
+- **Date:** 2026-12-23 | **Status:** Accepted
+- **Decision:** Build modular-monolith FastAPI v1 over SQLAlchemy 2.x (SQLite default for zero-Docker local dev; PostgreSQL URL ready for Compose/prod via `compose.yaml`). Protect endpoints with constant-time SHA-256 API-key RBAC (`viewer` < `analyst` < `admin`) that fails closed (`401`/`503`) outside explicit `OPSWEAVE_ENV=development`.

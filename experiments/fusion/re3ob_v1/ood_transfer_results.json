@@ -1,0 +1,2101 @@
+{
+  "experiment_id": "exp_re2ob_to_re3ob_ood_transfer_v1",
+  "generated_at_utc": "2026-12-22T23:55:17.953335Z",
+  "re3_meta": {
+    "case_count": 30,
+    "candidate_row_count": 392,
+    "total_log_lines": 2095206,
+    "total_trace_spans": 4755090,
+    "observed_edge_rows": 270,
+    "prompt_injection_hits_in_logs": 0,
+    "log_parsers_used": [
+      "drain3"
+    ],
+    "feature_versions": {
+      "metrics": "metrics_v1.1.0",
+      "logs": "logs_v1.1.0",
+      "traces": "traces_v1.1.0"
+    },
+    "features_sha256": "AE541E30E0F9A948D8E1022904C803E008457CA5DF5E9E0F6E17C2A1432A97FA",
+    "edges_sha256": "371097D535CB413CD5B72D1E65F0209E4032403B415E0C5B181D30C584D8451F",
+    "extract_seconds": 97.86,
+    "extracted_at_utc": "2026-12-22T23:55:03.933384Z"
+  },
+  "re2_to_re3_zero_shot": {
+    "E1_metrics_only": {
+      "M4a_logreg": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.5667,
+          "acc_at_1_ci95": [
+            0.392,
+            0.7262
+          ],
+          "acc_at_3": 0.8667,
+          "acc_at_3_ci95": [
+            0.7032,
+            0.9469
+          ],
+          "mrr": 0.7111,
+          "mrr_ci95": [
+            0.5805,
+            0.8279
+          ],
+          "ndcg_at_3": 0.7385,
+          "ndcg_at_5": 0.7528,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.3333,
+            "acc_at_1_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "acc_at_3": 0.8889,
+            "acc_at_3_ci95": [
+              0.565,
+              0.9801
+            ],
+            "mrr": 0.5833,
+            "mrr_ci95": [
+              0.3889,
+              0.7778
+            ],
+            "ndcg_at_3": 0.6402,
+            "ndcg_at_5": 0.6881,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.5,
+            "acc_at_3_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "mrr": 0.2639,
+            "mrr_ci95": [
+              0.125,
+              0.4028
+            ],
+            "ndcg_at_3": 0.2936,
+            "ndcg_at_5": 0.2936,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.8333,
+            "acc_at_1_ci95": [
+              0.4365,
+              0.9699
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.9167,
+            "mrr_ci95": [
+              0.75,
+              1.0
+            ],
+            "ndcg_at_3": 0.9385,
+            "ndcg_at_5": 0.9385,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4b_lightgbm": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.6667,
+          "acc_at_1_ci95": [
+            0.4878,
+            0.8077
+          ],
+          "acc_at_3": 1.0,
+          "acc_at_3_ci95": [
+            0.8865,
+            1.0
+          ],
+          "mrr": 0.8167,
+          "mrr_ci95": [
+            0.7222,
+            0.9056
+          ],
+          "ndcg_at_3": 0.8639,
+          "ndcg_at_5": 0.8639,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.4444,
+            "acc_at_1_ci95": [
+              0.1888,
+              0.7333
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.7009,
+              1.0
+            ],
+            "mrr": 0.6852,
+            "mrr_ci95": [
+              0.4815,
+              0.8704
+            ],
+            "ndcg_at_3": 0.7659,
+            "ndcg_at_5": 0.7659,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.1667,
+            "acc_at_1_ci95": [
+              0.0301,
+              0.5635
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.5556,
+            "mrr_ci95": [
+              0.4167,
+              0.75
+            ],
+            "ndcg_at_3": 0.6706,
+            "ndcg_at_5": 0.6706,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4c_logreg_platt": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.6,
+          "acc_at_1_ci95": [
+            0.4232,
+            0.7541
+          ],
+          "acc_at_3": 0.8667,
+          "acc_at_3_ci95": [
+            0.7032,
+            0.9469
+          ],
+          "mrr": 0.745,
+          "mrr_ci95": [
+            0.6256,
+            0.8597
+          ],
+          "ndcg_at_3": 0.7595,
+          "ndcg_at_5": 0.7868,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.4444,
+            "acc_at_1_ci95": [
+              0.1888,
+              0.7333
+            ],
+            "acc_at_3": 0.8889,
+            "acc_at_3_ci95": [
+              0.565,
+              0.9801
+            ],
+            "mrr": 0.6574,
+            "mrr_ci95": [
+              0.4444,
+              0.8521
+            ],
+            "ndcg_at_3": 0.6958,
+            "ndcg_at_5": 0.7436,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.5,
+            "acc_at_3_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "mrr": 0.3223,
+            "mrr_ci95": [
+              0.1851,
+              0.45
+            ],
+            "ndcg_at_3": 0.3155,
+            "ndcg_at_5": 0.3799,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.8333,
+            "acc_at_1_ci95": [
+              0.4365,
+              0.9699
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.9167,
+            "mrr_ci95": [
+              0.75,
+              1.0
+            ],
+            "ndcg_at_3": 0.9385,
+            "ndcg_at_5": 0.9385,
+            "not_found_cases": 0
+          }
+        }
+      }
+    },
+    "E2_logs_only": {
+      "M4a_logreg": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.5,
+          "acc_at_1_ci95": [
+            0.3315,
+            0.6685
+          ],
+          "acc_at_3": 0.6,
+          "acc_at_3_ci95": [
+            0.4232,
+            0.7541
+          ],
+          "mrr": 0.5797,
+          "mrr_ci95": [
+            0.4289,
+            0.739
+          ],
+          "ndcg_at_3": 0.5587,
+          "ndcg_at_5": 0.5587,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.3333,
+            "acc_at_1_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "acc_at_3": 0.6667,
+            "acc_at_3_ci95": [
+              0.3542,
+              0.8794
+            ],
+            "mrr": 0.5148,
+            "mrr_ci95": [
+              0.2704,
+              0.7593
+            ],
+            "ndcg_at_3": 0.5291,
+            "ndcg_at_5": 0.5291,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.3903
+            ],
+            "mrr": 0.0765,
+            "mrr_ci95": [
+              0.0559,
+              0.097
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.5,
+            "acc_at_1_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "acc_at_3": 0.5,
+            "acc_at_3_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "mrr": 0.55,
+            "mrr_ci95": [
+              0.25,
+              0.85
+            ],
+            "ndcg_at_3": 0.5,
+            "ndcg_at_5": 0.5,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4b_lightgbm": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.8667,
+          "acc_at_1_ci95": [
+            0.7032,
+            0.9469
+          ],
+          "acc_at_3": 1.0,
+          "acc_at_3_ci95": [
+            0.8865,
+            1.0
+          ],
+          "mrr": 0.9333,
+          "mrr_ci95": [
+            0.8667,
+            0.9833
+          ],
+          "ndcg_at_3": 0.9508,
+          "ndcg_at_5": 0.9508,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.6667,
+            "acc_at_1_ci95": [
+              0.3542,
+              0.8794
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.7009,
+              1.0
+            ],
+            "mrr": 0.8333,
+            "mrr_ci95": [
+              0.6667,
+              1.0
+            ],
+            "ndcg_at_3": 0.877,
+            "ndcg_at_5": 0.877,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.8333,
+            "acc_at_1_ci95": [
+              0.4365,
+              0.9699
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.9167,
+            "mrr_ci95": [
+              0.75,
+              1.0
+            ],
+            "ndcg_at_3": 0.9385,
+            "ndcg_at_5": 0.9385,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4c_logreg_platt": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.6333,
+          "acc_at_1_ci95": [
+            0.4551,
+            0.7813
+          ],
+          "acc_at_3": 0.8,
+          "acc_at_3_ci95": [
+            0.6269,
+            0.9049
+          ],
+          "mrr": 0.7556,
+          "mrr_ci95": [
+            0.636,
+            0.875
+          ],
+          "ndcg_at_3": 0.7385,
+          "ndcg_at_5": 0.7672,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.3333,
+            "acc_at_1_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "acc_at_3": 0.3333,
+            "acc_at_3_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "mrr": 0.463,
+            "mrr_ci95": [
+              0.2037,
+              0.7222
+            ],
+            "ndcg_at_3": 0.3333,
+            "ndcg_at_5": 0.429,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 0.6667,
+            "acc_at_1_ci95": [
+              0.3,
+              0.9032
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.8333,
+            "mrr_ci95": [
+              0.5833,
+              1.0
+            ],
+            "ndcg_at_3": 0.877,
+            "ndcg_at_5": 0.877,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.5,
+            "acc_at_1_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.75,
+            "mrr_ci95": [
+              0.5833,
+              0.9167
+            ],
+            "ndcg_at_3": 0.8155,
+            "ndcg_at_5": 0.8155,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          }
+        }
+      }
+    },
+    "E3_traces_only": {
+      "M4a_logreg": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.1,
+          "acc_at_1_ci95": [
+            0.0346,
+            0.2562
+          ],
+          "acc_at_3": 0.1667,
+          "acc_at_3_ci95": [
+            0.0734,
+            0.3356
+          ],
+          "mrr": 0.2851,
+          "mrr_ci95": [
+            0.2028,
+            0.3875
+          ],
+          "ndcg_at_3": 0.1377,
+          "ndcg_at_5": 0.317,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.3333,
+            "acc_at_1_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "acc_at_3": 0.3333,
+            "acc_at_3_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "mrr": 0.4512,
+            "mrr_ci95": [
+              0.1901,
+              0.7206
+            ],
+            "ndcg_at_3": 0.3333,
+            "ndcg_at_5": 0.4672,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.5615
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.5615
+            ],
+            "mrr": 0.25,
+            "mrr_ci95": [
+              0.25,
+              0.25
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.4307,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.3903
+            ],
+            "mrr": 0.1881,
+            "mrr_ci95": [
+              0.1524,
+              0.2238
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.208,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.3333,
+            "acc_at_3_ci95": [
+              0.0968,
+              0.7
+            ],
+            "mrr": 0.252,
+            "mrr_ci95": [
+              0.1607,
+              0.371
+            ],
+            "ndcg_at_3": 0.1885,
+            "ndcg_at_5": 0.2603,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.3903
+            ],
+            "mrr": 0.1837,
+            "mrr_ci95": [
+              0.1563,
+              0.2155
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.2007,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4b_lightgbm": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.1,
+          "acc_at_1_ci95": [
+            0.0346,
+            0.2562
+          ],
+          "acc_at_3": 0.1,
+          "acc_at_3_ci95": [
+            0.0346,
+            0.2562
+          ],
+          "mrr": 0.24,
+          "mrr_ci95": [
+            0.1557,
+            0.3503
+          ],
+          "ndcg_at_3": 0.1,
+          "ndcg_at_5": 0.1774,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.3333,
+            "acc_at_1_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "acc_at_3": 0.3333,
+            "acc_at_3_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "mrr": 0.4187,
+            "mrr_ci95": [
+              0.1356,
+              0.7072
+            ],
+            "ndcg_at_3": 0.3333,
+            "ndcg_at_5": 0.3333,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.5615
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.5615
+            ],
+            "mrr": 0.1778,
+            "mrr_ci95": [
+              0.1667,
+              0.2
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.129,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.3903
+            ],
+            "mrr": 0.1599,
+            "mrr_ci95": [
+              0.1349,
+              0.1875
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.129,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.3903
+            ],
+            "mrr": 0.1603,
+            "mrr_ci95": [
+              0.1468,
+              0.1794
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.0645,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.3903
+            ],
+            "mrr": 0.1629,
+            "mrr_ci95": [
+              0.1409,
+              0.1849
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.129,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4c_logreg_platt": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.0667,
+          "acc_at_1_ci95": [
+            0.0185,
+            0.2132
+          ],
+          "acc_at_3": 0.1333,
+          "acc_at_3_ci95": [
+            0.0531,
+            0.2968
+          ],
+          "mrr": 0.2281,
+          "mrr_ci95": [
+            0.1623,
+            0.3163
+          ],
+          "ndcg_at_3": 0.1,
+          "ndcg_at_5": 0.2304,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.2222,
+            "acc_at_1_ci95": [
+              0.0632,
+              0.5474
+            ],
+            "acc_at_3": 0.3333,
+            "acc_at_3_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "mrr": 0.3593,
+            "mrr_ci95": [
+              0.1556,
+              0.6111
+            ],
+            "ndcg_at_3": 0.2778,
+            "ndcg_at_5": 0.3637,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.5615
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.5615
+            ],
+            "mrr": 0.2,
+            "mrr_ci95": [
+              0.2,
+              0.2
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.3869,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.3903
+            ],
+            "mrr": 0.1569,
+            "mrr_ci95": [
+              0.1319,
+              0.1819
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.129,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.1667,
+            "acc_at_3_ci95": [
+              0.0301,
+              0.5635
+            ],
+            "mrr": 0.1931,
+            "mrr_ci95": [
+              0.1375,
+              0.2625
+            ],
+            "ndcg_at_3": 0.0833,
+            "ndcg_at_5": 0.2196,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.0,
+            "acc_at_3_ci95": [
+              0.0,
+              0.3903
+            ],
+            "mrr": 0.1514,
+            "mrr_ci95": [
+              0.1319,
+              0.1764
+            ],
+            "ndcg_at_3": 0.0,
+            "ndcg_at_5": 0.0645,
+            "not_found_cases": 0
+          }
+        }
+      }
+    },
+    "E5_metrics_logs_traces": {
+      "M4a_logreg": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.5667,
+          "acc_at_1_ci95": [
+            0.392,
+            0.7262
+          ],
+          "acc_at_3": 0.8333,
+          "acc_at_3_ci95": [
+            0.6644,
+            0.9266
+          ],
+          "mrr": 0.7106,
+          "mrr_ci95": [
+            0.5833,
+            0.8317
+          ],
+          "ndcg_at_3": 0.7262,
+          "ndcg_at_5": 0.752,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.3333,
+            "acc_at_1_ci95": [
+              0.1206,
+              0.6458
+            ],
+            "acc_at_3": 0.8889,
+            "acc_at_3_ci95": [
+              0.565,
+              0.9801
+            ],
+            "mrr": 0.5963,
+            "mrr_ci95": [
+              0.3999,
+              0.7815
+            ],
+            "ndcg_at_3": 0.6548,
+            "ndcg_at_5": 0.6977,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.3333,
+            "acc_at_3_ci95": [
+              0.0968,
+              0.7
+            ],
+            "mrr": 0.2417,
+            "mrr_ci95": [
+              0.1028,
+              0.3806
+            ],
+            "ndcg_at_3": 0.2103,
+            "ndcg_at_5": 0.2748,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.8333,
+            "acc_at_1_ci95": [
+              0.4365,
+              0.9699
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.9167,
+            "mrr_ci95": [
+              0.75,
+              1.0
+            ],
+            "ndcg_at_3": 0.9385,
+            "ndcg_at_5": 0.9385,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4b_lightgbm": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.6333,
+          "acc_at_1_ci95": [
+            0.4551,
+            0.7813
+          ],
+          "acc_at_3": 0.9667,
+          "acc_at_3_ci95": [
+            0.8333,
+            0.9941
+          ],
+          "mrr": 0.7861,
+          "mrr_ci95": [
+            0.6833,
+            0.8833
+          ],
+          "ndcg_at_3": 0.8262,
+          "ndcg_at_5": 0.8405,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.4444,
+            "acc_at_1_ci95": [
+              0.1888,
+              0.7333
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.7009,
+              1.0
+            ],
+            "mrr": 0.6667,
+            "mrr_ci95": [
+              0.463,
+              0.8523
+            ],
+            "ndcg_at_3": 0.7513,
+            "ndcg_at_5": 0.7513,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.8333,
+            "acc_at_3_ci95": [
+              0.4365,
+              0.9699
+            ],
+            "mrr": 0.4306,
+            "mrr_ci95": [
+              0.3472,
+              0.5
+            ],
+            "ndcg_at_3": 0.504,
+            "ndcg_at_5": 0.5757,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4c_logreg_platt": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.6667,
+          "acc_at_1_ci95": [
+            0.4878,
+            0.8077
+          ],
+          "acc_at_3": 0.8,
+          "acc_at_3_ci95": [
+            0.6269,
+            0.9049
+          ],
+          "mrr": 0.7639,
+          "mrr_ci95": [
+            0.6333,
+            0.8834
+          ],
+          "ndcg_at_3": 0.7508,
+          "ndcg_at_5": 0.7795,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.5556,
+            "acc_at_1_ci95": [
+              0.2667,
+              0.8112
+            ],
+            "acc_at_3": 0.7778,
+            "acc_at_3_ci95": [
+              0.4526,
+              0.9368
+            ],
+            "mrr": 0.713,
+            "mrr_ci95": [
+              0.4815,
+              0.9074
+            ],
+            "ndcg_at_3": 0.6958,
+            "ndcg_at_5": 0.7436,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 0.3333,
+            "acc_at_3_ci95": [
+              0.0968,
+              0.7
+            ],
+            "mrr": 0.25,
+            "mrr_ci95": [
+              0.1111,
+              0.3889
+            ],
+            "ndcg_at_3": 0.2103,
+            "ndcg_at_5": 0.2821,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          }
+        }
+      }
+    },
+    "E6_all_plus_topology": {
+      "M4a_logreg": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.6333,
+          "acc_at_1_ci95": [
+            0.4551,
+            0.7813
+          ],
+          "acc_at_3": 0.9667,
+          "acc_at_3_ci95": [
+            0.8333,
+            0.9941
+          ],
+          "mrr": 0.7917,
+          "mrr_ci95": [
+            0.6944,
+            0.8944
+          ],
+          "ndcg_at_3": 0.8306,
+          "ndcg_at_5": 0.8449,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.4444,
+            "acc_at_1_ci95": [
+              0.1888,
+              0.7333
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.7009,
+              1.0
+            ],
+            "mrr": 0.6667,
+            "mrr_ci95": [
+              0.481,
+              0.8704
+            ],
+            "ndcg_at_3": 0.7513,
+            "ndcg_at_5": 0.7513,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.5,
+            "acc_at_1_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "acc_at_3": 0.8333,
+            "acc_at_3_ci95": [
+              0.4365,
+              0.9699
+            ],
+            "mrr": 0.7083,
+            "mrr_ci95": [
+              0.4583,
+              0.9167
+            ],
+            "ndcg_at_3": 0.7103,
+            "ndcg_at_5": 0.7821,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.5,
+            "acc_at_1_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.75,
+            "mrr_ci95": [
+              0.5833,
+              0.9167
+            ],
+            "ndcg_at_3": 0.8155,
+            "ndcg_at_5": 0.8155,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4b_lightgbm": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.6,
+          "acc_at_1_ci95": [
+            0.4232,
+            0.7541
+          ],
+          "acc_at_3": 1.0,
+          "acc_at_3_ci95": [
+            0.8865,
+            1.0
+          ],
+          "mrr": 0.7778,
+          "mrr_ci95": [
+            0.6778,
+            0.8778
+          ],
+          "ndcg_at_3": 0.8349,
+          "ndcg_at_5": 0.8349,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.4444,
+            "acc_at_1_ci95": [
+              0.1888,
+              0.7333
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.7009,
+              1.0
+            ],
+            "mrr": 0.6481,
+            "mrr_ci95": [
+              0.4259,
+              0.8519
+            ],
+            "ndcg_at_3": 0.7368,
+            "ndcg_at_5": 0.7368,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.0,
+            "acc_at_1_ci95": [
+              0.0,
+              0.3903
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.5,
+            "mrr_ci95": [
+              0.5,
+              0.5
+            ],
+            "ndcg_at_3": 0.6309,
+            "ndcg_at_5": 0.6309,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.8333,
+            "acc_at_1_ci95": [
+              0.4365,
+              0.9699
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.9167,
+            "mrr_ci95": [
+              0.75,
+              1.0
+            ],
+            "ndcg_at_3": 0.9385,
+            "ndcg_at_5": 0.9385,
+            "not_found_cases": 0
+          }
+        }
+      },
+      "M4c_logreg_platt": {
+        "overall": {
+          "n_cases": 30,
+          "mean_pool_size": 13.07,
+          "acc_at_1": 0.7667,
+          "acc_at_1_ci95": [
+            0.5907,
+            0.8821
+          ],
+          "acc_at_3": 1.0,
+          "acc_at_3_ci95": [
+            0.8865,
+            1.0
+          ],
+          "mrr": 0.8556,
+          "mrr_ci95": [
+            0.7611,
+            0.9444
+          ],
+          "ndcg_at_3": 0.8921,
+          "ndcg_at_5": 0.8921,
+          "not_found_cases": 0
+        },
+        "per_fault": {
+          "f1": {
+            "n_cases": 9,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.5556,
+            "acc_at_1_ci95": [
+              0.2667,
+              0.8112
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.7009,
+              1.0
+            ],
+            "mrr": 0.7222,
+            "mrr_ci95": [
+              0.5181,
+              0.9259
+            ],
+            "ndcg_at_3": 0.7923,
+            "ndcg_at_5": 0.7923,
+            "not_found_cases": 0
+          },
+          "f2": {
+            "n_cases": 3,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.4385,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.4385,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f3": {
+            "n_cases": 6,
+            "mean_pool_size": 17.33,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          },
+          "f4": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 0.5,
+            "acc_at_1_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 0.6944,
+            "mrr_ci95": [
+              0.4444,
+              0.9167
+            ],
+            "ndcg_at_3": 0.7718,
+            "ndcg_at_5": 0.7718,
+            "not_found_cases": 0
+          },
+          "f5": {
+            "n_cases": 6,
+            "mean_pool_size": 12.0,
+            "acc_at_1": 1.0,
+            "acc_at_1_ci95": [
+              0.6097,
+              1.0
+            ],
+            "acc_at_3": 1.0,
+            "acc_at_3_ci95": [
+              0.6097,
+              1.0
+            ],
+            "mrr": 1.0,
+            "mrr_ci95": [
+              1.0,
+              1.0
+            ],
+            "ndcg_at_3": 1.0,
+            "ndcg_at_5": 1.0,
+            "not_found_cases": 0
+          }
+        }
+      }
+    }
+  },
+  "within_re3_event_grouped_e6_platt": {
+    "n_cases": 30,
+    "mean_pool_size": 13.07,
+    "acc_at_1": 0.8667,
+    "acc_at_1_ci95": [
+      0.7032,
+      0.9469
+    ],
+    "acc_at_3": 1.0,
+    "acc_at_3_ci95": [
+      0.8865,
+      1.0
+    ],
+    "mrr": 0.9167,
+    "mrr_ci95": [
+      0.8333,
+      0.9833
+    ],
+    "ndcg_at_3": 0.9377,
+    "ndcg_at_5": 0.9377,
+    "not_found_cases": 0,
+    "brier_score": 0.019225,
+    "brier_skill_vs_const": 0.728,
+    "ece_10bin": 0.026027
+  }
+}
