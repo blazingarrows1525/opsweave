@@ -1,0 +1,10 @@
+apiVersion: v2
+name: opsweave
+description: Read-only evidence-gated multimodal AI incident investigation platform
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/blazingarrows1525/opsweave
+maintainers:
+  - name: HaRsh Trivedi
+keywords: [sre, aiops, root-cause-analysis, opentelemetry, read-only]

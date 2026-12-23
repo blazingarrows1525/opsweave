@@ -15,6 +15,11 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from opsweave.agents.workflow import build_investigation_graph
 from opsweave.api.attribution import NativeTreeShapExplainer, render_investigation_markdown
+from opsweave.api.formatters import (
+    render_discord_embed,
+    render_pagerduty_v2,
+    render_slack_blocks,
+)
 from opsweave.common.security import sha256_file
 from opsweave.evaluation.agent_eval import _case_signal_input
 from opsweave.persistence.models import AuditLogRow, FeedbackRow, IncidentRow, InvestigationRow
@@ -478,6 +483,12 @@ class OpsWeaveBackendService:
         if fmt == "json":
             return json.dumps(rep, indent=2) + "\n", "application/json"
         attr = self.get_investigation_attribution(investigation_id)
+        if fmt == "slack":
+            return json.dumps(render_slack_blocks(rep, attr), indent=2) + "\n", "application/json"
+        if fmt == "discord":
+            return json.dumps(render_discord_embed(rep, attr), indent=2) + "\n", "application/json"
+        if fmt == "pagerduty":
+            return json.dumps(render_pagerduty_v2(rep, attr), indent=2) + "\n", "application/json"
         return render_investigation_markdown(rep, attr), "text/markdown; charset=utf-8"
 
     def get_drift_report(self) -> dict[str, Any] | None:

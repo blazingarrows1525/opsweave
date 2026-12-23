@@ -11,6 +11,7 @@ from pathlib import Path
 from opsweave.agents.workflow import build_investigation_graph
 from opsweave.api.attribution import render_investigation_markdown
 from opsweave.ingestion.generic.adapter import build_signal_input_from_files
+from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
 from opsweave.retrieval.hybrid import build_runbook_index
 
 
@@ -108,6 +109,17 @@ def main(argv: list[str] | None = None) -> None:
     p_inv.add_argument("--format", choices=("markdown", "json"), default="markdown")
     p_inv.add_argument("--out", default=None)
 
+    p_ot = sub.add_parser("investigate-otlp", help="Investigate Prometheus + OTLP/JSON exports.")
+    p_ot.add_argument("--incident-id", default="INC-OTLP-1")
+    p_ot.add_argument("--system-id", default="otel")
+    p_ot.add_argument("--prom", default=None)
+    p_ot.add_argument("--spans", default=None)
+    p_ot.add_argument("--logs", default=None)
+    p_ot.add_argument("--alert-time", type=float, default=None)
+    p_ot.add_argument("--runbooks", default="docs/runbooks")
+    p_ot.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    p_ot.add_argument("--out", default=None)
+
     sub.add_parser("status", help="Show installed optional extras and local artifact readiness.")
 
     p_srv = sub.add_parser("serve", help="Run FastAPI v1 read-only server.")
@@ -131,6 +143,48 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(_run_investigate(ns))
     if args.command == "investigate":
         sys.exit(_run_investigate(args))
+    if args.command == "investigate-otlp":
+        sig = build_signal_input_from_otlp(
+            incident_id=args.incident_id,
+            prom_path=Path(args.prom) if args.prom else None,
+            spans_path=Path(args.spans) if args.spans else None,
+            logs_path=Path(args.logs) if args.logs else None,
+            alert_time=args.alert_time,
+            system_id=args.system_id,
+        )
+        rb_dir = Path(args.runbooks)
+        wf = build_investigation_graph(
+            runbook_index=build_runbook_index(rb_dir) if rb_dir.exists() else None
+        )
+        rep = dict(
+            wf.invoke(
+                {
+                    "investigation_id": f"cli:{args.incident_id}",
+                    "incident_id": args.incident_id,
+                    "system_id": args.system_id,
+                    "environment": "cli_otlp",
+                    "enable_verifier": True,
+                    "signal_summary_input": sig,
+                    "sufficiency_policy": {
+                        "min_top_score": 0.35,
+                        "min_margin": 0.10,
+                        "min_modalities": 1,
+                    },
+                },
+                config={"configurable": {"thread_id": f"cli-{args.incident_id}"}},
+            )["report"]
+        )
+        txt = (
+            json.dumps(rep, indent=2) + "\n"
+            if args.format == "json"
+            else render_investigation_markdown(rep)
+        )
+        if args.out:
+            Path(args.out).write_text(txt, encoding="utf-8", newline="\n")
+            print(f"Saved report ({rep['status']}) to {args.out}")
+        else:
+            print(txt)
+        sys.exit(0)
     if args.command == "status":
         sys.exit(_cmd_status())
     if args.command == "serve":
