@@ -2,6 +2,26 @@
 
 All notable releases of **OpsWeave** are documented here.
 
+## [Unreleased]
+
+### Added
+- Healthy-window abstention gate. On `375` fault-free windows (metrics only), false alarms fell from `80.0%` to `3.7%`; answers on real faults fell from `49.1%` to `40.0%`.
+- Investigations can pause for an analyst and resume through `POST /api/v1/investigations/{id}/review`, with approve and reject controls in the UI.
+- `/metrics` endpoint, four Prometheus alert rules and a Grafana dashboard.
+- Request body limit (`OPSWEAVE_MAX_BODY_BYTES`, default 1 MiB).
+- Browser, mobile and accessibility tests, mobile navigation, and dependency vulnerability checks in CI.
+
+### Changed
+- Next.js 16, React Flow 13, ECharts 6 and lucide-react 1.
+- `/api/v1/health` is exempt from the rate limit.
+
+### Fixed
+- Gaps in uploaded telemetry are no longer read as zeros.
+- Claims fail when they quote numbers missing from their evidence, or evidence from another incident.
+- Validation errors use the standard error format and never echo input.
+- Quickstart ground-truth labels name the injected service instead of copying the model's answer.
+- Migration `0002` adds the incident status index that migrations never created. Databases created by the app already have it.
+
 ## [0.1.1] — 2026-12-23
 
 ### Fixed
