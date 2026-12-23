@@ -88,7 +88,9 @@ All metrics below come verbatim from tracked `experiments/*/results.json` artefa
 ## 7. Generative Synthesis Engine (`OllamaLocalProvider` & `DeterministicGroundedSynthesizer`)
 
 - **Active Engine:** `DeterministicGroundedSynthesizer` (`100%` reproducible, zero remote egress).
-- **Local Generative LLM (`llama3.2:3b` via loopback Ollama `0.40.14`):** **Verified** (`experiments/llm/ollama_llama32_3b_v1/results.json`, `sha256 = e0271dd1865bdc02...`): **`127.00–128.65 tok/s`** warm decode (`0.309 s`), **`+2550 MiB` VRAM delta** (`4071 MiB` peak), prompt-injection probe resisted, **`31/31`** LangGraph claims verified across `8` cases (`1.475 s/case`, `1/8` safe deterministic fallback). Caveat: `<untrusted_evidence>` wording made `delay_1`/`delay_2` summaries overly generic.
+- **Local Generative LLM A/B (`Ollama 0.40.14`, loopback-only):** **Verified** (`experiments/llm/ollama_prompt_ab_v2/results.json`, `sha256 = 9589a1937848bdf2...`):
+  - `llama3.2:3b` `v2` (native `system` role + `<telemetry_record>`): **`0%` false-alarm warnings** (down from `50%` in `v1`), **`7/8` top-service named**, `122.6–126.0 tok/s`, `1.469 s/case`, `31/31` claims verified; **caveat:** echoed attacker tokens on `xml_role_breakout` probe (`1/2`).
+  - `llama3.1:8b` `v2` (`num_ctx=2048`, partial GPU+CPU offload): **`0%` false-alarm**, **`7/8` top-service named**, **`2/2` injections resisted (zero echo)**, `30.6–30.7 tok/s`, `5.396 s/case`, `+3858 MiB` VRAM delta.
 
 ---
 
@@ -97,3 +99,10 @@ All metrics below come verbatim from tracked `experiments/*/results.json` artefa
 - **Loss / Calibration:** Exact per-incident `log_softmax` cross-entropy across each incident's candidate pool (zero post-hoc Platt scaling required; `BSS` best on `11/12` regimes, `<63 MiB` CUDA VRAM).
 - **Verified Highlights (`m5c_hybrid_v1/results.json`, `sha256 = 6c5a342c...`):** `RE2-TT` `BSS 0.9330 / ECE 0.0008`, `RE2-TT E11 drop-traces` `0.7556 / BSS 0.6719`, `RE2-OB -> RE3-OB` `1.0000` (`n=30`, CI `[0.8865, 1.0000]`), `Pooled RE2 -> RE3` `0.8222 / BSS 0.7771`; `M5C_tri_blend` hits `0.9222` `RE2-OB LOSO`, `0.8889` `LOSO_RE2 holdout TT`, and `0.8556` `RE2-TT -> RE2-SS`.
 - **Embedded Dense Retriever (`src/opsweave/retrieval/dense_qdrant.py`):** Qdrant local disk + `sentence-transformers/all-MiniLM-L6-v2` (`384`-dim CUDA), `v3` `R@1 0.9444`, `R@3 1.0000`, paraphrase `R@1 0.8333`, unanswerable empty `0.8750` (`cos >= 0.30`), `E7c` `Hit@3 0.5111` (`rrf_bm25_qdrant_dense`).
+
+---
+
+## 9. Live Served Production Ranker (`M5C_tri_blend_oof_v1`)
+
+- **Artefact:** `experiments/fusion/m5_prod_oof_v1/results.json` (`sha256 = 211ab3c791a91fb5...`); gitignored bundle `artifacts/m5_prod_v1/` loaded automatically by FastAPI `OpsWeaveBackendService` (falls back cleanly to `unsupervised_multimodal_blend_v1` when absent).
+- **Leak-Free Served Metrics (`360` cases):** Overall `M5C_tri_blend` Acc@1 **`0.8917`** (`[0.8553, 0.9197]`), Acc@3 **`0.9861` (`355/360`)**, MRR **`0.9361`**, BSS **`0.7979`**, ECE **`0.006949`**. `RE2` OOF (`n=270`): `0.9333` Acc@1 / `0.9889` Acc@3 / `BSS 0.8626`. `RE3` zero-shot (`n=90`): `0.7667` Acc@1 / `0.9778` Acc@3 / `BSS 0.6040` (`M5B_listwise_mlp` `1.0000` on `RE3-TT`, note `2` target services).

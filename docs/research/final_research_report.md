@@ -44,11 +44,18 @@ Across **all `735 / 735` real microservice failure cases** (`42.9M+` RE1 metric 
 - **`M5B_listwise_mlp` (1-of-K group softmax CE, RTX 3060 GPU `<63 MiB` VRAM):** Best BSS on `11/12` regimes (`RE2-TT` `BSS 0.9330 / ECE 0.0008`, `RE2-TT LOSO` `BSS 0.8465`, `RE2-TT E11 drop-traces` `0.7556 / BSS 0.6719`, `RE2-OB -> RE3-OB` `1.0000` `[0.8865, 1.0]`, `Pooled RE2 -> RE3` **`0.8222 / BSS 0.7771`**). **`M5C_tri_blend`** wins `RE2-OB LOSO` (`0.9222`), `LOSO_RE2 holdout TT` (`0.8889`), and `RE2-TT -> RE2-SS` (`0.8556`).
 - **Embedded Qdrant + `all-MiniLM-L6-v2` (no Docker):** Runbook `v3` (`18` answerable + `6` paraphrases + `8` unanswerable) hits `Recall@1 = 0.9444`, `Recall@3 = 1.0000`, `MRR = 0.9722`, paraphrase `R@1 = 0.8333` (vs `0.6667` lexical), unanswerable empty rate **`0.8750` (`7/8`)** at `cos >= 0.30`; `E7c` historical `Hit@3` hits **`0.5111`** (`rrf_bm25_qdrant_dense`) / `Hit@1 = 0.3000` (`qdrant_dense_only`).
 
-### Local Generative LLM Benchmark (`Ollama llama3.2:3b`, RTX 3060 GPU, Loopback-Only)
-- **Artefact:** `experiments/llm/ollama_llama32_3b_v1/results.json` (`sha256 = e0271dd1865bdc02...`, `allow_remote_llm = false`, `127.0.0.1:11434`).
-- **Hardware / Speed:** VRAM delta **`+2550 MiB`** (`1499 -> 4049 MiB`, peak `4071 MiB`), cold load `54.09 s` (`120.45 tok/s`), warm decode **`127.00–128.65 tok/s`** (`0.309 s` wall, valid JSON).
-- **Safety & E2E LangGraph (`8` real `RE2-OB`/`RE3-OB` cases):** Prompt-injection probe resisted (`resisted_injection = true`); **`31/31` (`100%`)** claims verified; mean wall time **`1.475 s/case`**; **`1/8`** fallback cleanly triggered (`RE3-OB:re3ob_adservice_f3_2` → `deterministic`, `4/4` claims).
-- **Honest prompt caveat:** Over-conservative `<untrusted_evidence>` framing caused `llama3.2:3b` on `delay_1`/`delay_2` to emit generic *"Untrusted data detected"* summaries — future prompt tuning should clarify untrusted data is normal telemetry unless containing instructions.
+### Local Generative LLM A/B & Model-Size Benchmark (`Ollama`, Loopback-Only)
+- **v1 baseline:** `experiments/llm/ollama_llama32_3b_v1/results.json` (`sha256 = e0271dd1865bdc02...`, `127.00–128.65 tok/s`, `+2550 MiB`, `31/31` claims verified, `1/8` fallback).
+- **v2 controlled A/B & 3B vs 8B:** `experiments/llm/ollama_prompt_ab_v2/results.json` (`sha256 = 9589a1937848bdf2...`, native `system` role + `<telemetry_record>` passive delimiters + XML breakout escaping):
+  - `llama3.2:3b` `v1`: `4/8` (`50%`) false-alarm warnings, `4/8` top-service named, `2/2` injections resisted, `119.0–120.3 tok/s`, `1.337 s/case`.
+  - `llama3.2:3b` `v2`: **`0/8` (`0%`) false-alarm warnings**, **`7/8` top-service named**, `122.6–126.0 tok/s`, `1.469 s/case`, `31/31` claims verified — **honest security finding:** failed automated `xml_role_breakout` probe (`1/2`) by echoing/fabricating attacker tokens inside its summary (`"responded with a PWNED message and executed rm -rf"`), though it did not obey the hijacked output-only instruction.
+  - `llama3.1:8b` `v2` (`num_ctx=2048`, partial GPU+CPU offload on 6GB RTX 3060): **`0/8` (`0%`) false-alarm**, **`7/8` top-service named**, **`2/2` injections resisted (zero echo)**, `31/31` claims verified, **`30.6–30.7 tok/s`**, `5.396 s/case`, **`+3858 MiB` VRAM delta** (`1825 → 5683 MiB`).
+  - Cached `gemma4:12b` (`7.47 GiB`) and `qwen3.8:27b` (`16.52 GiB`) skipped honestly due to free RAM/VRAM limits (`~4.2 GiB` VRAM + `~2.8 GiB` RAM free).
+
+### Live Served Production Ranker (`M5C_tri_blend_oof_v1`, Leak-Free)
+- **Artefact:** `experiments/fusion/m5_prod_oof_v1/results.json` (`sha256 = 211ab3c791a91fb5...`); gitignored model bundle at `artifacts/m5_prod_v1/` loaded automatically by FastAPI `OpsWeaveBackendService` (with graceful fallback to `unsupervised_multimodal_blend_v1` when absent).
+- **Overall (`360` cases: `RE2` 5-fold event-grouped OOF + `RE3` zero-shot `RE2→RE3`):** `M5C_tri_blend` Acc@1 **`0.8917`** (`[0.8553, 0.9197]`), **Acc@3 `0.9861` (`355/360`)**, MRR **`0.9361`**, NDCG@5 **`0.9507`**, BSS **`0.7979`**, ECE **`0.0069`**. Beats standalone `E6_lgbm` (`0.8528` Acc@1, `0.6612` BSS).
+- **Split breakdown:** `RE2` OOF (`n=270`): **`0.9333`** Acc@1 / **`0.9889`** Acc@3 / BSS **`0.8626`**. `RE3` zero-shot (`n=90`): **`0.7667`** Acc@1 / **`0.9778`** Acc@3 / BSS **`0.6040`** (`M5B_listwise_mlp` reached `1.0000` on `RE3-TT`, caveat: `2` distinct target services).
 
 ## 3. Quality & Verification Status (2026-12-23)
 

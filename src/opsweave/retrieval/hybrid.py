@@ -221,6 +221,10 @@ class HybridKnowledgeIndex:
     def chunk_count(self) -> int:
         return len(self._chunks)
 
+    @property
+    def chunks(self) -> tuple[KnowledgeChunk, ...]:
+        return tuple(self._chunks)
+
     def _allowed_indices(
         self,
         *,

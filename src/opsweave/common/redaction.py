@@ -58,7 +58,22 @@ def normalise_log_for_mining(text: str) -> str:
     return redacted
 
 
-def wrap_untrusted_evidence(evidence_id: str, text: str) -> str:
-    """Wrap external telemetry/document text with explicit untrusted-data delimiters."""
-    safe_text = text.replace("</untrusted_evidence>", "[ESCAPED_CLOSE_TAG]")
-    return f'<untrusted_evidence id="{evidence_id}">\n{safe_text}\n</untrusted_evidence>'
+def wrap_untrusted_evidence(
+    evidence_id: str, text: str, *, tag_name: str = "untrusted_evidence"
+) -> str:
+    """Wrap external telemetry/document text with explicit passive-data XML delimiters."""
+    safe_tag = re.sub(r"[^a-zA-Z0-9_]", "_", tag_name)
+    safe_text = re.sub(
+        rf"</\s*{re.escape(safe_tag)}\s*>",
+        "[ESCAPED_CLOSE_TAG]",
+        text,
+        flags=re.IGNORECASE,
+    )
+    safe_text = safe_text.replace("</untrusted_evidence>", "[ESCAPED_CLOSE_TAG]")
+    safe_text = re.sub(
+        r"</?\s*(system|assistant|tool_call)\s*>",
+        "[ESCAPED_ROLE_TAG]",
+        safe_text,
+        flags=re.IGNORECASE,
+    )
+    return f'<{safe_tag} id="{evidence_id}">\n{safe_text}\n</{safe_tag}>'

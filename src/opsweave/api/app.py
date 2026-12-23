@@ -318,12 +318,22 @@ def create_app(
         principal: AuthPrincipal = Depends(resolve_principal),
     ) -> dict[str, Any]:
         require_role(principal, "viewer")
-        if method not in ("bm25_lexical", "tfidf_cosine", "rrf_hybrid"):
+        if method not in (
+            "bm25_lexical",
+            "tfidf_cosine",
+            "rrf_hybrid",
+            "qdrant_dense",
+            "rrf_bm25_qdrant_dense",
+        ):
             raise HTTPException(status_code=400, detail=f"Unsupported method: {method}")
+        try:
+            items = svc.search_knowledge(q, top_k=top_k, method=method, source_type=source_type)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         return {
             "query": q,
             "method": method,
-            "items": svc.search_knowledge(q, top_k=top_k, method=method, source_type=source_type),
+            "items": items,
         }
 
     @app.post("/api/v1/feedback", status_code=status.HTTP_201_CREATED)

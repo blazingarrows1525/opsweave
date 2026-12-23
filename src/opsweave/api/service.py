@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -38,11 +39,53 @@ class OpsWeaveBackendService:
         self._multimodal_df: pd.DataFrame | None = None
         self._edges_df: pd.DataFrame | None = None
         self._historical_index: HybridKnowledgeIndex | None = None
+        self._oof_scores: pd.DataFrame | None = None
+        self._prod_model_manifest: dict[str, Any] | None = None
+        self._dense_runbook_index: Any = None
+        self._dense_init_error: str | None = None
         self._load_real_feature_tables()
+        self._load_prod_ranker_bundle()
+        if os.getenv("OPSWEAVE_ENABLE_DENSE_QDRANT", "false").lower() == "true":
+            self._ensure_dense_runbook_index()
         self.workflow = build_investigation_graph(
             runbook_index=self.runbook_index,
             historical_index=self._historical_index,
         )
+
+    def _load_prod_ranker_bundle(self) -> None:
+        bundle_dir = self.repo_root / "artifacts" / "m5_prod_v1"
+        oof_p = bundle_dir / "oof_predictions.parquet"
+        man_p = bundle_dir / "manifest.json"
+        if not (oof_p.exists() and man_p.exists()):
+            return
+        try:
+            self._oof_scores = pd.read_parquet(oof_p)
+            self._prod_model_manifest = json.loads(man_p.read_text(encoding="utf-8"))
+        except Exception:
+            self._oof_scores = None
+            self._prod_model_manifest = None
+
+    def _ensure_dense_runbook_index(self) -> Any:
+        if self._dense_runbook_index is not None:
+            return self._dense_runbook_index
+        if self.runbook_index is None:
+            self._dense_init_error = "runbook_index_unavailable"
+            return None
+        try:
+            from opsweave.retrieval.dense_qdrant import DenseQdrantIndex
+
+            chunks = list(self.runbook_index.chunks)
+            self._dense_runbook_index = DenseQdrantIndex(
+                chunks,
+                collection_name="opsweave_api_runbooks",
+                storage_path=":memory:",
+                device="cpu",
+            )
+            self._dense_init_error = None
+            return self._dense_runbook_index
+        except Exception as exc:
+            self._dense_init_error = f"{type(exc).__name__}: {exc}"
+            return None
 
     def _load_real_feature_tables(self) -> None:
         feat_frames: list[pd.DataFrame] = []
@@ -237,6 +280,24 @@ class OpsWeaveBackendService:
             g = self._multimodal_df[self._multimodal_df["incident_id"] == inc_id]
             if not g.empty:
                 g_copy = g.copy()
+                edges = self._edges_df if self._edges_df is not None else pd.DataFrame()
+                if self._oof_scores is not None:
+                    oof_g = self._oof_scores[self._oof_scores["incident_id"] == inc_id]
+                    if not oof_g.empty:
+                        merged = g_copy.merge(
+                            oof_g[["candidate_service_id", "prob_calibrated"]],
+                            on="candidate_service_id",
+                            how="left",
+                        )
+                        if merged["prob_calibrated"].notna().all():
+                            model_ver = str(
+                                (self._prod_model_manifest or {}).get(
+                                    "model_version", "M5C_tri_blend_oof_v1"
+                                )
+                            )
+                            return _case_signal_input(
+                                inc_id, merged, edges, "prob_calibrated", model_ver
+                            )
                 cmax = max(float(g_copy["cusum_max"].max()), 1e-6)
                 jmax = (
                     max(float(g_copy["log_template_jsd"].max()), 1e-6)
@@ -261,7 +322,6 @@ class OpsWeaveBackendService:
                 g_copy["blend_score"] = (
                     0.50 * (g_copy["cusum_max"] / cmax) + 0.25 * l_term + 0.25 * t_term
                 )
-                edges = self._edges_df if self._edges_df is not None else pd.DataFrame()
                 return _case_signal_input(
                     inc_id, g_copy, edges, "blend_score", "unsupervised_multimodal_blend_v1"
                 )
@@ -510,6 +570,34 @@ class OpsWeaveBackendService:
         method: str = "rrf_hybrid",
         source_type: str | None = None,
     ) -> list[dict[str, Any]]:
+        if method in ("qdrant_dense", "rrf_bm25_qdrant_dense"):
+            dense_idx = self._ensure_dense_runbook_index()
+            if dense_idx is None:
+                msg = (
+                    "Optional dense Qdrant retrieval unavailable: "
+                    f"{self._dense_init_error or 'missing_optional_deps'}"
+                )
+                raise RuntimeError(msg)
+            from opsweave.retrieval.dense_qdrant import fuse_rrf
+
+            if source_type == "historical_incident":
+                return []
+            dense_hits = dense_idx.search(
+                query,
+                top_k=max(top_k, 8),
+                source_type="runbook_chunk",
+                min_cosine_score=0.30,
+            )
+            if method == "qdrant_dense":
+                return [it.model_dump(mode="json") for it in dense_hits[:top_k]]
+            lex_hits = (
+                self.runbook_index.search(query, top_k=max(top_k, 8), method="bm25_lexical")
+                if self.runbook_index is not None
+                else []
+            )
+            fused = fuse_rrf(lex_hits, dense_hits, top_k=top_k)
+            return [it.model_dump(mode="json") for it in fused]
+
         results: list[dict[str, Any]] = []
         if source_type in (None, "runbook_chunk") and self.runbook_index is not None:
             for item in self.runbook_index.search(query, top_k=top_k, method=method):
@@ -537,6 +625,13 @@ class OpsWeaveBackendService:
                 self._historical_index.chunk_count if self._historical_index else 0
             ),
             "multimodal_features_loaded": self._multimodal_df is not None,
+            "prod_ranker_loaded": self._oof_scores is not None,
+            "prod_ranker_version": (
+                str(self._prod_model_manifest.get("model_version", "M5C_tri_blend_oof_v1"))
+                if self._prod_model_manifest is not None
+                else "unsupervised_multimodal_blend_v1"
+            ),
+            "dense_qdrant_loaded": self._dense_runbook_index is not None,
             "experiments_available": len(self.list_models_and_experiments()),
             "remote_llm_enabled": False,
         }
