@@ -83,6 +83,7 @@ export interface InvestigationReport {
   status: InvestigationStatus;
   abstention_reason: string | null;
   human_review_status: string;
+  human_review_notes?: string;
   data_availability: string[];
   data_quality_warnings: string[];
   ranked_candidates: RankedCandidate[];

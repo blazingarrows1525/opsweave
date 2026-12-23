@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { apiFetch, getSessionConfig, isStaticSnapshotMode } from "@/lib/api";
@@ -97,6 +97,17 @@ export default function InvestigationWorkspacePage() {
       setSavedMsg("Feedback persisted to backend audit store.");
       setNotes("");
     },
+  });
+
+  const qc = useQueryClient();
+  const [reviewNotes, setReviewNotes] = useState("");
+  const reviewMut = useMutation({
+    mutationFn: (decision: "approve" | "reject") =>
+      apiFetch<InvestigationReport>(`/api/v1/investigations/${id}/review`, {
+        method: "POST",
+        body: JSON.stringify({ decision, notes: reviewNotes }),
+      }),
+    onSuccess: (updated) => qc.setQueryData(["investigation", id], updated),
   });
 
   const rep = q.data;
@@ -345,6 +356,53 @@ export default function InvestigationWorkspacePage() {
               </div>
             )}
           </section>
+
+          {rep.status === "REQUIRES_HUMAN_REVIEW" && (
+            <section className="rounded-lg border border-purple-500/40 bg-ops-panel p-5">
+              <h2 className="text-sm font-semibold mb-1">Analyst Review Required</h2>
+              <p className="text-xs text-ops-muted mb-3">
+                This investigation is paused. Approving publishes the report with its original evidence status;
+                rejecting withdraws the hypothesis.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <input
+                  type="text"
+                  aria-label="Review notes"
+                  value={reviewNotes}
+                  onChange={(e) => setReviewNotes(e.target.value)}
+                  placeholder="Reason for your decision..."
+                  className="flex-1 min-w-[200px] rounded bg-ops-panelAlt border border-ops-border px-3 py-1.5 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => reviewMut.mutate("approve")}
+                  disabled={reviewMut.isPending}
+                  className="px-4 py-1.5 rounded bg-ops-accent text-slate-950 font-medium text-xs"
+                >
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  onClick={() => reviewMut.mutate("reject")}
+                  disabled={reviewMut.isPending}
+                  className="px-4 py-1.5 rounded border border-rose-500/50 text-rose-200 font-medium text-xs"
+                >
+                  Reject
+                </button>
+              </div>
+              {reviewMut.error && <p className="text-xs text-rose-300 mt-2">{reviewMut.error.message}</p>}
+            </section>
+          )}
+
+          {["approved", "rejected"].includes(rep.human_review_status) && (
+            <section className="rounded-lg border border-ops-border bg-ops-panel p-5">
+              <h2 className="text-sm font-semibold mb-1">Analyst Review</h2>
+              <p className="text-xs text-ops-muted">
+                <span className="text-ops-text">{rep.human_review_status}</span>
+                {rep.human_review_notes ? ` — ${rep.human_review_notes}` : ""}
+              </p>
+            </section>
+          )}
 
           <section className="rounded-lg border border-ops-border bg-ops-panel p-5">
             <h2 className="text-sm font-semibold mb-3">Submit Analyst Feedback</h2>
