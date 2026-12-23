@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.resources
 import importlib.util
 import json
 import sys
@@ -15,8 +16,22 @@ from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
 from opsweave.retrieval.hybrid import build_runbook_index
 
 
+def _bundled_demo_dir(sub: str) -> Path:
+    local = Path("examples") / sub
+    if local.exists():
+        return local
+    return Path(str(importlib.resources.files("opsweave") / "demo_data" / sub))
+
+
+def _bundled_runbooks_dir(explicit: str) -> Path:
+    p = Path(explicit)
+    if p.exists():
+        return p
+    return Path(str(importlib.resources.files("opsweave") / "demo_data" / "runbooks"))
+
+
 def _run_investigate(args: argparse.Namespace) -> int:
-    runbooks_dir = Path(args.runbooks)
+    runbooks_dir = _bundled_runbooks_dir(args.runbooks)
     rb_idx = build_runbook_index(runbooks_dir) if runbooks_dir.exists() else None
     sig = build_signal_input_from_files(
         incident_id=args.incident_id,
@@ -67,12 +82,12 @@ def _cmd_status() -> int:
     print(
         json.dumps(
             {
-                "opsweave_version": "0.1.0",
+                "opsweave_version": "0.1.1",
                 "read_only_mode": True,
                 "remote_llm_allowed_default": False,
                 "optional_extras_installed": extras,
                 "prod_m5c_bundle_present": prod_bundle,
-                "runbooks_present": Path("docs/runbooks").exists(),
+                "runbooks_present": _bundled_runbooks_dir("docs/runbooks").exists(),
             },
             indent=2,
         )
@@ -128,7 +143,7 @@ def main(argv: list[str] | None = None) -> None:
 
     args = parser.parse_args(argv)
     if args.command == "demo":
-        base = Path("examples/quickstart_incident")
+        base = _bundled_demo_dir("quickstart_incident")
         ns = argparse.Namespace(
             incident_id="DEMO-PAYMENT-001",
             system_id="shop",
@@ -152,7 +167,7 @@ def main(argv: list[str] | None = None) -> None:
             alert_time=args.alert_time,
             system_id=args.system_id,
         )
-        rb_dir = Path(args.runbooks)
+        rb_dir = _bundled_runbooks_dir(args.runbooks)
         wf = build_investigation_graph(
             runbook_index=build_runbook_index(rb_dir) if rb_dir.exists() else None
         )

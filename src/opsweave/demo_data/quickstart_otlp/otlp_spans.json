@@ -1,0 +1,256 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "frontend"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "spanId": "fe-0",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000000000000000",
+              "endTimeUnixNano": "1730000000030000000"
+            },
+            {
+              "spanId": "fe-1",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000015000000000",
+              "endTimeUnixNano": "1730000015030000000"
+            },
+            {
+              "spanId": "fe-2",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000030000000000",
+              "endTimeUnixNano": "1730000030030000000"
+            },
+            {
+              "spanId": "fe-3",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000045000000000",
+              "endTimeUnixNano": "1730000045030000000"
+            },
+            {
+              "spanId": "fe-4",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000060000000000",
+              "endTimeUnixNano": "1730000060030000000"
+            },
+            {
+              "spanId": "fe-5",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000075000000000",
+              "endTimeUnixNano": "1730000075030000000"
+            },
+            {
+              "spanId": "fe-6",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000090000000000",
+              "endTimeUnixNano": "1730000090030000000"
+            },
+            {
+              "spanId": "fe-7",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000105000000000",
+              "endTimeUnixNano": "1730000105030000000"
+            },
+            {
+              "spanId": "fe-8",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000120000000000",
+              "endTimeUnixNano": "1730000120030000000"
+            },
+            {
+              "spanId": "fe-9",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000135000000000",
+              "endTimeUnixNano": "1730000135030000000"
+            },
+            {
+              "spanId": "fe-10",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000150000000000",
+              "endTimeUnixNano": "1730000150150000000"
+            },
+            {
+              "spanId": "fe-11",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000165000000000",
+              "endTimeUnixNano": "1730000165150000000"
+            },
+            {
+              "spanId": "fe-12",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000180000000000",
+              "endTimeUnixNano": "1730000180150000000"
+            },
+            {
+              "spanId": "fe-13",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000195000000000",
+              "endTimeUnixNano": "1730000195150000000"
+            },
+            {
+              "spanId": "fe-14",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000210000000000",
+              "endTimeUnixNano": "1730000210150000000"
+            },
+            {
+              "spanId": "fe-15",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000225000000000",
+              "endTimeUnixNano": "1730000225150000000"
+            },
+            {
+              "spanId": "fe-16",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000240000000000",
+              "endTimeUnixNano": "1730000240150000000"
+            },
+            {
+              "spanId": "fe-17",
+              "parentSpanId": "",
+              "startTimeUnixNano": "1730000255000000000",
+              "endTimeUnixNano": "1730000255150000000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "orders"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "spanId": "ord-0",
+              "parentSpanId": "fe-0",
+              "startTimeUnixNano": "1730000000000000000",
+              "endTimeUnixNano": "1730000000020000000"
+            },
+            {
+              "spanId": "ord-1",
+              "parentSpanId": "fe-1",
+              "startTimeUnixNano": "1730000015000000000",
+              "endTimeUnixNano": "1730000015020000000"
+            },
+            {
+              "spanId": "ord-2",
+              "parentSpanId": "fe-2",
+              "startTimeUnixNano": "1730000030000000000",
+              "endTimeUnixNano": "1730000030020000000"
+            },
+            {
+              "spanId": "ord-3",
+              "parentSpanId": "fe-3",
+              "startTimeUnixNano": "1730000045000000000",
+              "endTimeUnixNano": "1730000045020000000"
+            },
+            {
+              "spanId": "ord-4",
+              "parentSpanId": "fe-4",
+              "startTimeUnixNano": "1730000060000000000",
+              "endTimeUnixNano": "1730000060020000000"
+            },
+            {
+              "spanId": "ord-5",
+              "parentSpanId": "fe-5",
+              "startTimeUnixNano": "1730000075000000000",
+              "endTimeUnixNano": "1730000075020000000"
+            },
+            {
+              "spanId": "ord-6",
+              "parentSpanId": "fe-6",
+              "startTimeUnixNano": "1730000090000000000",
+              "endTimeUnixNano": "1730000090020000000"
+            },
+            {
+              "spanId": "ord-7",
+              "parentSpanId": "fe-7",
+              "startTimeUnixNano": "1730000105000000000",
+              "endTimeUnixNano": "1730000105020000000"
+            },
+            {
+              "spanId": "ord-8",
+              "parentSpanId": "fe-8",
+              "startTimeUnixNano": "1730000120000000000",
+              "endTimeUnixNano": "1730000120020000000"
+            },
+            {
+              "spanId": "ord-9",
+              "parentSpanId": "fe-9",
+              "startTimeUnixNano": "1730000135000000000",
+              "endTimeUnixNano": "1730000135020000000"
+            },
+            {
+              "spanId": "ord-10",
+              "parentSpanId": "fe-10",
+              "startTimeUnixNano": "1730000150000000000",
+              "endTimeUnixNano": "1730000150470000000"
+            },
+            {
+              "spanId": "ord-11",
+              "parentSpanId": "fe-11",
+              "startTimeUnixNano": "1730000165000000000",
+              "endTimeUnixNano": "1730000165470000000"
+            },
+            {
+              "spanId": "ord-12",
+              "parentSpanId": "fe-12",
+              "startTimeUnixNano": "1730000180000000000",
+              "endTimeUnixNano": "1730000180470000000"
+            },
+            {
+              "spanId": "ord-13",
+              "parentSpanId": "fe-13",
+              "startTimeUnixNano": "1730000195000000000",
+              "endTimeUnixNano": "1730000195470000000"
+            },
+            {
+              "spanId": "ord-14",
+              "parentSpanId": "fe-14",
+              "startTimeUnixNano": "1730000210000000000",
+              "endTimeUnixNano": "1730000210470000000"
+            },
+            {
+              "spanId": "ord-15",
+              "parentSpanId": "fe-15",
+              "startTimeUnixNano": "1730000225000000000",
+              "endTimeUnixNano": "1730000225470000000"
+            },
+            {
+              "spanId": "ord-16",
+              "parentSpanId": "fe-16",
+              "startTimeUnixNano": "1730000240000000000",
+              "endTimeUnixNano": "1730000240470000000"
+            },
+            {
+              "spanId": "ord-17",
+              "parentSpanId": "fe-17",
+              "startTimeUnixNano": "1730000255000000000",
+              "endTimeUnixNano": "1730000255470000000"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
