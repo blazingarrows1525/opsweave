@@ -74,7 +74,8 @@ def test_service_models_metadata_and_re3ob_seeding(tmp_path: Path) -> None:
     init_schema(engine)
     svc = OpsWeaveBackendService(session_factory=make_session_factory(engine), repo_root=Path("."))
     added = svc.seed_real_incidents()
-    assert added >= 465
+    if Path("data/processed/rcaeval_re1ob/incidents.parquet").exists():
+        assert added >= 465
     if Path("experiments/fusion/re3ob_v1/multimodal_features.parquet").exists():
         assert added >= 495
     items = svc.list_models_and_experiments()
