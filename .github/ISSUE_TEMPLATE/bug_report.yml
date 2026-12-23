@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a reproducible defect in OpsWeave
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction steps
+      placeholder: |
+        1. Run `opsweave demo`
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment (OS, Python, Node, optional extras)
+      placeholder: "Ubuntu 24.04 / Python 3.12 / no GPU"

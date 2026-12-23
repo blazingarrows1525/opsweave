@@ -23,6 +23,7 @@ from opsweave.api.schemas import (
     PaginatedResponse,
 )
 from opsweave.api.service import OpsWeaveBackendService
+from opsweave.api.webhooks import AlertmanagerWebhookPayload, parse_alertmanager_incidents
 from opsweave.persistence.database import create_db_engine, init_schema, make_session_factory
 
 
@@ -395,6 +396,39 @@ def create_app(
             body.investigation_id,
         )
         return fb
+
+    @app.post("/api/v1/webhooks/alertmanager", status_code=status.HTTP_202_ACCEPTED)
+    def alertmanager_webhook(
+        payload: AlertmanagerWebhookPayload,
+        request: Request,
+        auto_investigate: bool = Query(default=False),
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "analyst")
+        incidents = parse_alertmanager_incidents(payload)
+        created_ids: list[str] = []
+        investigated_ids: list[str] = []
+        for inc_payload in incidents:
+            row = svc.create_incident(inc_payload)
+            created_ids.append(row["incident_id"])
+            svc.record_audit(
+                request.state.request_id,
+                principal.role,
+                "webhook_alertmanager_ingest",
+                row["incident_id"],
+            )
+            if auto_investigate:
+                rep = svc.run_investigation(
+                    row["incident_id"], idempotency_key=f"am:{row['incident_id']}"
+                )
+                if rep is not None:
+                    investigated_ids.append(rep["investigation_id"])
+        return {
+            "accepted": len(created_ids),
+            "incident_ids": created_ids,
+            "investigation_ids": investigated_ids,
+            "read_only": True,
+        }
 
     return app
 

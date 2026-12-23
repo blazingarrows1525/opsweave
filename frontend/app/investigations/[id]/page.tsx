@@ -14,6 +14,38 @@ export default function InvestigationWorkspacePage() {
   const [verdict, setVerdict] = useState<"confirmed" | "rejected" | "inconclusive">("confirmed");
   const [notes, setNotes] = useState("");
   const [savedMsg, setSavedMsg] = useState("");
+  const [sseNodes, setSseNodes] = useState<Array<{ node: string; duration_ms: number }>>([]);
+  const [replaying, setReplaying] = useState(false);
+
+  async function replaySseTrace() {
+    if (!id || replaying) return;
+    setReplaying(true);
+    setSseNodes([]);
+    const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+    try {
+      const es = new EventSource(`${base}/api/v1/investigations/${id}/events`);
+      es.addEventListener("node", (ev) => {
+        try {
+          const obj = JSON.parse((ev as MessageEvent).data) as { node?: string; duration_ms?: number };
+          if (obj.node) {
+            setSseNodes((prev) => [...prev, { node: String(obj.node), duration_ms: Number(obj.duration_ms ?? 0) }]);
+          }
+        } catch {
+          // ignore malformed event frames
+        }
+      });
+      es.addEventListener("complete", () => {
+        es.close();
+        setReplaying(false);
+      });
+      es.onerror = () => {
+        es.close();
+        setReplaying(false);
+      };
+    } catch {
+      setReplaying(false);
+    }
+  }
 
   const q = useQuery({
     queryKey: ["investigation", id],
@@ -250,6 +282,40 @@ export default function InvestigationWorkspacePage() {
             <ul className="list-disc list-inside text-xs text-ops-muted space-y-1">
               {rep.read_only_next_checks.map((chk) => <li key={chk}>{chk}</li>)}
             </ul>
+          </section>
+
+          <section className="rounded-lg border border-ops-border bg-ops-panel p-5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold">Live SSE Node Execution Replay</h2>
+                <p className="text-xs text-ops-muted">Streams persisted LangGraph node timings from /api/v1/investigations/{id}/events.</p>
+              </div>
+              <button
+                type="button"
+                onClick={replaySseTrace}
+                disabled={replaying}
+                className="px-3 py-1.5 rounded border border-sky-400/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 text-xs font-mono disabled:opacity-50"
+              >
+                {replaying ? "Streaming..." : "Replay Node Trace"}
+              </button>
+            </div>
+            {sseNodes.length > 0 && (
+              <div className="space-y-1.5 font-mono text-[11px]">
+                {sseNodes.map((n, idx) => {
+                  const maxMs = Math.max(...sseNodes.map((x) => x.duration_ms), 1);
+                  const pct = Math.max(4, Math.round((n.duration_ms / maxMs) * 100));
+                  return (
+                    <div key={`${n.node}-${idx}`} className="flex items-center gap-3">
+                      <span className="w-44 truncate text-ops-muted">{idx + 1}. {n.node}</span>
+                      <div className="flex-1 h-2 bg-ops-panelAlt rounded overflow-hidden">
+                        <div className="h-full bg-ops-accent" style={{ width: `${pct}%` }} />
+                      </div>
+                      <span className="w-16 text-right text-ops-text">{n.duration_ms.toFixed(1)}ms</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
 
           <section className="rounded-lg border border-ops-border bg-ops-panel p-5">

@@ -1,0 +1,17 @@
+name: Feature Request
+description: Propose a practical adapter, model, or UI improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution & verification plan
+    validations:
+      required: true

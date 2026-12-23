@@ -37,6 +37,7 @@ Across **all `735 / 735` real microservice failure cases** (`42.9M+` RE1 metric 
 - [milestone_4_all_9_suites_and_m5b_gpu.md](../experiment_reports/milestone_4_all_9_suites_and_m5b_gpu.md)
 - [milestone_5_listwise_m5c_and_qdrant_dense.md](../experiment_reports/milestone_5_listwise_m5c_and_qdrant_dense.md)
 - [milestone_7_conformal_ppr_drift_and_shap.md](../experiment_reports/milestone_7_conformal_ppr_drift_and_shap.md)
+- [milestone_8_gat_wcp_and_oss_launch.md](../experiment_reports/milestone_8_gat_wcp_and_oss_launch.md)
 - [dataset_cards.md](dataset_cards.md) | [model_cards.md](model_cards.md)
 
 ---

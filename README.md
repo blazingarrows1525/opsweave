@@ -26,6 +26,15 @@ OpsWeave is an evidence-gated, reproducible root-cause investigation platform fo
 
 ## Quick Start
 
+### 10-Second Offline Demo (Zero Dataset Download)
+
+```bash
+uv sync --locked
+uv run --no-sync opsweave demo
+# Or bring your own CSV/JSONL/Parquet telemetry:
+# uv run --no-sync opsweave investigate --metrics m.csv --logs l.jsonl --traces t.csv
+```
+
 ### Backend API (`http://127.0.0.1:8000`)
 
 ```bash
@@ -50,6 +59,13 @@ npm run dev
 uv pip install --index-url https://download.pytorch.org/whl/cu126 torch
 uv run --no-sync python scripts/evaluate_m5b_neural.py
 ```
+
+## Open-Source & Architecture Docs
+
+- Onboarding (Graphify `905`-node index): [docs/architecture/onboarding_graphify.md](docs/architecture/onboarding_graphify.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) | Security: [SECURITY.md](SECURITY.md) | CoC: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- CycloneDX 1.5 SBOM: `docs/security/sbom.cdx.json` (generated via `scripts/generate_sbom.py`)
+- Alertmanager webhook: `POST /api/v1/webhooks/alertmanager` (`20` OpenAPI paths)
 
 ## Licence
 

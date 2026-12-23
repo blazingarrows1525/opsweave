@@ -1,0 +1,60 @@
+{"time": 1730000000, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000001, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000002, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000020, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000021, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000022, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000040, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000041, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000042, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000060, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000061, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000062, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000080, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000081, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000082, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000100, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000101, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000102, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000120, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000121, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000122, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000140, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000141, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000142, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000160, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000161, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000162, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000180, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000181, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000182, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000200, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000201, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000202, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000220, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000221, "service": "payment", "level": "INFO", "message": "charge authorized ok"}
+{"time": 1730000222, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000240, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000241, "service": "payment", "level": "ERROR", "message": "gateway timeout calling card processor"}
+{"time": 1730000242, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000260, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000261, "service": "payment", "level": "ERROR", "message": "gateway timeout calling card processor"}
+{"time": 1730000262, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000280, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000281, "service": "payment", "level": "ERROR", "message": "gateway timeout calling card processor"}
+{"time": 1730000282, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000300, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000301, "service": "payment", "level": "ERROR", "message": "gateway timeout calling card processor"}
+{"time": 1730000302, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000320, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000321, "service": "payment", "level": "ERROR", "message": "gateway timeout calling card processor"}
+{"time": 1730000322, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000340, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000341, "service": "payment", "level": "ERROR", "message": "gateway timeout calling card processor"}
+{"time": 1730000342, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000360, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000361, "service": "payment", "level": "ERROR", "message": "gateway timeout calling card processor"}
+{"time": 1730000362, "service": "cart", "level": "INFO", "message": "cart read ok"}
+{"time": 1730000380, "service": "frontend", "level": "INFO", "message": "HTTP 200 GET /"}
+{"time": 1730000381, "service": "payment", "level": "ERROR", "message": "gateway timeout calling card processor"}
+{"time": 1730000382, "service": "cart", "level": "INFO", "message": "cart read ok"}

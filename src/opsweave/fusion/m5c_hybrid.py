@@ -25,7 +25,11 @@ from opsweave.evaluation.metrics import (
 from opsweave.evaluation.runner import _fit_calibrated_lr, _make_lgbm_clf
 from opsweave.evaluation.splits import assert_no_group_overlap
 from opsweave.fusion.multimodal_runner import _feature_groups
-from opsweave.fusion.neural_ranker import _modality_split_cols, _train_and_predict_torch_fold
+from opsweave.fusion.neural_ranker import (
+    _modality_split_cols,
+    _train_and_predict_torch_fold,
+    build_cross_modal_gated_mlp,
+)
 
 
 def _group_softmax_np(logits: np.ndarray, inc_ids: np.ndarray) -> np.ndarray:
@@ -52,7 +56,6 @@ def _train_predict_listwise_fold(
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Train multi-seed CrossModalGatedMLP using exact per-incident 1-of-K softmax loss."""
     import torch
-    from torch import nn
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if device.type == "cuda":
@@ -77,56 +80,6 @@ def _train_predict_listwise_fold(
         x_tr_p[k] = np.clip(sc.fit_transform(tr_raw), -10.0, 10.0).astype("float32")
         x_te_p[k] = np.clip(sc.transform(te_raw), -10.0, 10.0).astype("float32")
         dims[k] = x_tr_p[k].shape[1]
-
-    class _ListwiseGatedMLP(nn.Module):  # type: ignore[misc,unused-ignore]
-        def __init__(self) -> None:
-            super().__init__()
-            self.enc_m = nn.Sequential(
-                nn.Linear(dims["metrics"], hidden_dim),
-                nn.LayerNorm(hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-            )
-            self.enc_l = nn.Sequential(
-                nn.Linear(dims["logs"], hidden_dim),
-                nn.LayerNorm(hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-            )
-            self.enc_t = nn.Sequential(
-                nn.Linear(dims["traces"], hidden_dim),
-                nn.LayerNorm(hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-            )
-            self.enc_g = nn.Sequential(
-                nn.Linear(dims["topo"], hidden_dim),
-                nn.LayerNorm(hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-            )
-            self.gate = nn.Sequential(nn.Linear(hidden_dim * 4, 4), nn.Sigmoid())
-            self.head = nn.Sequential(
-                nn.Linear(hidden_dim * 4, hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-                nn.Linear(hidden_dim, 1),
-            )
-
-        def forward(
-            self, xm: torch.Tensor, xl: torch.Tensor, xt: torch.Tensor, xg: torch.Tensor
-        ) -> torch.Tensor:
-            hm = self.enc_m(xm)
-            hl = self.enc_l(xl)
-            ht = self.enc_t(xt)
-            hg = self.enc_g(xg)
-            cat = torch.cat([hm, hl, ht, hg], dim=-1)
-            gw = self.gate(cat)
-            gated = torch.cat(
-                [hm * gw[:, 0:1], hl * gw[:, 1:2], ht * gw[:, 2:3], hg * gw[:, 3:4]], dim=-1
-            )
-            out: torch.Tensor = self.head(gated).squeeze(-1)
-            return out
 
     has_l_tr = (
         torch.tensor(tr_df["has_logs"].to_numpy(dtype="float32"), device=device).unsqueeze(-1)
@@ -174,7 +127,7 @@ def _train_predict_listwise_fold(
         torch.manual_seed(s)
         if device.type == "cuda":
             torch.cuda.manual_seed_all(s)
-        model = _ListwiseGatedMLP().to(device)
+        model = build_cross_modal_gated_mlp(dims, hidden_dim).to(device)
         opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=3e-3)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
 
