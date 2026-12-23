@@ -60,7 +60,9 @@ Across **all `735 / 735` real microservice failure cases** (`42.9M+` RE1 metric 
 - **Overall (`360` cases: `RE2` 5-fold event-grouped OOF + `RE3` zero-shot `RE2→RE3`):** `M5C_tri_blend` Acc@1 **`0.8917`** (`[0.8553, 0.9197]`), **Acc@3 `0.9861` (`355/360`)**, MRR **`0.9361`**, NDCG@5 **`0.9507`**, BSS **`0.7979`**, ECE **`0.0069`**. Beats standalone `E6_lgbm` (`0.8528` Acc@1, `0.6612` BSS).
 - **Split breakdown:** `RE2` OOF (`n=270`): **`0.9333`** Acc@1 / **`0.9889`** Acc@3 / BSS **`0.8626`**. `RE3` zero-shot (`n=90`): **`0.7667`** Acc@1 / **`0.9778`** Acc@3 / BSS **`0.6040`** (`M5B_listwise_mlp` reached `1.0000` on `RE3-TT`, caveat: `2` distinct target services).
 
-## 3. Quality & Verification Status (2026-12-23)
+## 3. Quality & Verification Status (`v0.1.1`, 2026-12-23)
+
+Later results, and the gaps found by the specification audit, are in [milestone 10](../experiment_reports/milestone_10_spec_audit_and_healthy_window_gate.md).
 
 - `uv run --no-sync ruff format --check src tests scripts` → `120 files already formatted`
 - `uv run --no-sync ruff check src tests scripts` → `All checks passed!`
@@ -74,5 +76,6 @@ Across **all `735 / 735` real microservice failure cases** (`42.9M+` RE1 metric 
 
 ## 4. Remaining `NOT_MEASURED` / External Daemon Items
 
+- **Offline no-fault replay (measured):** on `375` fault-free RE1 windows, the original gate raised false alarms in `80.0%` and the healthy-window gate in `3.7%` (`experiments/evaluation/e12_offline_no_fault_v1/results.json`). Metrics only.
 - **Live Docker Compose & OpenTelemetry Demo (`E12` no-fault trials):** **`NOT_MEASURED`** — Docker daemon is stopped (`compose.yaml` + Dockerfiles statically fixed & YAML-validated).
 - **Arize Phoenix tracing:** not installed (`Elastic-2.0` non-OSI licence).

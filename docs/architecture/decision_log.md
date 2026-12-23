@@ -11,3 +11,4 @@
 | [ADR-0007](decisions/ADR-0007-graph-storage-networkx.md) | 2026-12-23 | Graph storage: NetworkX + SQL | Accepted | Defer Neo4j until measured scale requires it. |
 | [ADR-0008](decisions/ADR-0008-langgraph-and-local-llm-policy.md) | 2026-12-23 | LangGraph & local-only synthesis | Accepted | 19-node bounded graph, deterministic grounded default, loopback-only optional Ollama. |
 | [ADR-0009](decisions/ADR-0009-api-persistence-and-auth.md) | 2026-12-23 | FastAPI, SQLAlchemy & RBAC | Accepted | SQLite dev / PostgreSQL prod, hashed API-key RBAC failing closed outside dev. |
+| [ADR-0010](decisions/ADR-0010-healthy-window-gate.md) | 2026-12-23 | Healthy-window gate | Accepted | Abstain when metrics stay inside the range seen on fault-free windows. |

@@ -8,8 +8,9 @@
 > **Hardware note:** Local Docker daemon was stopped during development; Compose manifests are prepared and resource-capped (`mem_limit`), while live container execution awaits Docker Desktop startup with sufficient RAM headroom.
 
 ## Backup & Rollback
-- **SQLite backup (local dev):** `uv run python scripts/backup_sqlite.py` (runs online backup + `PRAGMA integrity_check`).
-- **PostgreSQL backup (prod):** `pg_dump -Fc opsweave > backup.dump`; restore via `pg_restore --clean -d opsweave backup.dump`.
+- **SQLite backup (local dev):** `uv run python scripts/backup_sqlite.py` (runs online backup + `PRAGMA integrity_check`). Investigations waiting for review live in a separate `.checkpoints` file; see [monitoring_and_alerts.md](monitoring_and_alerts.md#backup).
+- **PostgreSQL is not ready to use:** the driver is not installed and no migration has been run against it. The API uses SQLite by default, also in Compose.
+- **PostgreSQL backup (once enabled):** `pg_dump -Fc opsweave > backup.dump`; restore via `pg_restore --clean -d opsweave backup.dump`.
 - **Rollback:** Pin previous container image tag, revert database schema cleanly if additive migration changed, verify `/api/v1/health` and `/api/v1/readiness`.
 
 ## Production Hosting Separation

@@ -3,7 +3,7 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-23T09:49:51.460318Z",
+    "timestamp": "2026-12-23T15:37:30.014742Z",
     "component": {
       "type": "application",
       "name": "opsweave",
@@ -333,8 +333,8 @@
     {
       "type": "library",
       "name": "opsweave",
-      "version": "0.1.0",
-      "purl": "pkg:pypi/opsweave@0.1.0"
+      "version": "0.1.1",
+      "purl": "pkg:pypi/opsweave@0.1.1"
     },
     {
       "type": "library",
@@ -377,6 +377,12 @@
       "name": "polars-runtime-32",
       "version": "2.2.0",
       "purl": "pkg:pypi/polars-runtime-32@2.2.0"
+    },
+    {
+      "type": "library",
+      "name": "prometheus-client",
+      "version": "0.27.0",
+      "purl": "pkg:pypi/prometheus-client@0.27.0"
     },
     {
       "type": "library",
