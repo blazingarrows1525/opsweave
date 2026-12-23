@@ -41,6 +41,64 @@ def _modality_split_cols(columns: list[str]) -> dict[str, list[str]]:
     }
 
 
+def build_cross_modal_gated_mlp(dims: dict[str, int], hidden_dim: int = 32) -> Any:
+    """Build shared modality-gated MLP encoder used by both M5B (BCE) and M5B-Listwise."""
+    import torch
+    from torch import nn
+
+    class _SharedCrossModalGatedMLP(nn.Module):  # type: ignore[misc,unused-ignore]
+        def __init__(self) -> None:
+            super().__init__()
+            self.enc_m = nn.Sequential(
+                nn.Linear(dims["metrics"], hidden_dim),
+                nn.LayerNorm(hidden_dim),
+                nn.GELU(),
+                nn.Dropout(0.15),
+            )
+            self.enc_l = nn.Sequential(
+                nn.Linear(dims["logs"], hidden_dim),
+                nn.LayerNorm(hidden_dim),
+                nn.GELU(),
+                nn.Dropout(0.15),
+            )
+            self.enc_t = nn.Sequential(
+                nn.Linear(dims["traces"], hidden_dim),
+                nn.LayerNorm(hidden_dim),
+                nn.GELU(),
+                nn.Dropout(0.15),
+            )
+            self.enc_g = nn.Sequential(
+                nn.Linear(dims["topo"], hidden_dim),
+                nn.LayerNorm(hidden_dim),
+                nn.GELU(),
+                nn.Dropout(0.15),
+            )
+            self.gate = nn.Sequential(nn.Linear(hidden_dim * 4, 4), nn.Sigmoid())
+            self.head = nn.Sequential(
+                nn.Linear(hidden_dim * 4, hidden_dim),
+                nn.GELU(),
+                nn.Dropout(0.15),
+                nn.Linear(hidden_dim, 1),
+            )
+
+        def forward(
+            self, xm: torch.Tensor, xl: torch.Tensor, xt: torch.Tensor, xg: torch.Tensor
+        ) -> torch.Tensor:
+            hm = self.enc_m(xm)
+            hl = self.enc_l(xl)
+            ht = self.enc_t(xt)
+            hg = self.enc_g(xg)
+            cat = torch.cat([hm, hl, ht, hg], dim=-1)
+            gw = self.gate(cat)
+            gated = torch.cat(
+                [hm * gw[:, 0:1], hl * gw[:, 1:2], ht * gw[:, 2:3], hg * gw[:, 3:4]], dim=-1
+            )
+            out: torch.Tensor = self.head(gated).squeeze(-1)
+            return out
+
+    return _SharedCrossModalGatedMLP()
+
+
 def _train_and_predict_torch_fold(
     tr_df: pd.DataFrame,
     te_df: pd.DataFrame,
@@ -87,63 +145,6 @@ def _train_and_predict_torch_fold(
     pos_rate = max(float(y_tr_np.mean()), 1e-4)
     pos_w = float(min(12.0, max(1.0, (1.0 - pos_rate) / pos_rate)))
 
-    class _CrossModalGatedMLP(nn.Module):  # type: ignore[misc,unused-ignore]
-        def __init__(self) -> None:
-            super().__init__()
-            self.enc_m = nn.Sequential(
-                nn.Linear(dims["metrics"], hidden_dim),
-                nn.LayerNorm(hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-            )
-            self.enc_l = nn.Sequential(
-                nn.Linear(dims["logs"], hidden_dim),
-                nn.LayerNorm(hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-            )
-            self.enc_t = nn.Sequential(
-                nn.Linear(dims["traces"], hidden_dim),
-                nn.LayerNorm(hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-            )
-            self.enc_g = nn.Sequential(
-                nn.Linear(dims["topo"], hidden_dim),
-                nn.LayerNorm(hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-            )
-            self.gate = nn.Sequential(nn.Linear(hidden_dim * 4, 4), nn.Sigmoid())
-            self.head = nn.Sequential(
-                nn.Linear(hidden_dim * 4, hidden_dim),
-                nn.GELU(),
-                nn.Dropout(0.15),
-                nn.Linear(hidden_dim, 1),
-            )
-
-        def forward(
-            self, xm: torch.Tensor, xl: torch.Tensor, xt: torch.Tensor, xg: torch.Tensor
-        ) -> torch.Tensor:
-            hm = self.enc_m(xm)
-            hl = self.enc_l(xl)
-            ht = self.enc_t(xt)
-            hg = self.enc_g(xg)
-            cat = torch.cat([hm, hl, ht, hg], dim=-1)
-            gw = self.gate(cat)
-            gated = torch.cat(
-                [
-                    hm * gw[:, 0:1],
-                    hl * gw[:, 1:2],
-                    ht * gw[:, 2:3],
-                    hg * gw[:, 3:4],
-                ],
-                dim=-1,
-            )
-            out: torch.Tensor = self.head(gated).squeeze(-1)
-            return out
-
-    # Presence masks strictly from observed features (no label leakage)
     has_l_tr = (
         torch.tensor(tr_df["has_logs"].to_numpy(dtype="float32"), device=device).unsqueeze(-1)
         if "has_logs" in tr_df.columns
@@ -184,7 +185,7 @@ def _train_and_predict_torch_fold(
         torch.manual_seed(s)
         if device.type == "cuda":
             torch.cuda.manual_seed_all(s)
-        model = _CrossModalGatedMLP().to(device)
+        model = build_cross_modal_gated_mlp(dims, hidden_dim).to(device)
         opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=2e-3)
         crit = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(pos_w, device=device))
 

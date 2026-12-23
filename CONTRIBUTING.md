@@ -1,19 +1,51 @@
 # Contributing to OpsWeave
 
-## Core Engineering Rules
+Thank you for contributing to **OpsWeave**! Every pull request should keep the platform reproducible, read-only by default, and grounded in measured evidence.
 
-1. **Model-first development**: Backend API routes and frontend views follow passing data/model gates.
-2. **Evidence over confidence**: Do not fabricate metrics, labels, dataset counts, or causal claims.
-3. **No raw datasets or secrets in Git**: Raw telemetry lives under `data/raw/` (gitignored), model weights under `artifacts/` (gitignored).
-4. **Decision log**: Record material architectural or methodological choices in `docs/architecture/decisions/`.
-5. **Reproducibility**: Pin dataset revisions, SHA-256 checksums, random seeds, split IDs, and `uv.lock`.
-
-## Local Checks
+## Local Setup
 
 ```bash
 uv sync --locked
-uv run ruff check src tests scripts
-uv run ruff format --check src tests scripts
-uv run mypy src/opsweave
-uv run pytest
+uv run --no-sync python -m opsweave.cli demo
 ```
+
+Optional frontend setup (`Node.js 22+`):
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+## Required Quality Checks
+
+Before opening a PR, please ensure:
+
+```bash
+uv run --no-sync ruff check src tests scripts
+uv run --no-sync ruff format --check src tests scripts
+uv run --no-sync mypy src/opsweave
+uv run --no-sync pytest -m "not integration"
+```
+
+And if you changed `frontend/`:
+
+```bash
+cd frontend
+npm run typecheck
+npm run build
+```
+
+## Project Rules
+
+1. **Zero fabrication:** Never invent metrics, citations, or benchmark results. Mark unexecuted checks `NOT_MEASURED`.
+2. **Keep core CI lightweight:** Do not add heavy GPU/ML extras (`torch`, `qdrant-client`, `sentence-transformers`) to `pyproject.toml` / `uv.lock`. Gate optional imports cleanly inside functions and add `# type: ignore[...,unused-ignore]` when mypy checks both with and without stubs.
+3. **Never commit raw datasets, `.db`, `.env`, secrets, or model weights (`artifacts/*`).**
+4. **Read-only by default:** v1 must not execute shell commands or mutate target infrastructure. Keep `OPSWEAVE_ALLOW_REMOTE_LLM=false`.
+5. **Correlation != causation:** Keep `is_causal=False` on observed call graphs and ranking scores.
+
+## Pull Request Checklist
+
+- [ ] Tests added/updated and passing cleanly without gitignored local datasets
+- [ ] `ruff`, `mypy --strict`, and `frontend` checks green
+- [ ] Documentation or model card updated if behavior/metrics changed
