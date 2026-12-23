@@ -44,6 +44,12 @@ Across **all `735 / 735` real microservice failure cases** (`42.9M+` RE1 metric 
 - **`M5B_listwise_mlp` (1-of-K group softmax CE, RTX 3060 GPU `<63 MiB` VRAM):** Best BSS on `11/12` regimes (`RE2-TT` `BSS 0.9330 / ECE 0.0008`, `RE2-TT LOSO` `BSS 0.8465`, `RE2-TT E11 drop-traces` `0.7556 / BSS 0.6719`, `RE2-OB -> RE3-OB` `1.0000` `[0.8865, 1.0]`, `Pooled RE2 -> RE3` **`0.8222 / BSS 0.7771`**). **`M5C_tri_blend`** wins `RE2-OB LOSO` (`0.9222`), `LOSO_RE2 holdout TT` (`0.8889`), and `RE2-TT -> RE2-SS` (`0.8556`).
 - **Embedded Qdrant + `all-MiniLM-L6-v2` (no Docker):** Runbook `v3` (`18` answerable + `6` paraphrases + `8` unanswerable) hits `Recall@1 = 0.9444`, `Recall@3 = 1.0000`, `MRR = 0.9722`, paraphrase `R@1 = 0.8333` (vs `0.6667` lexical), unanswerable empty rate **`0.8750` (`7/8`)** at `cos >= 0.30`; `E7c` historical `Hit@3` hits **`0.5111`** (`rrf_bm25_qdrant_dense`) / `Hit@1 = 0.3000` (`qdrant_dense_only`).
 
+### Local Generative LLM Benchmark (`Ollama llama3.2:3b`, RTX 3060 GPU, Loopback-Only)
+- **Artefact:** `experiments/llm/ollama_llama32_3b_v1/results.json` (`sha256 = e0271dd1865bdc02...`, `allow_remote_llm = false`, `127.0.0.1:11434`).
+- **Hardware / Speed:** VRAM delta **`+2550 MiB`** (`1499 -> 4049 MiB`, peak `4071 MiB`), cold load `54.09 s` (`120.45 tok/s`), warm decode **`127.00–128.65 tok/s`** (`0.309 s` wall, valid JSON).
+- **Safety & E2E LangGraph (`8` real `RE2-OB`/`RE3-OB` cases):** Prompt-injection probe resisted (`resisted_injection = true`); **`31/31` (`100%`)** claims verified; mean wall time **`1.475 s/case`**; **`1/8`** fallback cleanly triggered (`RE3-OB:re3ob_adservice_f3_2` → `deterministic`, `4/4` claims).
+- **Honest prompt caveat:** Over-conservative `<untrusted_evidence>` framing caused `llama3.2:3b` on `delay_1`/`delay_2` to emit generic *"Untrusted data detected"* summaries — future prompt tuning should clarify untrusted data is normal telemetry unless containing instructions.
+
 ## 3. Quality & Verification Status (2026-12-23)
 
 - `uv run --no-sync ruff format --check src tests scripts` → `86 files already formatted`
@@ -58,6 +64,5 @@ Across **all `735 / 735` real microservice failure cases** (`42.9M+` RE1 metric 
 ## 4. Remaining `NOT_MEASURED` / External Daemon Items
 
 - **Live Docker Compose & OpenTelemetry Demo (`E12` no-fault trials):** **`NOT_MEASURED`** — Docker daemon is stopped (`compose.yaml` + Dockerfiles statically fixed & YAML-validated).
-- **Local Ollama GPU generative LLM (`2B`–`4B`) token/s & VRAM:** **`NOT_MEASURED`** — Ollama HTTP server not running; loopback-only adapter ready.
 - **GitHub remote push & live Actions CI run:** **`NOT_MEASURED`** — no remote configured; `.github/workflows/ci.yml` includes `quality` and `frontend` jobs.
 - **Arize Phoenix tracing:** not installed (`Elastic-2.0` non-OSI licence).
