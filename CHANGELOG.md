@@ -2,6 +2,11 @@
 
 All notable releases of **OpsWeave** are documented here.
 
+## [0.1.1] — 2026-12-23
+
+### Fixed
+- Bundled `quickstart_incident/`, `quickstart_otlp/`, and `docs/runbooks/` inside the wheel (`src/opsweave/demo_data/`, `+34.8 KiB`) via `importlib.resources` so `opsweave demo` works from any working directory after `pip install`.
+
 ## [0.1.0] — 2026-12-23
 
 ### Added

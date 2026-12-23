@@ -1,0 +1,106 @@
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "orders"
+            }
+          }
+        ]
+      },
+      "scopeLogs": [
+        {
+          "logRecords": [
+            {
+              "timeUnixNano": "1730000000000000000",
+              "severityText": "INFO",
+              "body": {
+                "stringValue": "order ok"
+              }
+            },
+            {
+              "timeUnixNano": "1730000020000000000",
+              "severityText": "INFO",
+              "body": {
+                "stringValue": "order ok"
+              }
+            },
+            {
+              "timeUnixNano": "1730000040000000000",
+              "severityText": "INFO",
+              "body": {
+                "stringValue": "order ok"
+              }
+            },
+            {
+              "timeUnixNano": "1730000060000000000",
+              "severityText": "INFO",
+              "body": {
+                "stringValue": "order ok"
+              }
+            },
+            {
+              "timeUnixNano": "1730000080000000000",
+              "severityText": "INFO",
+              "body": {
+                "stringValue": "order ok"
+              }
+            },
+            {
+              "timeUnixNano": "1730000100000000000",
+              "severityText": "INFO",
+              "body": {
+                "stringValue": "order ok"
+              }
+            },
+            {
+              "timeUnixNano": "1730000120000000000",
+              "severityText": "ERROR",
+              "body": {
+                "stringValue": "timeout connecting to db"
+              }
+            },
+            {
+              "timeUnixNano": "1730000140000000000",
+              "severityText": "ERROR",
+              "body": {
+                "stringValue": "timeout connecting to db"
+              }
+            },
+            {
+              "timeUnixNano": "1730000160000000000",
+              "severityText": "ERROR",
+              "body": {
+                "stringValue": "timeout connecting to db"
+              }
+            },
+            {
+              "timeUnixNano": "1730000180000000000",
+              "severityText": "ERROR",
+              "body": {
+                "stringValue": "timeout connecting to db"
+              }
+            },
+            {
+              "timeUnixNano": "1730000200000000000",
+              "severityText": "ERROR",
+              "body": {
+                "stringValue": "timeout connecting to db"
+              }
+            },
+            {
+              "timeUnixNano": "1730000220000000000",
+              "severityText": "ERROR",
+              "body": {
+                "stringValue": "timeout connecting to db"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

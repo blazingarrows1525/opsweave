@@ -100,7 +100,10 @@ def test_alertmanager_webhook_dedup_and_api(
     assert body["read_only"] is True
 
 
-def test_cli_demo_and_status(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_demo_and_status(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
     with pytest.raises(SystemExit) as e1:
         cli_main(["status"])
     assert e1.value.code == 0
