@@ -1,0 +1,36 @@
+# Starting thresholds, not tuned against production traffic. Adjust them to your own baseline.
+groups:
+  - name: opsweave-api
+    rules:
+      - alert: OpsWeaveApiDown
+        expr: up{job="opsweave-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: Prometheus cannot scrape the OpsWeave API.
+          runbook: docs/operations/monitoring_and_alerts.md
+      - alert: OpsWeaveHighErrorRate
+        expr: |
+          sum(rate(opsweave_http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(opsweave_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: More than 5% of API requests are failing.
+          runbook: docs/operations/monitoring_and_alerts.md
+      - alert: OpsWeaveSlowRequests
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(opsweave_http_request_duration_seconds_bucket[5m]))) > 5
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: The 95th percentile API latency is above 5 seconds.
+          runbook: docs/operations/monitoring_and_alerts.md
+      - alert: OpsWeaveReviewsWaiting
+        expr: opsweave_pending_reviews > 0
+        for: 1h
+        labels: { severity: info }
+        annotations:
+          summary: Investigations have been waiting over an hour for an analyst.
+          runbook: docs/operations/monitoring_and_alerts.md
