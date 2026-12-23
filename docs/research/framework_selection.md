@@ -22,7 +22,17 @@
 | Dataset Hub | `huggingface-hub` | 2.8.0 (`>=3.10`) | Apache-2.0 | Pinned SHA download |
 | Dev/QA | `pytest`, `pytest-cov`, `hypothesis`, `ruff`, `mypy` | 9.2.0 / 7.1.0 / 6.177.3 / 0.17.8 / 2.5.0 | MIT / MIT / MPL-2.0 / MIT / MIT | Tests, property checks, lint, strict typing |
 
-## Deferred to Later Milestones (NOT installed yet)
+## Phase 4–9 Installed (`pyproject.toml` / `uv.lock`)
+
+| Phase | Package | Installed Version | Licence | Responsibility / Security Note |
+|---|---|---|---|---|
+| Phase 4 (M2) | `drain3` | 0.9.11 | MIT | In-memory log template mining (`persistence_handler=None` to block `jsonpickle==1.5.1` deserialisation risk) |
+| Phase 6 | `networkx` | 3.7 | BSD-3-Clause | Observed directed call graph (`is_causal=False`) |
+| Phase 8 | `langgraph` / `langgraph-checkpoint-sqlite` / `langchain-core` | 1.3.6 / 3.2.0 / 1.9.6 | MIT | 19-node bounded checkpointed investigation graph (pulls transitive `langsmith==0.18.2`; tracing disabled by default via unset `LANGCHAIN_TRACING_V2`) |
+| Phase 9 | `fastapi` / `uvicorn` / `sqlalchemy` / `alembic` / `httpx` | 0.168.4 / 0.58.0 / 2.1.10 / 1.20.1 / 0.29.0 | MIT / BSD | Modular monolith API, SQLite persistence + migration `0001_initial_schema`, RBAC, SSE, tests |
+| Phase 10 | `next` / `react` / `echarts` / `@xyflow/react` / `@tanstack/react-query` | 15.5.31 / 19.x / 5.6.x / 12.4.x / 5.66.x | MIT / Apache-2.0 | Read-only Command Centre UI (`frontend/package-lock.json`) |
+
+## Still Deferred / Not Installed
 
 | Phase | Package | Audited PyPI | Licence | Gate / Caveat |
 |---|---|---|---|---|

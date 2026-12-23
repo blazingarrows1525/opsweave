@@ -136,3 +136,39 @@ def test_split_manifest_blocks_leakage() -> None:
     assert manifest["incident_count"] == 6
     with pytest.raises(AssertionError, match="leakage"):
         assert_no_group_overlap(["a", "b"], ["g1", "g1"], {"a": 0, "b": 1})
+
+
+def test_ewma_fast_path_matches_reference_loop() -> None:
+    from opsweave.metrics.detectors import _ewma_scores
+
+    rng = np.random.default_rng(123)
+    norm = rng.normal(5.0, 0.8, size=50)
+    full = np.concatenate([norm, rng.normal(8.0, 1.0, size=60)])
+    fast = _ewma_scores(norm, full, 0.2, 1e-6)
+
+    mean = float(np.mean(norm))
+    std = max(float(np.std(norm)), 1e-6)
+    asym = std * float(np.sqrt(0.2 / 1.8))
+    z = mean
+    ref = np.zeros(len(full), dtype="float64")
+    for idx, val in enumerate(full):
+        z = 0.2 * float(val) + 0.8 * z
+        ref[idx] = abs(z - mean) / max(asym, 1e-6)
+    np.testing.assert_allclose(fast, np.clip(ref, 0.0, 1.0e4), rtol=1e-12, atol=1e-12)
+
+
+def test_new_metric_family_features_and_proxy_taxonomy() -> None:
+    from opsweave.common.security import classify_service_type
+
+    df = _make_synthetic_case_df(seed=3)
+    extra = df[df["service_id"] == "ob:adservice"].copy()
+    for m_name in ("latency-50", "latency-90", "workload"):
+        part = extra.copy()
+        part["metric_name"] = m_name
+        part["metric_id"] = part["metric_id"].str.replace(":cpu:", f":{m_name}:")
+        df = pd.concat([df, part], ignore_index=True)
+    res = analyze_case_metrics(df, "SYNTH:extra", DetectorParams(), seed=42)
+    for col in ("rz_latency_50", "rz_latency_90", "rz_workload"):
+        assert col in res.candidate_features.columns
+        assert np.isfinite(res.candidate_features[col].to_numpy()).all()
+    assert classify_service_type("InboundPassthroughClusterIpv4") == "ingress_proxy"

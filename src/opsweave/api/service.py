@@ -1,0 +1,459 @@
+"""Service layer decoupling FastAPI routes from ML artifacts, RAG, graph, and LangGraph."""
+
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, sessionmaker
+
+from opsweave.agents.workflow import build_investigation_graph
+from opsweave.common.security import sha256_file
+from opsweave.evaluation.agent_eval import _case_signal_input
+from opsweave.persistence.models import AuditLogRow, FeedbackRow, IncidentRow, InvestigationRow
+from opsweave.retrieval.historical import build_historical_incident_chunks
+from opsweave.retrieval.hybrid import HybridKnowledgeIndex, build_runbook_index
+
+
+class OpsWeaveBackendService:
+    """Real-data backed service layer for OpsWeave API v1."""
+
+    def __init__(
+        self,
+        *,
+        session_factory: sessionmaker[Session],
+        repo_root: Path = Path("."),
+    ) -> None:
+        self.session_factory = session_factory
+        self.repo_root = repo_root
+        self.runbooks_dir = repo_root / "docs" / "runbooks"
+        self.runbook_index: HybridKnowledgeIndex | None = (
+            build_runbook_index(self.runbooks_dir) if self.runbooks_dir.exists() else None
+        )
+        self._multimodal_df: pd.DataFrame | None = None
+        self._edges_df: pd.DataFrame | None = None
+        self._historical_index: HybridKnowledgeIndex | None = None
+        self._load_real_feature_tables()
+        self.workflow = build_investigation_graph(
+            runbook_index=self.runbook_index,
+            historical_index=self._historical_index,
+        )
+
+    def _load_real_feature_tables(self) -> None:
+        for rel in ("experiments/fusion/re2ob_full_v1", "experiments/fusion/re2ob_rep1_v1"):
+            base = self.repo_root / rel
+            feat_p = base / "multimodal_features.parquet"
+            edge_p = base / "observed_edges.parquet"
+            if feat_p.exists():
+                self._multimodal_df = pd.read_parquet(feat_p)
+                self._edges_df = pd.read_parquet(edge_p) if edge_p.exists() else pd.DataFrame()
+                all_ids = set(self._multimodal_df["incident_id"].astype(str).unique().tolist())
+                chunks = build_historical_incident_chunks(
+                    self._multimodal_df,
+                    allowed_incident_ids=all_ids,
+                    dataset_version=base.name,
+                )
+                self._historical_index = HybridKnowledgeIndex(chunks)
+                break
+
+    def seed_real_incidents(self) -> int:
+        """Idempotently populate incidents table from processed real benchmark manifests."""
+        added = 0
+        with self.session_factory() as db:
+            for suite_dir in (
+                "data/processed/rcaeval_re1ob",
+                "data/processed/rcaeval_re1ss",
+                "data/processed/rcaeval_re1tt",
+            ):
+                p = self.repo_root / suite_dir / "incidents.parquet"
+                if not p.exists():
+                    continue
+                inc_df = pd.read_parquet(p)
+                for r in inc_df.to_dict(orient="records"):
+                    inc_id = str(r["incident_id"])
+                    if db.get(IncidentRow, inc_id) is None:
+                        db.add(
+                            IncidentRow(
+                                incident_id=inc_id,
+                                source_dataset=str(r["source_dataset"]),
+                                source_case_id=str(r["source_case_id"]),
+                                system_id=str(r["system_id"]),
+                                environment=str(r.get("environment", "benchmark_rcaeval")),
+                                fault_type=(
+                                    str(r["fault_type"]) if pd.notna(r["fault_type"]) else None
+                                ),
+                                ground_truth_service_id=(
+                                    str(r["ground_truth_root_cause_service_id"])
+                                    if pd.notna(r["ground_truth_root_cause_service_id"])
+                                    else None
+                                ),
+                                available_modalities=list(r["available_modalities"]),
+                                metadata_json={
+                                    "incident_start_utc": str(r["incident_start_utc"]),
+                                    "incident_end_utc": str(r["incident_end_utc"]),
+                                    "split_group_event": str(r["split_group_event"]),
+                                },
+                            )
+                        )
+                        added += 1
+            if self._multimodal_df is not None:
+                for inc_id, g in self._multimodal_df.groupby("incident_id", sort=True):
+                    inc_str = str(inc_id)
+                    if db.get(IncidentRow, inc_str) is not None:
+                        continue
+                    pos = g[g["_label"] == 1]
+                    gt = str(pos["candidate_service_id"].iloc[0]) if not pos.empty else None
+                    fault = str(g["_fault"].iloc[0]) if "_fault" in g.columns else None
+                    mods = ["metrics"]
+                    if "has_logs" in g.columns and float(g["has_logs"].max()) > 0:
+                        mods.append("logs")
+                    if "has_traces" in g.columns and float(g["has_traces"].max()) > 0:
+                        mods.append("traces")
+                    db.add(
+                        IncidentRow(
+                            incident_id=inc_str,
+                            source_dataset="RE2-OB",
+                            source_case_id=inc_str.split(":", 1)[-1],
+                            system_id="ob",
+                            environment="benchmark_rcaeval",
+                            fault_type=fault,
+                            ground_truth_service_id=gt,
+                            available_modalities=mods,
+                            metadata_json={"has_multimodal_features": True},
+                        )
+                    )
+                    added += 1
+            db.commit()
+        return added
+
+    def record_audit(
+        self, request_id: str, actor_role: str, action: str, target_id: str | None = None
+    ) -> None:
+        with self.session_factory() as db:
+            db.add(
+                AuditLogRow(
+                    request_id=request_id,
+                    actor_role=actor_role,
+                    action=action,
+                    target_id=target_id,
+                )
+            )
+            db.commit()
+
+    def list_incidents(
+        self,
+        *,
+        source_dataset: str | None = None,
+        system_id: str | None = None,
+        fault_type: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[dict[str, Any]], int]:
+        with self.session_factory() as db:
+            stmt = select(IncidentRow)
+            cnt_stmt = select(func.count()).select_from(IncidentRow)
+            if source_dataset:
+                stmt = stmt.where(IncidentRow.source_dataset == source_dataset)
+                cnt_stmt = cnt_stmt.where(IncidentRow.source_dataset == source_dataset)
+            if system_id:
+                stmt = stmt.where(IncidentRow.system_id == system_id)
+                cnt_stmt = cnt_stmt.where(IncidentRow.system_id == system_id)
+            if fault_type:
+                stmt = stmt.where(IncidentRow.fault_type == fault_type)
+                cnt_stmt = cnt_stmt.where(IncidentRow.fault_type == fault_type)
+            total = int(db.execute(cnt_stmt).scalar_one())
+            rows = (
+                db.execute(stmt.order_by(IncidentRow.incident_id).offset(offset).limit(limit))
+                .scalars()
+                .all()
+            )
+            return [self._serialize_incident(r) for r in rows], total
+
+    def get_incident(self, incident_id: str) -> dict[str, Any] | None:
+        with self.session_factory() as db:
+            row = db.get(IncidentRow, incident_id)
+            return self._serialize_incident(row) if row else None
+
+    def create_incident(self, payload: dict[str, Any]) -> dict[str, Any]:
+        inc_id = (
+            payload.get("incident_id") or f"{payload['source_dataset']}:{payload['source_case_id']}"
+        )
+        with self.session_factory() as db:
+            existing = db.get(IncidentRow, inc_id)
+            if existing is not None:
+                return self._serialize_incident(existing)
+            row = IncidentRow(
+                incident_id=inc_id,
+                source_dataset=str(payload["source_dataset"]),
+                source_case_id=str(payload["source_case_id"]),
+                system_id=str(payload["system_id"]),
+                environment=str(payload["environment"]),
+                fault_type=payload.get("fault_type"),
+                available_modalities=list(payload.get("available_modalities") or ["metrics"]),
+                metadata_json=dict(payload.get("metadata_json") or {}),
+            )
+            db.add(row)
+            db.commit()
+            db.refresh(row)
+            return self._serialize_incident(row)
+
+    def _build_signal_input_for_incident(self, row: IncidentRow) -> dict[str, Any]:
+        inc_id = row.incident_id
+        if self._multimodal_df is not None:
+            g = self._multimodal_df[self._multimodal_df["incident_id"] == inc_id]
+            if not g.empty:
+                g_copy = g.copy()
+                cmax = max(float(g_copy["cusum_max"].max()), 1e-6)
+                jmax = (
+                    max(float(g_copy["log_template_jsd"].max()), 1e-6)
+                    if "log_template_jsd" in g_copy.columns
+                    else 1.0
+                )
+                tmax = (
+                    max(float(g_copy["trace_self_p95_log_ratio"].clip(lower=0).max()), 1e-6)
+                    if "trace_self_p95_log_ratio" in g_copy.columns
+                    else 1.0
+                )
+                l_term = (
+                    g_copy["log_template_jsd"] / jmax
+                    if "log_template_jsd" in g_copy.columns
+                    else 0.0
+                )
+                t_term = (
+                    g_copy["trace_self_p95_log_ratio"].clip(lower=0) / tmax
+                    if "trace_self_p95_log_ratio" in g_copy.columns
+                    else 0.0
+                )
+                g_copy["blend_score"] = (
+                    0.50 * (g_copy["cusum_max"] / cmax) + 0.25 * l_term + 0.25 * t_term
+                )
+                edges = self._edges_df if self._edges_df is not None else pd.DataFrame()
+                return _case_signal_input(
+                    inc_id, g_copy, edges, "blend_score", "unsupervised_multimodal_blend_v1"
+                )
+
+        re1_map = {
+            "RE1-OB": "experiments/metrics/re1ob_m0_m1_v1/candidate_features.parquet",
+            "RE1-SS": "experiments/metrics/re1ss_m0_m1_v1/candidate_features.parquet",
+            "RE1-TT": "experiments/metrics/re1tt_m0_m1_v1/candidate_features.parquet",
+        }
+        rel = re1_map.get(row.source_dataset)
+        if rel and (self.repo_root / rel).exists():
+            fdf = pd.read_parquet(self.repo_root / rel)
+            g = fdf[fdf["incident_id"] == inc_id].copy()
+            if not g.empty:
+                cmax = max(float(g["cusum_max"].max()), 1e-6)
+                g["cusum_norm"] = g["cusum_max"] / cmax
+                return _case_signal_input(inc_id, g, pd.DataFrame(), "cusum_norm", "M1c_cusum_norm")
+
+        return {"available_modalities": [], "ranked_candidates": []}
+
+    def run_investigation(
+        self,
+        incident_id: str,
+        *,
+        idempotency_key: str | None = None,
+        enable_verifier: bool = True,
+        require_human_review: bool = False,
+        min_top_score: float = 0.35,
+        min_margin: float = 0.10,
+        min_modalities: int = 1,
+    ) -> dict[str, Any] | None:
+        with self.session_factory() as db:
+            if idempotency_key:
+                prev = db.execute(
+                    select(InvestigationRow).where(
+                        InvestigationRow.idempotency_key == idempotency_key
+                    )
+                ).scalar_one_or_none()
+                if prev is not None:
+                    return dict(prev.report_json)
+            row = db.get(IncidentRow, incident_id)
+            if row is None:
+                return None
+
+            inv_id = f"inv-{uuid.uuid4().hex[:12]}"
+            sig = self._build_signal_input_for_incident(row)
+            meta = row.metadata_json or {}
+            out = self.workflow.invoke(
+                {
+                    "investigation_id": inv_id,
+                    "incident_id": row.incident_id,
+                    "system_id": row.system_id,
+                    "environment": row.environment,
+                    "time_window": {
+                        "start_utc": meta.get("incident_start_utc"),
+                        "end_utc": meta.get("incident_end_utc"),
+                    },
+                    "enable_verifier": enable_verifier,
+                    "require_human_review": require_human_review,
+                    "signal_summary_input": sig,
+                    "sufficiency_policy": {
+                        "min_top_score": min_top_score,
+                        "min_margin": min_margin,
+                        "min_modalities": min_modalities,
+                    },
+                },
+                config={"configurable": {"thread_id": inv_id}},
+            )
+            report: dict[str, Any] = dict(out["report"])
+            ranked = report.get("ranked_candidates") or []
+            db.add(
+                InvestigationRow(
+                    investigation_id=inv_id,
+                    incident_id=row.incident_id,
+                    status=str(report["status"]),
+                    abstention_reason=report.get("abstention_reason"),
+                    top_candidate_service_id=str(ranked[0]["service_id"]) if ranked else None,
+                    top_candidate_score=float(ranked[0]["score"]) if ranked else None,
+                    graph_version=str(report["graph_version"]),
+                    provider_name=str(report["provider_name"]),
+                    model_id=str(report["model_id"]),
+                    report_json=report,
+                    idempotency_key=idempotency_key,
+                )
+            )
+            db.commit()
+            return report
+
+    def list_investigations(
+        self, limit: int = 25, offset: int = 0
+    ) -> tuple[list[dict[str, Any]], int]:
+        with self.session_factory() as db:
+            total = int(db.execute(select(func.count()).select_from(InvestigationRow)).scalar_one())
+            rows = (
+                db.execute(
+                    select(InvestigationRow)
+                    .order_by(InvestigationRow.created_at_utc.desc())
+                    .offset(offset)
+                    .limit(limit)
+                )
+                .scalars()
+                .all()
+            )
+            return [
+                {
+                    "investigation_id": r.investigation_id,
+                    "incident_id": r.incident_id,
+                    "status": r.status,
+                    "top_candidate_service_id": r.top_candidate_service_id,
+                    "top_candidate_score": r.top_candidate_score,
+                    "graph_version": r.graph_version,
+                    "model_id": r.model_id,
+                    "created_at_utc": r.created_at_utc.isoformat(),
+                }
+                for r in rows
+            ], total
+
+    def get_investigation(self, investigation_id: str) -> dict[str, Any] | None:
+        with self.session_factory() as db:
+            row = db.get(InvestigationRow, investigation_id)
+            return dict(row.report_json) if row else None
+
+    def list_models_and_experiments(self) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for p in sorted((self.repo_root / "experiments").rglob("results.json")):
+            data = json.loads(p.read_text(encoding="utf-8"))
+            out.append(
+                {
+                    "model_id": str(data.get("experiment_id", p.parent.name)),
+                    "path": p.relative_to(self.repo_root).as_posix(),
+                    "sha256": sha256_file(p),
+                    "generated_at_utc": data.get("generated_at_utc"),
+                    "dataset": data.get("source_dataset") or data.get("dataset_name"),
+                    "incident_count": data.get("incident_count"),
+                }
+            )
+        return out
+
+    def get_model_metrics(self, model_id: str) -> dict[str, Any] | None:
+        for p in sorted((self.repo_root / "experiments").rglob("results.json")):
+            data = json.loads(p.read_text(encoding="utf-8"))
+            eid = str(data.get("experiment_id", p.parent.name))
+            if eid == model_id or p.parent.name == model_id:
+                return dict(data)
+        return None
+
+    def create_feedback(self, actor_role: str, payload: dict[str, Any]) -> dict[str, Any] | None:
+        with self.session_factory() as db:
+            inv = db.get(InvestigationRow, str(payload["investigation_id"]))
+            if inv is None:
+                return None
+            fb = FeedbackRow(
+                investigation_id=inv.investigation_id,
+                analyst_role=actor_role,
+                verdict=str(payload["verdict"]),
+                confirmed_service_id=payload.get("confirmed_service_id"),
+                notes=str(payload.get("notes", "")),
+            )
+            db.add(fb)
+            db.commit()
+            db.refresh(fb)
+            return {
+                "feedback_id": fb.feedback_id,
+                "investigation_id": fb.investigation_id,
+                "verdict": fb.verdict,
+                "confirmed_service_id": fb.confirmed_service_id,
+                "notes": fb.notes,
+                "created_at_utc": fb.created_at_utc.isoformat(),
+            }
+
+    def search_knowledge(
+        self,
+        query: str,
+        *,
+        top_k: int = 5,
+        method: str = "rrf_hybrid",
+        source_type: str | None = None,
+    ) -> list[dict[str, Any]]:
+        results: list[dict[str, Any]] = []
+        if source_type in (None, "runbook_chunk") and self.runbook_index is not None:
+            for item in self.runbook_index.search(query, top_k=top_k, method=method):
+                results.append(item.model_dump(mode="json"))
+        if source_type in (None, "historical_incident") and self._historical_index is not None:
+            for item in self._historical_index.search(query, top_k=top_k, method=method):
+                results.append(item.model_dump(mode="json"))
+        return results[:top_k]
+
+    def system_status(self) -> dict[str, Any]:
+        with self.session_factory() as db:
+            inc_cnt = int(db.execute(select(func.count()).select_from(IncidentRow)).scalar_one())
+            inv_cnt = int(
+                db.execute(select(func.count()).select_from(InvestigationRow)).scalar_one()
+            )
+            fb_cnt = int(db.execute(select(func.count()).select_from(FeedbackRow)).scalar_one())
+        return {
+            "status": "ok",
+            "timestamp_utc": datetime.now(tz=UTC).isoformat().replace("+00:00", "Z"),
+            "incidents_indexed": inc_cnt,
+            "investigations_stored": inv_cnt,
+            "feedback_entries": fb_cnt,
+            "runbook_chunks": self.runbook_index.chunk_count if self.runbook_index else 0,
+            "historical_chunks": (
+                self._historical_index.chunk_count if self._historical_index else 0
+            ),
+            "multimodal_features_loaded": self._multimodal_df is not None,
+            "experiments_available": len(self.list_models_and_experiments()),
+            "remote_llm_enabled": False,
+        }
+
+    @staticmethod
+    def _serialize_incident(r: IncidentRow) -> dict[str, Any]:
+        return {
+            "incident_id": r.incident_id,
+            "source_dataset": r.source_dataset,
+            "source_case_id": r.source_case_id,
+            "system_id": r.system_id,
+            "environment": r.environment,
+            "fault_type": r.fault_type,
+            "ground_truth_service_id": r.ground_truth_service_id,
+            "available_modalities": list(r.available_modalities or []),
+            "status": r.status,
+            "metadata_json": dict(r.metadata_json or {}),
+            "created_at_utc": r.created_at_utc.isoformat(),
+        }

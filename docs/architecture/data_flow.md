@@ -1,21 +1,38 @@
-# Data Flow — Milestone 1 & Target Pipeline
+# Data Flow Architecture
+
+**Status:** Active for Milestone 1 (metrics-only); logs/traces/graph/RAG/agent stages dashed until implemented.
 
 ```mermaid
 flowchart TD
-    A["HF Hub pinned revision\n(phamquiluan/RCAEval @ 8b6c06a7)"] --> B["scripts/download_datasets.py\nRetry + Timeout + SHA-256"]
-    B --> C["data/raw/rcaeval/re1ob/\n(Immutable, gitignored)"]
-    B --> M["data/manifests/re1ob_manifest.json\n& dataset_inventory.csv"]
-    C --> D["scripts/validate_dataset.py\nSchema, Timestamp, Null, Dup checks"]
-    D --> Q["data/interim/quarantine/\n(Invalid records, zero silent drops)"]
-    D --> E["scripts/preprocess_telemetry.py\nCanonical Long MetricPoints + IncidentCases"]
-    E --> F["data/processed/re1ob/\nParquet + deterministic split_manifest.json"]
-    F --> G["scripts/evaluate_model.py\nM0/M1 Detectors + Incident-Grouped Splits"]
-    G --> H["experiments/metrics/\nReproducible JSON/CSV + Report"]
+    HF["Hugging Face RCAEval
+(pinned SHA 8b6c06a7)"] --> DL["downloader.py
+(SHA-256 manifest + inventory upsert)"]
+    DL --> RAW["data/raw/<dataset>/
+(immutable, gitignored)"]
+    RAW --> VAL["validator.py
+(schema, time unit, NaN/Inf, quarantine)"]
+    VAL --> DQ["data/interim/<dataset>/
+data_quality_report.json"]
+    VAL --> PRE["rcaeval_metrics.py
+(UTC MetricPoint long Parquet, Zstd)"]
+    PRE --> PROC["data/processed/<dataset>/
+incidents + services + metrics_long + lineage"]
+    PRE --> SPL["data/manifests/<dataset>_splits.json
+(event, fault, service grouped CV)"]
+    PROC --> DET["detectors.py (M0/M1)
+fit strictly on t < inject_time"]
+    SPL --> RUN["runner.py (M0/M1/M4)
+LogReg, LightGBM, Platt LogReg"]
+    DET --> RUN
+    RUN --> EXP["experiments/metrics/<run>/
+results.json + candidate_features.parquet"]
+    RUN --> ART["artifacts/<run>/
+*.joblib + artifact_manifest.json"]
 ```
 
-## Leakage Prevention Invariants
+## Leakage Boundaries
 
-1. `inject_time` is used **only** for defining `normal` (`t < inject_time`) vs `faulty` (`t >= inject_time`) evaluation windows and deriving window labels. Post-onset statistics never enter normal scalers.
-2. `root_cause_service` and `fault` are stripped from detector and feature inputs at inference time.
-3. Supervised rankers split by group key `re1ob:{service}:{fault}` (all 5 repetitions together), plus leave-one-fault-out and leave-one-service-out diagnostics.
-4. Normalisation scalers and supervised models fit strictly inside each training fold.
+1. **Temporal boundary:** All unsupervised normalisers (median/MAD, mean/std, IsolationForest) fit strictly on `window_phase == "normal"` (`t < inject_time`).
+2. **Label boundary:** `analyze_case_metrics` rejects/ignores all label columns (`ground_truth_root_cause_service_id`, `fault_type`).
+3. **Fold boundary:** `StandardScaler`, `LogisticRegression`, `LGBMClassifier`, `CalibratedClassifierCV` (inner `GroupKFold`), and M0c frequency prior fit strictly on training folds. `assert_no_group_overlap` enforces zero group leakage.
+4. **Candidate-pool boundary:** Primary metrics rank **all observed entities**, never pre-filtered by benchmark ground-truth service lists.

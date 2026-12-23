@@ -189,10 +189,19 @@ def download_rcaeval_subset(cfg: DataConfig) -> DatasetManifest:
     manifest_map = {r.relative_path: r for r in file_records}
     inv_rows = _build_inventory_rows(cases_parquet, cfg.raw_dir, manifest_map, cfg, downloaded_at)
     fieldnames = list(inv_rows[0].keys())
+    merged: dict[tuple[str, str], dict[str, str | int | bool]] = {}
+    if inventory_path.exists():
+        with inventory_path.open("r", encoding="utf-8", newline="") as fh:
+            for existing in csv.DictReader(fh):
+                key = (existing.get("dataset_name", ""), existing.get("case_id", ""))
+                merged[key] = dict(existing)
+    for row_out in inv_rows:
+        merged[(str(row_out["dataset_name"]), str(row_out["case_id"]))] = row_out
     with inventory_path.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
-        writer.writerows(inv_rows)
+        for key in sorted(merged):
+            writer.writerow(merged[key])
 
     logger.info(
         "download_verified",

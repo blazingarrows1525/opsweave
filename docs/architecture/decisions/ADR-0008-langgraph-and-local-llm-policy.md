@@ -1,0 +1,3 @@
+# ADR-0008: Bounded LangGraph Workflow & Local-Only Grounded Synthesis
+- **Date:** 2026-12-23 | **Status:** Accepted
+- **Decision:** Implement an explicit 19-node checkpointed LangGraph `StateGraph` (`max_retrieval_retries <= 2`, no unconstrained agent swarm). Default synthesizer is `DeterministicGroundedSynthesizer` (zero hallucinated IDs, zero GPU cost). `OllamaLocalProvider` is optional, loopback-only by default (`allow_remote_llm=False`), wraps evidence in `<untrusted_evidence>` tags, and falls back gracefully when Ollama is offline.

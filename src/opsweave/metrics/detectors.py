@@ -97,7 +97,7 @@ def _ewma_scores(
         padded[0] = mean
         padded[1:] = full_vals
         ema = pd.Series(padded).ewm(alpha=alpha, adjust=False).mean().to_numpy(dtype="float64")[1:]
-        return np.clip(np.abs(ema - mean) / denom, 0.0, 1.0e4)
+        return np.asarray(np.clip(np.abs(ema - mean) / denom, 0.0, 1.0e4), dtype="float64")
     z = mean
     scores = np.zeros(len(full_vals), dtype="float64")
     for idx, val in enumerate(full_vals):
