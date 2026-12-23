@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { EChartsBox } from "@/components/echarts-box";
 import { ClaimKindBadge, PageHeader, StateBanner, StatusBadge } from "@/components/ui";
 import type { InvestigationReport } from "@/types/api";
 
@@ -17,6 +18,29 @@ export default function InvestigationWorkspacePage() {
   const q = useQuery({
     queryKey: ["investigation", id],
     queryFn: () => apiFetch<InvestigationReport>(`/api/v1/investigations/${id}`),
+    enabled: Boolean(id),
+  });
+
+  const attrQ = useQuery({
+    queryKey: ["investigation-attr", id],
+    queryFn: () =>
+      apiFetch<{
+        conformal: {
+          calibrated: boolean;
+          target_90_set?: string[];
+          target_90_size?: number;
+          target_95_set?: string[];
+          target_95_size?: number;
+          warning?: string;
+        };
+        treeshap: {
+          available: boolean;
+          service_id?: string;
+          model_explained?: string;
+          modality_contributions?: Record<string, number>;
+          top_features?: Array<{ feature: string; modality: string; value: number; shap_logit: number }>;
+        };
+      }>(`/api/v1/investigations/${id}/attribution`),
     enabled: Boolean(id),
   });
 
@@ -45,6 +69,21 @@ export default function InvestigationWorkspacePage() {
     URL.revokeObjectURL(url);
   }
 
+  async function exportMarkdown() {
+    if (!rep) return;
+    const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+    const resp = await fetch(`${base}/api/v1/investigations/${rep.investigation_id}/export?format=markdown`);
+    if (!resp.ok) return;
+    const md = await resp.text();
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${rep.investigation_id}-postmortem.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="max-w-7xl mx-auto">
       <PageHeader
@@ -52,13 +91,22 @@ export default function InvestigationWorkspacePage() {
         subtitle={rep ? `${rep.incident_id} | modalities: ${rep.data_availability.join(", ") || "none"}` : "Loading persisted report"}
         action={
           rep ? (
-            <button
-              type="button"
-              onClick={exportJson}
-              className="px-3 py-1.5 rounded border border-ops-border bg-ops-panel hover:bg-ops-panelAlt text-xs font-mono"
-            >
-              Export JSON Report
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={exportMarkdown}
+                className="px-3 py-1.5 rounded border border-ops-accent/50 bg-ops-accent/10 hover:bg-ops-accent/20 text-ops-accent text-xs font-mono"
+              >
+                Export Post-Mortem (.md)
+              </button>
+              <button
+                type="button"
+                onClick={exportJson}
+                className="px-3 py-1.5 rounded border border-ops-border bg-ops-panel hover:bg-ops-panelAlt text-xs font-mono"
+              >
+                Export JSON
+              </button>
+            </div>
           ) : undefined
         }
       />
@@ -132,6 +180,70 @@ export default function InvestigationWorkspacePage() {
               </div>
             </section>
           </div>
+
+          {attrQ.data && (attrQ.data.conformal.calibrated || attrQ.data.treeshap.available) && (
+            <div className="grid lg:grid-cols-2 gap-6">
+              {attrQ.data.conformal.calibrated && (
+                <section className="rounded-lg border border-ops-border bg-ops-panel p-5 space-y-2">
+                  <h2 className="text-sm font-semibold">Split-Conformal Prediction Sets (RE2-Calibrated LAC)</h2>
+                  <p className="text-xs text-ops-muted">{attrQ.data.conformal.warning}</p>
+                  <div className="text-xs font-mono space-y-1.5 pt-1">
+                    <p>
+                      <span className="text-ops-muted">90% target (size={attrQ.data.conformal.target_90_size}):</span>{" "}
+                      <span className="text-emerald-300">
+                        {attrQ.data.conformal.target_90_set?.join(", ") || "empty (abstain)"}
+                      </span>
+                    </p>
+                    <p>
+                      <span className="text-ops-muted">95% target (size={attrQ.data.conformal.target_95_size}):</span>{" "}
+                      <span className="text-sky-300">
+                        {attrQ.data.conformal.target_95_set?.join(", ") || "empty (abstain)"}
+                      </span>
+                    </p>
+                  </div>
+                </section>
+              )}
+              {attrQ.data.treeshap.available && attrQ.data.treeshap.top_features && (
+                <section className="rounded-lg border border-ops-border bg-ops-panel p-5">
+                  <h2 className="text-sm font-semibold mb-1">
+                    Native TreeSHAP Attribution ({attrQ.data.treeshap.service_id})
+                  </h2>
+                  <p className="text-[11px] font-mono text-ops-muted mb-2">
+                    {attrQ.data.treeshap.model_explained} |{" "}
+                    {Object.entries(attrQ.data.treeshap.modality_contributions ?? {})
+                      .map(([k, v]) => `${k}=${v >= 0 ? "+" : ""}${v.toFixed(2)}`)
+                      .join(" · ")}
+                  </p>
+                  <EChartsBox
+                    height={230}
+                    option={{
+                      backgroundColor: "transparent",
+                      tooltip: { trigger: "axis" },
+                      grid: { left: 150, right: 20, top: 12, bottom: 26 },
+                      xAxis: { type: "value", axisLabel: { color: "#94a3b8" } },
+                      yAxis: {
+                        type: "category",
+                        data: [...attrQ.data.treeshap.top_features].slice(0, 8).reverse().map((f) => f.feature),
+                        axisLabel: { color: "#cbd5e1", fontSize: 10 },
+                      },
+                      series: [
+                        {
+                          type: "bar",
+                          data: [...attrQ.data.treeshap.top_features]
+                            .slice(0, 8)
+                            .reverse()
+                            .map((f) => ({
+                              value: f.shap_logit,
+                              itemStyle: { color: f.shap_logit >= 0 ? "#34d399" : "#fb7185" },
+                            })),
+                        },
+                      ],
+                    }}
+                  />
+                </section>
+              )}
+            </div>
+          )}
 
           <section className="rounded-lg border border-ops-border bg-ops-panel p-5">
             <h2 className="text-sm font-semibold mb-2">Safe Read-Only Next Checks</h2>

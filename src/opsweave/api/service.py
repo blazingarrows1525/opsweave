@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from opsweave.agents.workflow import build_investigation_graph
+from opsweave.api.attribution import NativeTreeShapExplainer, render_investigation_markdown
 from opsweave.common.security import sha256_file
 from opsweave.evaluation.agent_eval import _case_signal_input
 from opsweave.persistence.models import AuditLogRow, FeedbackRow, IncidentRow, InvestigationRow
@@ -45,6 +46,7 @@ class OpsWeaveBackendService:
         self._dense_init_error: str | None = None
         self._load_real_feature_tables()
         self._load_prod_ranker_bundle()
+        self._explainer = NativeTreeShapExplainer(repo_root=self.repo_root)
         if os.getenv("OPSWEAVE_ENABLE_DENSE_QDRANT", "false").lower() == "true":
             self._ensure_dense_runbook_index()
         self.workflow = build_investigation_graph(
@@ -443,6 +445,58 @@ class OpsWeaveBackendService:
         with self.session_factory() as db:
             row = db.get(InvestigationRow, investigation_id)
             return dict(row.report_json) if row else None
+
+    def get_investigation_attribution(
+        self, investigation_id: str, *, service_id: str | None = None
+    ) -> dict[str, Any] | None:
+        rep = self.get_investigation(investigation_id)
+        if rep is None:
+            return None
+        ranked = rep.get("ranked_candidates") or []
+        conformal = self._explainer.conformal_shortlist(ranked)
+        target_svc = service_id or (str(ranked[0]["service_id"]) if ranked else None)
+        treeshap: dict[str, Any] = {"available": False, "reason": "No ranked candidate."}
+        if target_svc is not None and self._multimodal_df is not None:
+            inc_df = self._multimodal_df[self._multimodal_df["incident_id"] == rep["incident_id"]]
+            if not inc_df.empty:
+                treeshap = self._explainer.explain_service_row(inc_df, target_svc)
+            else:
+                treeshap = {"available": False, "reason": "Incident lacks multimodal E6 features."}
+        return {
+            "investigation_id": investigation_id,
+            "incident_id": rep["incident_id"],
+            "conformal": conformal,
+            "treeshap": treeshap,
+        }
+
+    def export_investigation(
+        self, investigation_id: str, *, fmt: str = "markdown"
+    ) -> tuple[str, str] | None:
+        rep = self.get_investigation(investigation_id)
+        if rep is None:
+            return None
+        if fmt == "json":
+            return json.dumps(rep, indent=2) + "\n", "application/json"
+        attr = self.get_investigation_attribution(investigation_id)
+        return render_investigation_markdown(rep, attr), "text/markdown; charset=utf-8"
+
+    def get_drift_report(self) -> dict[str, Any] | None:
+        p = (
+            self.repo_root
+            / "experiments"
+            / "evaluation"
+            / "m6_conformal_ppr_drift_v1"
+            / "results.json"
+        )
+        if not p.exists():
+            return None
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return {
+            "experiment_id": data.get("experiment_id"),
+            "generated_at_utc": data.get("generated_at_utc"),
+            "drift": data.get("M6C_re2_to_re3_feature_drift"),
+            "error_audit": data.get("error_audit_m5c_tri_blend"),
+        }
 
     @staticmethod
     def _extract_experiment_meta(data: dict[str, Any], path: Path) -> dict[str, Any]:

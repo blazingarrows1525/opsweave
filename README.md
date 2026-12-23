@@ -1,5 +1,7 @@
 # OpsWeave — Evidence-Gated Multimodal Incident Intelligence
 
+[![CI](https://github.com/blazingarrows1525/opsweave/actions/workflows/ci.yml/badge.svg)](https://github.com/blazingarrows1525/opsweave/actions/workflows/ci.yml) ![RCAEval](https://img.shields.io/badge/RCAEval-9%2F9%20suites%20(735%20cases)-0ea5e9) ![License](https://img.shields.io/badge/license-MIT-34d399)
+
 OpsWeave is an evidence-gated, reproducible root-cause investigation platform for distributed microservice systems. Evaluated across **all `9 / 9` RCAEval suites (`735 / 735` real failure cases, `49.65M` Drain3 log lines, `110.71M` trace spans, `7,154` non-causal call edges)**, it pairs calibrated classical/ML ensembles (`M5A`) and an RTX 3060 GPU `CrossModalGatedMLP` (`M5B`, `<50 MiB` VRAM) with hybrid RAG, claim-level verification, a bounded 19-node LangGraph workflow, FastAPI v1, and a Next.js 15 Command Centre UI.
 
 > **Project status:** Phases 0–12 complete locally (`735` real incidents indexed, `37/37` pytest passing, `mypy --strict` clean across `59` files, Next.js standalone build clean, Playwright Chromium E2E `0` console errors / `0` failed requests). Only Docker Compose/OTel Demo (`E12`) and remote GitHub CI remain `NOT_MEASURED` pending stopped local daemons. Full synthesis: [docs/research/final_research_report.md](docs/research/final_research_report.md) | Walkthrough: [docs/research/portfolio_walkthrough.md](docs/research/portfolio_walkthrough.md).
