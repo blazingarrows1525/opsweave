@@ -62,3 +62,9 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Install browser for end-to-end tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser and accessibility tests
+        run: npm run e2e

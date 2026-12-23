@@ -29,12 +29,36 @@ const NAV_ITEMS = [
   { href: "/settings", label: "Settings / Admin", icon: Settings },
 ];
 
+function isActive(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [staticDemo, setStaticDemo] = useState(false);
   useEffect(() => { setStaticDemo(isStaticSnapshotMode()); }, []);
   return (
-    <div className="min-h-screen flex bg-ops-bg text-ops-text">
+    <div className="min-h-screen flex flex-col md:flex-row bg-ops-bg text-ops-text">
+      <header className="md:hidden sticky top-0 z-20 border-b border-ops-border bg-ops-panel">
+        <p className="px-4 pt-3 text-sm font-semibold tracking-tight">OpsWeave</p>
+        <nav aria-label="Primary" className="flex gap-1 overflow-x-auto px-2 py-2">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`shrink-0 rounded-md px-3 py-2 text-sm ${
+                  active ? "bg-ops-accent/15 text-ops-accent" : "text-ops-muted"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </header>
       <aside className="w-60 shrink-0 border-r border-ops-border bg-ops-panel/90 hidden md:flex flex-col">
         <div className="p-5 border-b border-ops-border">
           <div className="flex items-center gap-2.5">
@@ -47,13 +71,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <nav aria-label="Primary" className="p-3 space-y-1 flex-1">
           {NAV_ITEMS.map((item) => {
-            const active =
-              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            const active = isActive(pathname, item.href);
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors ${
                   active
                     ? "bg-ops-accent/15 text-ops-accent border border-ops-accent/30"
@@ -75,7 +99,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <p>Read-only investigation assistant. Correlation is not causal certainty.</p>
         </div>
       </aside>
-      <main className="flex-1 min-w-0 p-5 md:p-8">{children}</main>
+      <main className="flex-1 min-w-0 p-5 md:p-8">
+        {children}
+        <p className="md:hidden mt-8 text-[11px] text-ops-muted">
+          Read-only investigation assistant. Correlation is not causal certainty.
+        </p>
+      </main>
     </div>
   );
 }

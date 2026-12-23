@@ -67,7 +67,7 @@ export default function CommandCentrePage() {
             emptyText="No investigations executed yet. Open Incident Explorer and trigger one on real benchmark telemetry."
           />
           {invQ.data && invQ.data.items.length > 0 && (
-            <div className="overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Scrollable table" className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-ops-muted border-b border-ops-border">
                   <tr>

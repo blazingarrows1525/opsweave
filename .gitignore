@@ -67,3 +67,5 @@ Thumbs.db
 
 # Derived experiment parquet tables (keep JSON metrics tracked)
 experiments/**/*.parquet
+frontend/test-results/
+frontend/playwright-report/
