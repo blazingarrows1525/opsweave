@@ -1,6 +1,6 @@
 # OpsWeave — Evidence-Gated Multimodal Incident Intelligence
 
-[![CI](https://github.com/blazingarrows1525/opsweave/actions/workflows/ci.yml/badge.svg)](https://github.com/blazingarrows1525/opsweave/actions/workflows/ci.yml) ![RCAEval](https://img.shields.io/badge/RCAEval-9%2F9%20suites%20(735%20cases)-0ea5e9) ![License](https://img.shields.io/badge/license-MIT-34d399)
+[![CI](https://github.com/blazingarrows1525/opsweave/actions/workflows/ci.yml/badge.svg)](https://github.com/blazingarrows1525/opsweave/actions/workflows/ci.yml) ![RCAEval](https://img.shields.io/badge/RCAEval-9%2F9%20suites%20(735%20cases)-0ea5e9) ![License](https://img.shields.io/badge/license-MIT-34d399) [![Release](https://img.shields.io/github/v/release/blazingarrows1525/opsweave)](https://github.com/blazingarrows1525/opsweave/releases/tag/v0.1.0) [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://opsweave-one.vercel.app)
 
 OpsWeave is an evidence-gated, reproducible root-cause investigation platform for distributed microservice systems. Evaluated across **all `9 / 9` RCAEval suites (`735 / 735` real failure cases, `49.65M` Drain3 log lines, `110.71M` trace spans, `7,154` non-causal call edges)**, it pairs calibrated classical/ML ensembles (`M5A`) and an RTX 3060 GPU `CrossModalGatedMLP` (`M5B`, `<50 MiB` VRAM) with hybrid RAG, claim-level verification, a bounded 19-node LangGraph workflow, FastAPI v1, and a Next.js 15 Command Centre UI.
 

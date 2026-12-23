@@ -1,0 +1,1229 @@
+{
+  "report": {
+    "investigation_id": "demo-quickstart_csv",
+    "incident_id": "DEMO:payment-cpu-001",
+    "system_id": "shop",
+    "environment": "public_demo",
+    "time_window_start_utc": null,
+    "time_window_end_utc": null,
+    "summary": "Top candidate shop:payment (score=1.0000) with 3 evidence item(s), 6 doc(s).",
+    "status": "SUPPORTED_HYPOTHESIS",
+    "abstention_reason": null,
+    "human_review_status": "not_required",
+    "data_availability": [
+      "logs",
+      "metrics",
+      "traces"
+    ],
+    "data_quality_warnings": [],
+    "ranked_candidates": [
+      {
+        "rank": 1,
+        "service_id": "shop:payment",
+        "score": 1.0,
+        "score_is_probability": false,
+        "model_id": "generic_unsupervised_multimodal_v1"
+      },
+      {
+        "rank": 2,
+        "service_id": "shop:checkout",
+        "score": 0.203294,
+        "score_is_probability": false,
+        "model_id": "generic_unsupervised_multimodal_v1"
+      },
+      {
+        "rank": 3,
+        "service_id": "shop:frontend",
+        "score": 0.007989,
+        "score_is_probability": false,
+        "model_id": "generic_unsupervised_multimodal_v1"
+      },
+      {
+        "rank": 4,
+        "service_id": "shop:cart",
+        "score": 0.002824,
+        "score_is_probability": false,
+        "model_id": "generic_unsupervised_multimodal_v1"
+      }
+    ],
+    "timeline_events": [
+      {
+        "ts_utc": null,
+        "kind": "logs_anomaly",
+        "service_id": "shop:payment",
+        "score": 1.0,
+        "summary": "Error-rate delta=+1.000 (prompt_injection_hits=0)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "shop:payment",
+        "score": 3678.5417,
+        "summary": "CUSUM max=3678.54, EWMA=228.07 (from metrics.csv)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "shop:checkout",
+        "score": 78.3348,
+        "summary": "CUSUM max=78.33, EWMA=5.58 (from metrics.csv)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "shop:frontend",
+        "score": 58.7746,
+        "summary": "CUSUM max=58.77, EWMA=4.29 (from metrics.csv)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "traces_anomaly",
+        "service_id": "shop:payment",
+        "score": 1.9207,
+        "summary": "Span p95 latency log-ratio=+1.921"
+      },
+      {
+        "ts_utc": null,
+        "kind": "traces_anomaly",
+        "service_id": "shop:checkout",
+        "score": 1.4801,
+        "summary": "Span p95 latency log-ratio=+1.480"
+      }
+    ],
+    "dependency_edges": [
+      {
+        "caller_service_id": "shop:checkout",
+        "callee_service_id": "shop:cart",
+        "edge_semantics": "observed_call",
+        "normal_call_count": 19,
+        "faulty_call_count": 11,
+        "source_ref": "traces.csv#checkout->cart"
+      },
+      {
+        "caller_service_id": "shop:checkout",
+        "callee_service_id": "shop:payment",
+        "edge_semantics": "observed_call",
+        "normal_call_count": 19,
+        "faulty_call_count": 11,
+        "source_ref": "traces.csv#checkout->payment"
+      },
+      {
+        "caller_service_id": "shop:frontend",
+        "callee_service_id": "shop:checkout",
+        "edge_semantics": "observed_call",
+        "normal_call_count": 19,
+        "faulty_call_count": 11,
+        "source_ref": "traces.csv#frontend->checkout"
+      }
+    ],
+    "evidence_items": [
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:metric_anomaly:1",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "metrics.csv",
+        "exact_locator": "metrics.csv#shop:payment",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:payment"
+        ],
+        "summary": "CUSUM max=3678.54, EWMA=228.07 (from metrics.csv)",
+        "structured_facts": {
+          "score": 3678.5417
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "D4CFAF4461B1E2BD78D6F2D5EC3B8DBB3F111DB8B107FF1E51A5E383E5BB7F5B"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:metric_anomaly:2",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "metrics.csv",
+        "exact_locator": "metrics.csv#shop:checkout",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:checkout"
+        ],
+        "summary": "CUSUM max=78.33, EWMA=5.58 (from metrics.csv)",
+        "structured_facts": {
+          "score": 78.3348
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "122C72B22A45057E5C0CA24ECE290D44D4E257503B8A5E3C7688B7436FBAFB54"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:metric_anomaly:3",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "metrics.csv",
+        "exact_locator": "metrics.csv#shop:frontend",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:frontend"
+        ],
+        "summary": "CUSUM max=58.77, EWMA=4.29 (from metrics.csv)",
+        "structured_facts": {
+          "score": 58.7746
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "07016A9FCF12D5ACB7BF553D0C90047B9F5A609434C2F87C58C7A7D941EBF371"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:log_anomaly:1",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "log_anomaly",
+        "source_uri": "logs.jsonl",
+        "exact_locator": "logs.jsonl#shop:payment",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:payment"
+        ],
+        "summary": "Error-rate delta=+1.000 (prompt_injection_hits=0)",
+        "structured_facts": {
+          "score": 1.0
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "4C01BE7B0B038D58DAF064024969EECD9103D68B58FD6CBFC449F65CFA92B325"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:trace_anomaly:1",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "trace_anomaly",
+        "source_uri": "traces.csv",
+        "exact_locator": "traces.csv#shop:payment",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:payment"
+        ],
+        "summary": "Span p95 latency log-ratio=+1.921",
+        "structured_facts": {
+          "score": 1.9207
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "15F0FB43C6EA5FB720B2F991DE618E245FBBA14B8D64E2E120BCBD272BABB9AE"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:trace_anomaly:2",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "trace_anomaly",
+        "source_uri": "traces.csv",
+        "exact_locator": "traces.csv#shop:checkout",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:checkout"
+        ],
+        "summary": "Span p95 latency log-ratio=+1.480",
+        "structured_facts": {
+          "score": 1.4801
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "3BF1BB940F72F9DC1F6FA79751FF6A056D0E5EF98EDA165E690CA3CB73176B05"
+      }
+    ],
+    "historical_matches": [
+      {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_payment_cpu_2",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_payment_cpu_2:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cpu",
+          "historical",
+          "payment",
+          "sig_disagree_ml",
+          "sig_log_err_spike",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:payment"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_payment_cpu_2 | confirmed fault=cpu | root_cause_service=ss:payment | top_metric_cusum=ss:payment, ss:orders, ss:queue-master | top_log_jsd=ss:user-db, ss:front-end | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_cpu sig_metric_p90 sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cus",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_payment_cpu_2",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.032522,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "D80DB59AC7FC83070BF06F64290E185FA7CECF02374DF9010D44776CE6B2A5DA"
+      },
+      {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_payment_cpu_1",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_payment_cpu_1:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cpu",
+          "historical",
+          "payment",
+          "sig_disagree_ml",
+          "sig_log_err_elevated",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:payment"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_payment_cpu_1 | confirmed fault=cpu | root_cause_service=ss:payment | top_metric_cusum=ss:payment, ss:orders, ss:queue-master | top_log_jsd=ss:carts-db, ss:front-end | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_p90 sig_metric_cpu sig_metric_extreme sig_log_jsd_high sig_log_err_elevated sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_payment_cpu_1",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.032266,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "42D77867664DED89B190E17542E54A333E00A610E00C99E39E08848D35E4ABFF"
+      },
+      {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_payment_cpu_3",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_payment_cpu_3:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cpu",
+          "historical",
+          "payment",
+          "sig_disagree_ml",
+          "sig_log_err_elevated",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:payment"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_payment_cpu_3 | confirmed fault=cpu | root_cause_service=ss:payment | top_metric_cusum=ss:payment, ss:orders, ss:catalogue | top_log_jsd=ss:orders-db, ss:carts-db | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_cpu sig_metric_p90 sig_metric_extreme sig_log_jsd_high sig_log_err_elevated sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cu",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_payment_cpu_3",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 3,
+        "relevance_score": 0.032002,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "3D9C76605A64957CAC1521CC943F22A1797FCD0EFB2CEA761AD27C3AEBAA9125"
+      }
+    ],
+    "runbook_references": [
+      {
+        "evidence_id": "ev:RB-DISK-001:s02",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-disk-io.md",
+        "exact_locator": "RB-DISK-001:Symptoms:L7-L9",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "disk",
+          "diskio",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice",
+          "redis"
+        ],
+        "summary": "Runbook: Disk I/O Contention (`disk`) | Symptoms\n## Symptoms\nElevated `diskio` metrics (in RE2-OB) or storage-backed latency spikes (`latency-50`, `latency-90`) with secondary `cpu` iowait pressure.",
+        "structured_facts": {
+          "doc_id": "RB-DISK-001",
+          "section": "Symptoms",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.032266,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "0442C9D545E290CB15380198F8D87F5E4F0388B83851849F0E943EF3E6A6BBD4"
+      },
+      {
+        "evidence_id": "ev:RB-CPU-001:s02",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-cpu-saturation.md",
+        "exact_locator": "RB-CPU-001:Symptoms:L7-L9",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "cpu",
+          "currencyservice",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Symptoms\n## Symptoms\nSustained CPU metric elevation relative to the pre-incident normal window (often captured strongly by CUSUM and EWMA). Latency (`latency-50`, `latency-90`) may rise on the affected service and propagate to upstream callers such as `frontend` or `checkoutservice`. Log keyword counts (`error`, `timeout`) may remain zero during pure ",
+        "structured_facts": {
+          "doc_id": "RB-CPU-001",
+          "section": "Symptoms",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.032258,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "C39CA8A9DC840CFD5162F2EDEA6AEECC7A8870919C808F25C056EE96B7C0BB22"
+      },
+      {
+        "evidence_id": "ev:RB-CPU-001:s04",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-cpu-saturation.md",
+        "exact_locator": "RB-CPU-001:Safe Read-Only Next Checks:L15-L20",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "cpu",
+          "currencyservice",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Inspect container CPU quota throttling ratios and CFS periods in read-only metrics storage.\n- Compare recent deployment/change timestamps and pod restart counts for the top-ranked service.\n- Check horizontal replica count stability and load-generator request rate (`workload`) during the window",
+        "structured_facts": {
+          "doc_id": "RB-CPU-001",
+          "section": "Safe Read-Only Next Checks",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 3,
+        "relevance_score": 0.031025,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "3B7F64A5F2F80D8606D4B06858657751E2C64B0012DFAB9179E94D189290331B"
+      }
+    ],
+    "verified_claims": [
+      {
+        "claim_id": "DEMO:payment-cpu-001:pred:1",
+        "claim_text": "ML ranker scored shop:payment highest (score=1.0000; ranking score, not causal certainty) across modalities=logs,metrics,traces.",
+        "claim_kind": "model_prediction",
+        "cited_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:metric_anomaly:1",
+          "ev:DEMO:payment-cpu-001:log_anomaly:1",
+          "ev:DEMO:payment-cpu-001:trace_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:metric_anomaly:1",
+          "ev:DEMO:payment-cpu-001:log_anomaly:1",
+          "ev:DEMO:payment-cpu-001:trace_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:payment-cpu-001:obs:1",
+        "claim_text": "[metric_anomaly] CUSUM max=3678.54, EWMA=228.07 (from metrics.csv)",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:metric_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:metric_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:payment-cpu-001:obs:2",
+        "claim_text": "[log_anomaly] Error-rate delta=+1.000 (prompt_injection_hits=0)",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:log_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:log_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:payment-cpu-001:obs:3",
+        "claim_text": "[trace_anomaly] Span p95 latency log-ratio=+1.921",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:trace_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:trace_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:payment-cpu-001:interp:1",
+        "claim_text": "Retrieved 6 reference document(s) (top=RE2-SS:re2ss_payment_cpu_2:summary:L1-L1); relevance != truth probability.",
+        "claim_kind": "interpretation",
+        "cited_evidence_ids": [
+          "ev:hist:RE2-SS:re2ss_payment_cpu_2"
+        ],
+        "resolved_evidence_ids": [
+          "ev:hist:RE2-SS:re2ss_payment_cpu_2"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      }
+    ],
+    "sufficiency": {
+      "status": "SUPPORTED_HYPOTHESIS",
+      "top_candidate_service_id": "shop:payment",
+      "top_candidate_score": 1.0,
+      "margin_over_second": 0.796706,
+      "modalities_present": [
+        "logs",
+        "metrics",
+        "traces"
+      ],
+      "supporting_signal_count": 3,
+      "contradiction_count": 0,
+      "reasons": [
+        "score_margin_and_evidence_checks_passed"
+      ]
+    },
+    "read_only_next_checks": [
+      "Inspect read-only metrics, logs, and spans for shop:payment inside the incident window.",
+      "Compare caller self-time vs callee latency before confirming cause.",
+      "Review runner-up candidate shop:checkout (score=0.2033) to rule out cascade."
+    ],
+    "provider_name": "deterministic",
+    "model_id": "deterministic_grounded_v1",
+    "graph_version": "opsweave_graph_v1.0.0",
+    "prompt_version": "grounded_prompt_v1.0.0",
+    "corpus_version": "runbooks_v1.0.0",
+    "created_at_utc": "2026-12-23T12:24:44.848779Z",
+    "node_timings": [
+      {
+        "node": "intake_validate",
+        "duration_ms": 0.005,
+        "status": "ok"
+      },
+      {
+        "node": "resolve_window",
+        "duration_ms": 0.002,
+        "status": "ok"
+      },
+      {
+        "node": "load_telemetry",
+        "duration_ms": 0.003,
+        "status": "ok"
+      },
+      {
+        "node": "quality_check",
+        "duration_ms": 0.003,
+        "status": "ok"
+      },
+      {
+        "node": "metric_analysis",
+        "duration_ms": 0.002,
+        "status": "ok"
+      },
+      {
+        "node": "log_analysis",
+        "duration_ms": 0.002,
+        "status": "ok"
+      },
+      {
+        "node": "trace_analysis",
+        "duration_ms": 0.002,
+        "status": "ok"
+      },
+      {
+        "node": "align_timeline",
+        "duration_ms": 0.013,
+        "status": "ok"
+      },
+      {
+        "node": "topology_analysis",
+        "duration_ms": 0.002,
+        "status": "ok"
+      },
+      {
+        "node": "root_cause_ranker",
+        "duration_ms": 0.156,
+        "status": "ok"
+      },
+      {
+        "node": "historical_retrieval",
+        "duration_ms": 3.451,
+        "status": "ok"
+      },
+      {
+        "node": "runbook_retrieval",
+        "duration_ms": 0.94,
+        "status": "ok"
+      },
+      {
+        "node": "hypothesis_builder",
+        "duration_ms": 0.16,
+        "status": "ok"
+      },
+      {
+        "node": "evidence_verifier",
+        "duration_ms": 0.139,
+        "status": "ok"
+      },
+      {
+        "node": "sufficiency_gate",
+        "duration_ms": 0.039,
+        "status": "ok"
+      }
+    ],
+    "errors": [],
+    "warnings": []
+  },
+  "evidence": {
+    "investigation_id": "demo-quickstart_csv",
+    "evidence_items": [
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:metric_anomaly:1",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "metrics.csv",
+        "exact_locator": "metrics.csv#shop:payment",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:payment"
+        ],
+        "summary": "CUSUM max=3678.54, EWMA=228.07 (from metrics.csv)",
+        "structured_facts": {
+          "score": 3678.5417
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "D4CFAF4461B1E2BD78D6F2D5EC3B8DBB3F111DB8B107FF1E51A5E383E5BB7F5B"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:metric_anomaly:2",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "metrics.csv",
+        "exact_locator": "metrics.csv#shop:checkout",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:checkout"
+        ],
+        "summary": "CUSUM max=78.33, EWMA=5.58 (from metrics.csv)",
+        "structured_facts": {
+          "score": 78.3348
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "122C72B22A45057E5C0CA24ECE290D44D4E257503B8A5E3C7688B7436FBAFB54"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:metric_anomaly:3",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "metrics.csv",
+        "exact_locator": "metrics.csv#shop:frontend",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:frontend"
+        ],
+        "summary": "CUSUM max=58.77, EWMA=4.29 (from metrics.csv)",
+        "structured_facts": {
+          "score": 58.7746
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "07016A9FCF12D5ACB7BF553D0C90047B9F5A609434C2F87C58C7A7D941EBF371"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:log_anomaly:1",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "log_anomaly",
+        "source_uri": "logs.jsonl",
+        "exact_locator": "logs.jsonl#shop:payment",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:payment"
+        ],
+        "summary": "Error-rate delta=+1.000 (prompt_injection_hits=0)",
+        "structured_facts": {
+          "score": 1.0
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "4C01BE7B0B038D58DAF064024969EECD9103D68B58FD6CBFC449F65CFA92B325"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:trace_anomaly:1",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "trace_anomaly",
+        "source_uri": "traces.csv",
+        "exact_locator": "traces.csv#shop:payment",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:payment"
+        ],
+        "summary": "Span p95 latency log-ratio=+1.921",
+        "structured_facts": {
+          "score": 1.9207
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "15F0FB43C6EA5FB720B2F991DE618E245FBBA14B8D64E2E120BCBD272BABB9AE"
+      },
+      {
+        "evidence_id": "ev:DEMO:payment-cpu-001:trace_anomaly:2",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "trace_anomaly",
+        "source_uri": "traces.csv",
+        "exact_locator": "traces.csv#shop:checkout",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "shop:checkout"
+        ],
+        "summary": "Span p95 latency log-ratio=+1.480",
+        "structured_facts": {
+          "score": 1.4801
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "3BF1BB940F72F9DC1F6FA79751FF6A056D0E5EF98EDA165E690CA3CB73176B05"
+      }
+    ],
+    "historical_matches": [
+      {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_payment_cpu_2",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_payment_cpu_2:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cpu",
+          "historical",
+          "payment",
+          "sig_disagree_ml",
+          "sig_log_err_spike",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:payment"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_payment_cpu_2 | confirmed fault=cpu | root_cause_service=ss:payment | top_metric_cusum=ss:payment, ss:orders, ss:queue-master | top_log_jsd=ss:user-db, ss:front-end | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_cpu sig_metric_p90 sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cus",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_payment_cpu_2",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.032522,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "D80DB59AC7FC83070BF06F64290E185FA7CECF02374DF9010D44776CE6B2A5DA"
+      },
+      {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_payment_cpu_1",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_payment_cpu_1:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cpu",
+          "historical",
+          "payment",
+          "sig_disagree_ml",
+          "sig_log_err_elevated",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:payment"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_payment_cpu_1 | confirmed fault=cpu | root_cause_service=ss:payment | top_metric_cusum=ss:payment, ss:orders, ss:queue-master | top_log_jsd=ss:carts-db, ss:front-end | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_p90 sig_metric_cpu sig_metric_extreme sig_log_jsd_high sig_log_err_elevated sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_payment_cpu_1",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.032266,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "42D77867664DED89B190E17542E54A333E00A610E00C99E39E08848D35E4ABFF"
+      },
+      {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_payment_cpu_3",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_payment_cpu_3:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cpu",
+          "historical",
+          "payment",
+          "sig_disagree_ml",
+          "sig_log_err_elevated",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:payment"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_payment_cpu_3 | confirmed fault=cpu | root_cause_service=ss:payment | top_metric_cusum=ss:payment, ss:orders, ss:catalogue | top_log_jsd=ss:orders-db, ss:carts-db | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_cpu sig_metric_p90 sig_metric_extreme sig_log_jsd_high sig_log_err_elevated sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cu",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_payment_cpu_3",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 3,
+        "relevance_score": 0.032002,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "3D9C76605A64957CAC1521CC943F22A1797FCD0EFB2CEA761AD27C3AEBAA9125"
+      }
+    ],
+    "runbook_references": [
+      {
+        "evidence_id": "ev:RB-DISK-001:s02",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-disk-io.md",
+        "exact_locator": "RB-DISK-001:Symptoms:L7-L9",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "disk",
+          "diskio",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice",
+          "redis"
+        ],
+        "summary": "Runbook: Disk I/O Contention (`disk`) | Symptoms\n## Symptoms\nElevated `diskio` metrics (in RE2-OB) or storage-backed latency spikes (`latency-50`, `latency-90`) with secondary `cpu` iowait pressure.",
+        "structured_facts": {
+          "doc_id": "RB-DISK-001",
+          "section": "Symptoms",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.032266,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "0442C9D545E290CB15380198F8D87F5E4F0388B83851849F0E943EF3E6A6BBD4"
+      },
+      {
+        "evidence_id": "ev:RB-CPU-001:s02",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-cpu-saturation.md",
+        "exact_locator": "RB-CPU-001:Symptoms:L7-L9",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "cpu",
+          "currencyservice",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Symptoms\n## Symptoms\nSustained CPU metric elevation relative to the pre-incident normal window (often captured strongly by CUSUM and EWMA). Latency (`latency-50`, `latency-90`) may rise on the affected service and propagate to upstream callers such as `frontend` or `checkoutservice`. Log keyword counts (`error`, `timeout`) may remain zero during pure ",
+        "structured_facts": {
+          "doc_id": "RB-CPU-001",
+          "section": "Symptoms",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.032258,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "C39CA8A9DC840CFD5162F2EDEA6AEECC7A8870919C808F25C056EE96B7C0BB22"
+      },
+      {
+        "evidence_id": "ev:RB-CPU-001:s04",
+        "incident_id": "DEMO:payment-cpu-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-cpu-saturation.md",
+        "exact_locator": "RB-CPU-001:Safe Read-Only Next Checks:L15-L20",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "cpu",
+          "currencyservice",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Inspect container CPU quota throttling ratios and CFS periods in read-only metrics storage.\n- Compare recent deployment/change timestamps and pod restart counts for the top-ranked service.\n- Check horizontal replica count stability and load-generator request rate (`workload`) during the window",
+        "structured_facts": {
+          "doc_id": "RB-CPU-001",
+          "section": "Safe Read-Only Next Checks",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 3,
+        "relevance_score": 0.031025,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "3B7F64A5F2F80D8606D4B06858657751E2C64B0012DFAB9179E94D189290331B"
+      }
+    ],
+    "verified_claims": [
+      {
+        "claim_id": "DEMO:payment-cpu-001:pred:1",
+        "claim_text": "ML ranker scored shop:payment highest (score=1.0000; ranking score, not causal certainty) across modalities=logs,metrics,traces.",
+        "claim_kind": "model_prediction",
+        "cited_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:metric_anomaly:1",
+          "ev:DEMO:payment-cpu-001:log_anomaly:1",
+          "ev:DEMO:payment-cpu-001:trace_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:metric_anomaly:1",
+          "ev:DEMO:payment-cpu-001:log_anomaly:1",
+          "ev:DEMO:payment-cpu-001:trace_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:payment-cpu-001:obs:1",
+        "claim_text": "[metric_anomaly] CUSUM max=3678.54, EWMA=228.07 (from metrics.csv)",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:metric_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:metric_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:payment-cpu-001:obs:2",
+        "claim_text": "[log_anomaly] Error-rate delta=+1.000 (prompt_injection_hits=0)",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:log_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:log_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:payment-cpu-001:obs:3",
+        "claim_text": "[trace_anomaly] Span p95 latency log-ratio=+1.921",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:trace_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:payment-cpu-001:trace_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:payment-cpu-001:interp:1",
+        "claim_text": "Retrieved 6 reference document(s) (top=RE2-SS:re2ss_payment_cpu_2:summary:L1-L1); relevance != truth probability.",
+        "claim_kind": "interpretation",
+        "cited_evidence_ids": [
+          "ev:hist:RE2-SS:re2ss_payment_cpu_2"
+        ],
+        "resolved_evidence_ids": [
+          "ev:hist:RE2-SS:re2ss_payment_cpu_2"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      }
+    ]
+  },
+  "topology": {
+    "investigation_id": "demo-quickstart_csv",
+    "is_causal": false,
+    "edges": [
+      {
+        "caller_service_id": "shop:checkout",
+        "callee_service_id": "shop:cart",
+        "edge_semantics": "observed_call",
+        "normal_call_count": 19,
+        "faulty_call_count": 11,
+        "source_ref": "traces.csv#checkout->cart"
+      },
+      {
+        "caller_service_id": "shop:checkout",
+        "callee_service_id": "shop:payment",
+        "edge_semantics": "observed_call",
+        "normal_call_count": 19,
+        "faulty_call_count": 11,
+        "source_ref": "traces.csv#checkout->payment"
+      },
+      {
+        "caller_service_id": "shop:frontend",
+        "callee_service_id": "shop:checkout",
+        "edge_semantics": "observed_call",
+        "normal_call_count": 19,
+        "faulty_call_count": 11,
+        "source_ref": "traces.csv#frontend->checkout"
+      }
+    ],
+    "ranked_candidates": [
+      {
+        "rank": 1,
+        "service_id": "shop:payment",
+        "score": 1.0,
+        "score_is_probability": false,
+        "model_id": "generic_unsupervised_multimodal_v1"
+      },
+      {
+        "rank": 2,
+        "service_id": "shop:checkout",
+        "score": 0.203294,
+        "score_is_probability": false,
+        "model_id": "generic_unsupervised_multimodal_v1"
+      },
+      {
+        "rank": 3,
+        "service_id": "shop:frontend",
+        "score": 0.007989,
+        "score_is_probability": false,
+        "model_id": "generic_unsupervised_multimodal_v1"
+      },
+      {
+        "rank": 4,
+        "service_id": "shop:cart",
+        "score": 0.002824,
+        "score_is_probability": false,
+        "model_id": "generic_unsupervised_multimodal_v1"
+      }
+    ]
+  },
+  "timeline": {
+    "investigation_id": "demo-quickstart_csv",
+    "events": [
+      {
+        "ts_utc": null,
+        "kind": "logs_anomaly",
+        "service_id": "shop:payment",
+        "score": 1.0,
+        "summary": "Error-rate delta=+1.000 (prompt_injection_hits=0)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "shop:payment",
+        "score": 3678.5417,
+        "summary": "CUSUM max=3678.54, EWMA=228.07 (from metrics.csv)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "shop:checkout",
+        "score": 78.3348,
+        "summary": "CUSUM max=78.33, EWMA=5.58 (from metrics.csv)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "shop:frontend",
+        "score": 58.7746,
+        "summary": "CUSUM max=58.77, EWMA=4.29 (from metrics.csv)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "traces_anomaly",
+        "service_id": "shop:payment",
+        "score": 1.9207,
+        "summary": "Span p95 latency log-ratio=+1.921"
+      },
+      {
+        "ts_utc": null,
+        "kind": "traces_anomaly",
+        "service_id": "shop:checkout",
+        "score": 1.4801,
+        "summary": "Span p95 latency log-ratio=+1.480"
+      }
+    ]
+  },
+  "attribution": {
+    "investigation_id": "demo-quickstart_csv",
+    "incident_id": "DEMO:payment-cpu-001",
+    "conformal": {
+      "calibrated": true,
+      "calibration_source": "RE2_OOF_270_cases_LAC",
+      "warning": "In-domain guarantee only; OOD code faults reduce empirical coverage.",
+      "target_90_set": [
+        "shop:payment"
+      ],
+      "target_90_size": 1,
+      "target_95_set": [
+        "shop:payment"
+      ],
+      "target_95_size": 1
+    },
+    "treeshap": {
+      "available": false,
+      "reason": "Incident lacks multimodal E6 features."
+    }
+  }
+}
