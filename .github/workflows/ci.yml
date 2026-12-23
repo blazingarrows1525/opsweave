@@ -35,6 +35,13 @@ jobs:
       - name: Mypy strict type check
         run: uv run mypy src/opsweave
 
+      - name: Check locked dependencies for known vulnerabilities
+        # GHSA-fhjh-xqqj-cjf5 (LightGBM, no fixed release) needs a crafted model file.
+        # OpsWeave only loads models it trained itself; see docs/security/threat_model.md.
+        run: |
+          uv export --locked --no-emit-project --format requirements-txt -q -o requirements-audit.txt
+          uvx pip-audit -r requirements-audit.txt --disable-pip --ignore-vuln GHSA-fhjh-xqqj-cjf5
+
       - name: Run unit, contract, security & property tests
         run: uv run pytest -m "not integration" --cov=opsweave --cov-report=term-missing
 
@@ -56,6 +63,9 @@ jobs:
 
       - name: Install locked frontend dependencies
         run: npm ci
+
+      - name: Check production dependencies for known vulnerabilities
+        run: npm audit --omit=dev --audit-level=high
 
       - name: TypeScript type check
         run: npm run typecheck
