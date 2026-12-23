@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opsweave"
+version = "0.1.0"
+description = "Evidence-gated multimodal AI incident intelligence and root-cause investigation platform"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "huggingface-hub>=0.27,<3",
+    "lightgbm>=4.5,<5",
+    "numpy>=2.0,<3",
+    "pandas>=2.2,<4",
+    "polars>=1.20,<3",
+    "pyarrow>=18.0,<28",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "pyyaml>=6.0,<7",
+    "scikit-learn>=1.6,<2",
+    "scipy>=1.14,<2",
+    "structlog>=24.4,<27",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.100,<7",
+    "mypy>=1.14,<3",
+    "pytest>=8.3,<10",
+    "pytest-cov>=6.0,<8",
+    "ruff>=0.9,<1",
+    "types-pyyaml>=6.0,<7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/opsweave"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+mypy_path = "src"
+packages = ["opsweave"]
+
+[[tool.mypy.overrides]]
+module = ["lightgbm.*", "sklearn.*", "scipy.*", "pandas.*", "pyarrow.*", "huggingface_hub.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers --strict-config"
+markers = [
+    "integration: tests requiring local downloaded datasets or external services",
+]

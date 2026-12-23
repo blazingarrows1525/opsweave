@@ -1,0 +1,4 @@
+# ADR-0005: Metrics-Only Baseline & Candidate Pool Protocol
+- **Date:** 2026-12-23 | **Status:** Accepted
+- **Context:** `re1ob` has ~14 entity prefixes per case (`PassthroughCluster`, `frontend-external`, `main`, `redis`, plus microservices), whereas ground-truth faults target only 5 services. Restricting candidates to those 5 services leaks benchmark metadata.
+- **Decision:** Primary evaluation ranks **all observed entities** per case. Report a secondary diagnostic excluding proxy/sidecar prefixes (`PassthroughCluster`, `frontend-external`, `main`) without touching ground-truth lists. Evaluate M0a (seeded random), M0b (max raw abs), M0c (train-fold frequency prior), M1a (robust Z-score median/MAD), M1b (EWMA), M1c (CUSUM), M1d (per-service IsolationForest), M4a (grouped LogisticRegression + Brier calibration), and M4b (grouped LightGBM).

@@ -1,0 +1,1270 @@
+{
+  "manifest_id": "rcaeval-re1ob-8b6c06a7",
+  "dataset_name": "rcaeval_re1ob",
+  "source_dataset": "RE1-OB",
+  "source_url": "https://huggingface.co/datasets/phamquiluan/RCAEval",
+  "hf_repo_id": "phamquiluan/RCAEval",
+  "hf_revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "licence": "MIT",
+  "usage_constraints": "MIT licence; cite Pham et al., WWW 2025 (RCAEval).",
+  "downloaded_at_utc": "2026-12-22T23:10:00.894396Z",
+  "file_count": 251,
+  "total_bytes": 32161713,
+  "files": [
+    {
+      "relative_path": "cases.parquet",
+      "size_bytes": 31157,
+      "sha256": "EC0008C90D0C97076BC98370AC824C3C5A49BE95D00BD6D6044EA8061861D271"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "392017698B9B1DF43C5B9A5E96DFB9C19676348D67D2EE6A4AD2061ABE729112"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_1/metrics.parquet",
+      "size_bytes": 368024,
+      "sha256": "464DCC215AFE145D37F8B107EA291DF7FFC0691756D375C54DDC1C09D0A2AC74"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "D6819C7DC9A5EEF5AA2C0EE4AE2494C29AD5C68E2BE6BFFF450E1E3999C9529B"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_2/metrics.parquet",
+      "size_bytes": 385594,
+      "sha256": "EFC09980CA1386B6ACE770364272201EF8EB055444F804CCA9F0BE8C15199483"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E0F19A38DC3ED54B4E6ED544117B91D996C0A2098634070CD5937EF430A3E36D"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_3/metrics.parquet",
+      "size_bytes": 338746,
+      "sha256": "5DAD8369E838C7FDCE505F443F1DD61FBE679748EFA4BE625DBEED6B8189FEB5"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "EE5D379440507CD245C81E08929295D9AF1441C4D14541A116B95FB353E72337"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_4/metrics.parquet",
+      "size_bytes": 396235,
+      "sha256": "FF0563CAAD1BCB902A1F68BEF4B9CA4134AA031E526C57045B222E9C255E337C"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4762D68F3B71195C32898E42AEA31A6B69E0A21FA4FCAF9AE58AA30D445EF658"
+    },
+    {
+      "relative_path": "re1ob_adservice_cpu_5/metrics.parquet",
+      "size_bytes": 386392,
+      "sha256": "3239C865F33C82FD6FA5A051B41A0E9E3CFD94A2B26EC65ED92F455BE58EE43C"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "AD166A1B84A89404204F1F044C04A6A958DCD80BB108DD0735F67E8778FEDC50"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_1/metrics.parquet",
+      "size_bytes": 136982,
+      "sha256": "9B7EC68509171E914417748FB1ADEA118233867C3BF8D7EE3716DF3E85417DC9"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "D84E4C362A60C615A87C0CF75437503C9AB4ED0CE2DF88FFF4DE3493EA0044C1"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_2/metrics.parquet",
+      "size_bytes": 136785,
+      "sha256": "9C0FF87CCB446145AB51D412F6C2F13A0B1C138DD5A3D2FFC8C30009EF34BD17"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1E681C9337FA1B86EAEFED0B66438ABC35B7166179E7E432C2FD35924FF2368F"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_3/metrics.parquet",
+      "size_bytes": 144834,
+      "sha256": "E4E3ED01541519948B7D573519C029A8ECD93DF65A8D59D36CD756411FC6A915"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "6D348F0680BF4C5F971EA53BDB0755197A6AAE949E5A7E2F367A61CFBDF42F7A"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_4/metrics.parquet",
+      "size_bytes": 138154,
+      "sha256": "D5BC6E2D75B0B1207808079A2EAE21F6549F791D66CC3CD8E7FBA7B2E6F87D62"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "30AA2090CE0AA53BFACCB737D1DFD2F2FBC68E1C21F3F42B833AAACDBD71A836"
+    },
+    {
+      "relative_path": "re1ob_adservice_delay_5/metrics.parquet",
+      "size_bytes": 143900,
+      "sha256": "503AB2682C963D72B28EC91D0CD1D4BEEA3D7482C2DB653C148FDACD5F957E54"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "7611F2AD5546140FA48359848EFC3D9F79A88EBDDB51CB61D116EC78A8F9FD0C"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_1/metrics.parquet",
+      "size_bytes": 156592,
+      "sha256": "BC8D8A4885F9F93B1D62DBBA603AADEDB7F6F7491C81BE894A400AD5F493AA08"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "253DE7A470F06D63CED1295DAF5B0E11777AC376B7C4B5B048DF295A1A49385E"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_2/metrics.parquet",
+      "size_bytes": 156104,
+      "sha256": "46008CC31424C8BE776AB96D1DBB246AC0108706B9F8D44B5BBAEF8A7F12D9F3"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1D77B9119592ADD1DBF01913A351A77C2414B9294AA1ECD67A8AD358EC53E24C"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_3/metrics.parquet",
+      "size_bytes": 159183,
+      "sha256": "CD188BDB55AC86184E7514F9274DE9AFDA43184BC8466741F5AF99581B8D4268"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "5C9F663CBFC441127C2F604AB120E6D98FBB08FCBA1D42E68EF96D51EC267C2D"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_4/metrics.parquet",
+      "size_bytes": 152003,
+      "sha256": "25AE965C50699F3EC357FF2A8241E8324C53E4DEFEB601BADAABA05190B02F82"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "84AE15C6F84D0C8854D4F6383833639A82B02ABC4B898EE3B412A8154A2CC005"
+    },
+    {
+      "relative_path": "re1ob_adservice_disk_5/metrics.parquet",
+      "size_bytes": 162715,
+      "sha256": "499033C0C7085FACEB3F8231A89A7884702FA4E1BC4905D736F76EAEEC3CD346"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "5F77840EDBF18CAD8BD56D15857390C4083FB5EDF701254177046E87EA3B07E7"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_1/metrics.parquet",
+      "size_bytes": 160523,
+      "sha256": "39260E7E7D4C17E421D970C002875A4A0A34A0B3CFCF2D7A7F16EF7B4695944E"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "B4E88A89A2B5D1F361E0F86CA3F4EAA211DB0058774428A21B69063104A19D73"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_2/metrics.parquet",
+      "size_bytes": 154741,
+      "sha256": "C188A0B7BA892564BB2727BB8C97F1D67EF8053707C6696A277C52F2058197AD"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "338FC9A5E8D322230FCFF19EA2767AAE960A59D5224F4F8C17F576C0A13B2E5A"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_3/metrics.parquet",
+      "size_bytes": 152053,
+      "sha256": "64F4E2D71D1843F9D9A1A746403745B45F6C7D84830D7FB85179708A41147AF2"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1791ACA0D9D7188FEE83328672DB93A8F3ABA23C6487C670504FC5D5DB91E4E5"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_4/metrics.parquet",
+      "size_bytes": 161600,
+      "sha256": "14E1B9D3DFA4F7FB2AC79A15A3CE0FABBB0EF2209851545774903EAFDD866F15"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "0C3D2C2CB9FDCA6FAE20CE2C9064169CE0616611E3265939D1349FA2233134AD"
+    },
+    {
+      "relative_path": "re1ob_adservice_loss_5/metrics.parquet",
+      "size_bytes": 160337,
+      "sha256": "136A40CB8DAD8F22A701CE3ED8AAA0F0528CB2A2ACDAA452C59FEB1E894B9170"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "8FCB5305266F1CEDAAC5E77DE60AF13FAE7F3129B16B14B172C5B76B4BA6B656"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_1/metrics.parquet",
+      "size_bytes": 432674,
+      "sha256": "B04456039F127327A014AB4C4A68F137DA1D7FB788818DD2A3E2AC2B5835D6E3"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "D1C0C4BDE97DCA5EFA03B59533C10CEE3BB10F09F4E9F49AB30170105668635D"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_2/metrics.parquet",
+      "size_bytes": 384775,
+      "sha256": "CB79D54DC6ADF973935739D23D1DDACC4BF0083104EE9460DB71FABE05CBD55E"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "C976B4FBD812A98160EB1D2959C14160FD0E6CE0D2F041A289E60EDA6C5A7A7A"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_3/metrics.parquet",
+      "size_bytes": 385111,
+      "sha256": "A3F60B4FE36F07F8AED80D116F4415288D5CD811FBB965F5527FBA04BABA35F7"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "D00DCC4FAD2D271F088F1C8B86254A200515A061187E6831B1FA1E47644E4456"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_4/metrics.parquet",
+      "size_bytes": 405212,
+      "sha256": "F5214933FD8F225D1B76C61D72C7EB39DFAC4E9984A30FAFFB3D49C09D66C6A2"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1B61E04D3D6CB2BDA9CED681E4918125ABF36F01FCAAE4B7CA31EE6B3955DD08"
+    },
+    {
+      "relative_path": "re1ob_adservice_mem_5/metrics.parquet",
+      "size_bytes": 378584,
+      "sha256": "F886BEECB01E7EE25036D372716A53F26B4C9718A020E014E48822DD14593390"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "72B74F590A5FDEB7F0DF289B7AFAA56A73108248600C824AC3E8BA99B13F5A6C"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_1/metrics.parquet",
+      "size_bytes": 379137,
+      "sha256": "0F4DF7E0ECA4C9DB7FCBDF2DAB29065E14C3ED770C6A70D4A70B8784EB0C0199"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "6F5008F7377BCAF563D5EE626408C8CF8CBBFAFF10184D103E98A798DC3CD46C"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_2/metrics.parquet",
+      "size_bytes": 377747,
+      "sha256": "796A22185159F8CB8B34279F77CD293546ED71A081825A0724976DC2AA7AF8F9"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "86ED153261F54F8CF0D745E2C865450F0E90211E11EF24C4A3874B549D7B7C73"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_3/metrics.parquet",
+      "size_bytes": 384040,
+      "sha256": "1907CEAF88B12C22A5130D8E8943E65849ACC412AB5B9456456163BE9F381810"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "2B2F2FF05F22DE055048F77358979316807C0982CABE8B7778C1FC79ADADF3E1"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_4/metrics.parquet",
+      "size_bytes": 380210,
+      "sha256": "195AA8D4300385D185AC7E9838ADFC55E004FA957C142CBA680577D817CF192D"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "B322E2DEB07AAB511A773DDC2809ADB3D3CABBA9B383904D2F6D0CB9408C5A27"
+    },
+    {
+      "relative_path": "re1ob_cartservice_cpu_5/metrics.parquet",
+      "size_bytes": 368806,
+      "sha256": "48E1C8E4BB4F0FB99A2B2198649D59B32F508D555E6D830725611F17300B116F"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E91AFB93AD52F2C685D3DAE217FD92AA56A035F3A17F43510BFCC40248C72E6F"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_1/metrics.parquet",
+      "size_bytes": 163459,
+      "sha256": "4EDA964565765755F8ADA1D14D19206261F09967607985495BB76D5B0CDF4C7F"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "980F66603690E98054776802C98B230D7C0F4B2B0D42BCFB6A69D7082AF075C5"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_2/metrics.parquet",
+      "size_bytes": 152265,
+      "sha256": "858C545214246E2650526D6927F08B1F9A561CABD27EDA124CF16A74088F37E7"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "8E841BA139F7588C6E8AA2A794135B77A940977B2D20B6A674006F1C3DC8C917"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_3/metrics.parquet",
+      "size_bytes": 155252,
+      "sha256": "3B77132F8644F961DB3ABB4EF1CB48E7C749B0AEC5A66E79AB70DC82BF074011"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "CF0C20BFA9AFD617B628A946CA5A995EBE450073A1F9CD7EAB7221E01A99BF3C"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_4/metrics.parquet",
+      "size_bytes": 153806,
+      "sha256": "4A8D6CD0CE3082411FF40820DAF4DB90D87A58F42840278AFEA132CE2B48A909"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9A8FFD026D8687A16D19BB364E61E8EA1B2CC5E20E762EACC852E9968926F07C"
+    },
+    {
+      "relative_path": "re1ob_cartservice_delay_5/metrics.parquet",
+      "size_bytes": 147489,
+      "sha256": "4FE511016DCA569961255782E2F0F958CDE5C62A84D7D373ED9785400CF19174"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "14D275F5816B6E94EDC0B615941D78D49834EB3DFDEDBF47F234A6CCB353E1F9"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_1/metrics.parquet",
+      "size_bytes": 155604,
+      "sha256": "B8F5E6FD3159FE0676C746242C36253E006D704F0860FFA28EAB2B3B7A5B24CF"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4B3BA6DA2977C0EB12F0A4FD6366EA3B1AA7CB68D1DB46601C67A40C46BB56D4"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_2/metrics.parquet",
+      "size_bytes": 175026,
+      "sha256": "C548957AF33A664AA2B22F11A3D550E332028788AA5A0368B700ECB73E23442B"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "C4AF0046D759A33F8AB549B20DB17C6E852250976D8DC07284AF8CE0A1A0686E"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_3/metrics.parquet",
+      "size_bytes": 183109,
+      "sha256": "051A03B20F1CD5A05B145DB5AE12452304E119F421DA7A1EE5BA69E708EF98A3"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "2B5963FBA7347479C26129FDF4336755F88B9A235A52AECA78594E05FA4F9607"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_4/metrics.parquet",
+      "size_bytes": 146874,
+      "sha256": "2C3652CA7CD10C3F966B34F775A62020CCA673829E8B420CED0C32E40F49BBC4"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "179026AD5296F7C01EDCFAAF28B9255B9945C83F8B5EACD140372C41DA8CE87D"
+    },
+    {
+      "relative_path": "re1ob_cartservice_disk_5/metrics.parquet",
+      "size_bytes": 172868,
+      "sha256": "90FB46DB02599B9EF8B5CB2CDE686C24CC4B95B59DB127F81B68B31343BFA548"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "18AB5493F5C5684338BBE734E55FB0C9038E75DF5C59A07D3C17611DACA59FE5"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_1/metrics.parquet",
+      "size_bytes": 154777,
+      "sha256": "3D088F01DDDF26EF0890C53237F9DED4CF122EF43D9D34F046FC56665C790E50"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "C492E0445F3FC3D348EFE56DBCEFD65469E05528AFB1085A62FC5BEEDFC61C6A"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_2/metrics.parquet",
+      "size_bytes": 133672,
+      "sha256": "6BF618231F849E6AA5FB112C5822E46767E51EA1F9AA1C92C5D6A894DD7F7175"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "0D084AC4F56DC69C35837EC1D8ACA2BAE5E27355E5B3B27DBB917006EA190A3B"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_3/metrics.parquet",
+      "size_bytes": 138416,
+      "sha256": "532523470C984978DD446BB302AAECF87C4E372EBFF4F946C018EFBFEED6C20C"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "5E0749FB3A0D04EDE3584C115B2FD42C0616042E03172FCBC34FA5E341A38D69"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_4/metrics.parquet",
+      "size_bytes": 131823,
+      "sha256": "8A021BE0C6EACBEAE92554BE1A9F593D9BEB1E178193A65B8E0CF08911E0F4B1"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "535C0D9A71287DAF0BA4707E7F80B0A74B39A7096703A3AAA4E822A324E3C11C"
+    },
+    {
+      "relative_path": "re1ob_cartservice_loss_5/metrics.parquet",
+      "size_bytes": 124817,
+      "sha256": "26F24940DA755B40CD9EF623B04D5BD37476F765A39BE1AC6CE7125A97379534"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "2B7DFA4193E63E2A5ABE88CC7435C0D0591EBBF703C9E1E7C7C77BEEFC7CA8E3"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_1/metrics.parquet",
+      "size_bytes": 397123,
+      "sha256": "6A301F24FAF9144DEC6DF0A9530A14ECC15814851D6463955050C70628C34A60"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "C074AAA7CCF687AF8E4FBF01E9137EE91FD987835E4DF97D94C20AC5208A0063"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_2/metrics.parquet",
+      "size_bytes": 423000,
+      "sha256": "2D66B27CA40E6C32C1B8DEBDDE04AB58283EF43B173AE5C304180F1DE6E14E92"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "ADA64B370897057044CFA9D049E4305175E7BCD68C9C4358B05CB8F211A14E6C"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_3/metrics.parquet",
+      "size_bytes": 402967,
+      "sha256": "14733813D79C891DC45749DFA151C133A4E281C10D6D1B67EB7E77255C1B1606"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "131661C4BDD74FDE762FB08C5EA48DC470CC64D416187F7CBC27CA365CCE8552"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_4/metrics.parquet",
+      "size_bytes": 402081,
+      "sha256": "33A89AFD0B213E14530BB423304ADA0F7B5E08D302DA0F349BA70566026A5E3F"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "57CF986D37FFD18F7126FF9F0AD9FB9D680543C3B3B2E37B6F9804C4B3C41A4D"
+    },
+    {
+      "relative_path": "re1ob_cartservice_mem_5/metrics.parquet",
+      "size_bytes": 395846,
+      "sha256": "A74214AEE3BCE46E1E3621A2CBAF6A8BA90F1E89936D4E26CC12B25E8C4D8E9B"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "5D562CC312D14C858401638BF38DDC3AD35E2F2F873E3E0357FD28030C842F8A"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_1/metrics.parquet",
+      "size_bytes": 364727,
+      "sha256": "4590756F037B2CA254B8BEB42247883C99712E83FD736D075ACE7369BEE1F692"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9FEC8C9F8D87AF51DD64A330259DD166077D8B49CD4905C64764B4EE421F317A"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_2/metrics.parquet",
+      "size_bytes": 547230,
+      "sha256": "91F2117FAE29C11799DD54EAAF0651CB94BB205B1F07B44B173CAFF65DADAB4C"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "014BCF281B62312B5C226B18B5E083B90B48DD1A20061B2E07DC7F4941402603"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_3/metrics.parquet",
+      "size_bytes": 363499,
+      "sha256": "AE46F67B57DB52816C11DBC32E67672ECF4AAC3C73361122E1CD00AF379F9639"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "014AAB09738B61F945B3FBACC552884037B495833689F6B4050CB48DD68376DA"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_4/metrics.parquet",
+      "size_bytes": 351398,
+      "sha256": "DB2E52B3B5C623521274EE9E7C251F72090CAFD9250DBAC735F1F18F6EFCF962"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "F2C95BEAF178FD37ED1BA1FC9C175D9406818A0CFD91EB67E624B3C9B9A40AD6"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_cpu_5/metrics.parquet",
+      "size_bytes": 538701,
+      "sha256": "1216B2BCA16C483357DE8A6B7ECC5620F9163DBA47A6B923D2D7C119F47C5DC0"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "45C96E8B34292CEF23442920AA0F4E67ED53384EB0E47C62E03B87F6EA7E5B77"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_1/metrics.parquet",
+      "size_bytes": 151902,
+      "sha256": "34468B036D03D3EC62C13FC30264FB5BCB1A907CE797D9835738E1DC3D8408C9"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "539BBE2E715C86B7598883A9700225A1E5C865238AF3A00F63B050C2F268233F"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_2/metrics.parquet",
+      "size_bytes": 150456,
+      "sha256": "E8095CF6554119F9D24D7182E966D15652F366979FC0E2C564863587C38921CB"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "2B63377E57D336CDCD006D2C926B2E6BF7DCF4800FA32006A634E4F166FE45DD"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_3/metrics.parquet",
+      "size_bytes": 156273,
+      "sha256": "EF04A54394B25DBC4CDC4A4485E2F573B9D95BE4C4D1548C45AD713B6DFF2886"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9A5062A34B1AE701269FAA3D7AC47DEEDF48610E8E4ABA2F9EC3EF31C8FCDFAA"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_4/metrics.parquet",
+      "size_bytes": 144535,
+      "sha256": "BCD00DF894D98F821EF7A7AF8FFCE0DC5503EBA66E00D823FE4CCEAB4AF2E826"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "00A5F218DB6B6A05E11D73627F7ABC751883194BFB0B78598D35F7A722D29DA4"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_delay_5/metrics.parquet",
+      "size_bytes": 142944,
+      "sha256": "562021323A0A5E92BD79E879DB51692E8739CDB494EB45F35F7AA3F7D9F5B467"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E36A1281AC4DB480B4166A7677FAC870A8BCBAA69CB51B908ACCE949BD4CF81B"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_1/metrics.parquet",
+      "size_bytes": 168648,
+      "sha256": "B90F0771881FF4E7B8E0B58CE8C94DA87875553DD8ECA308280A14CC4D0E71DA"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "8553F2A8530B2E640B82F4DC1389E48DE2D92F645406626B1B80542C62C7F9E5"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_2/metrics.parquet",
+      "size_bytes": 157562,
+      "sha256": "3B199068A745615CB689279B6C70E69A0ACB4ABD8B25A6CA38690631FC023619"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "86E70B2E4D8FFE23890F749E749FB0AA6BB0ACD19DC3C49C4901D03BE9C374A1"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_3/metrics.parquet",
+      "size_bytes": 168098,
+      "sha256": "51ECD227BDAFE961C473278D6CA228C3E18F3902D90403A4981E11570D189468"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4D82559DF977C103A62D07461FFBD4771846CA49B3E54D7679D7E3D1B38A56C0"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_4/metrics.parquet",
+      "size_bytes": 162687,
+      "sha256": "9A022CDA5F27877E889E77DD8DCB96FD497BDDC764B082324E6FF03570E4C0D1"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "902292AE0052066745D91BC35FDCCEB7423B0621DE4E49931F8D4D730E36D849"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_disk_5/metrics.parquet",
+      "size_bytes": 164616,
+      "sha256": "167885C1A7B4B3B5C9B349F398BE61CB7E4C747CA18085318909122A6B1616E5"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1C8E3882D9D45E0D78A84BCCD7E4931D0C9F351F834051411609828564BCA1D3"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_1/metrics.parquet",
+      "size_bytes": 150061,
+      "sha256": "0E3B5611A589A6D321852A6F5F7BB7E55F5318A9B52F203D1D26948F90590559"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1C185AF3565849A34EFD4B65B259FBBA1C073EA2066F54F65C904AC981AF562C"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_2/metrics.parquet",
+      "size_bytes": 144725,
+      "sha256": "C9004D22BE63D0AB8BEEFED33FC6A682A86818C5AFAE429D7769176C3C6DA5C4"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "BE7F2828AF1FBEE0EC2CB7FCB7E20A51944FF5468EFDC2CF831BD0915A69F83F"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_3/metrics.parquet",
+      "size_bytes": 145325,
+      "sha256": "A685B9D747869623CAF3F5419E5FBE56C05F44F09A2CCA3411CC6D9BDA8658FF"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "FDCB5B4F62A08E46862924E918A1B31BC6AEB4C09470AE460E01DA46A1D23BF0"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_4/metrics.parquet",
+      "size_bytes": 141834,
+      "sha256": "C1AF3C207E5164DE117241B66ECA4AA62C939EDC1CEF30573FD29454E2C5DB83"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "171B5EF1EE2E32CD541A4865ECAD6383BFC09E397322C92EA3ED1CA399AA3051"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_loss_5/metrics.parquet",
+      "size_bytes": 137566,
+      "sha256": "E9698994042BB54ED6EED0D83EDDDD96411203BE8E61BC13B61F7EEE8EB3BE05"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "8F37F52CE6A97B86341B38905A8CF92B2B4E9C11C80CA3E44FDA1042C6A29729"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_1/metrics.parquet",
+      "size_bytes": 393042,
+      "sha256": "76BA03D717DC63C2C5233EADCCC9BAE5F41E54EADD137329EA26865F8DED2DEE"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "5A6DD073A640F16FA583CD0549A4F77F9E1E811EE87DCA43348BB81E49ADD5A7"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_2/metrics.parquet",
+      "size_bytes": 428019,
+      "sha256": "74E206F7508FD643173906DD602E3B7A9A9CA734706CBB2C92BC89A640805A48"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "7270B9FDE362E7D9F3FD2085E3ABB60671781186F438F3FCAF0B0475C49E8297"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_3/metrics.parquet",
+      "size_bytes": 372902,
+      "sha256": "3EE96FAE21CDA1F6439574DAAC7743E2E5CEB249D214A3CF824DB69A4698494E"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "7BC5E48E17273DD13ED6CAAD688C658EF4699EF0B581DB5C1CA4B0C11675C933"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_4/metrics.parquet",
+      "size_bytes": 356927,
+      "sha256": "0AD054D95FF908D52DAF36F23239E3B4B9D10E147F6CF464633865400D295159"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9111F75C5385EC9FA9B64F55A44E313028244F3C597753CAA7E937F454CB51ED"
+    },
+    {
+      "relative_path": "re1ob_checkoutservice_mem_5/metrics.parquet",
+      "size_bytes": 385345,
+      "sha256": "C2E5F859FC5907BCEE6C9F6DB23BF91FD029B6900373A778A77671976E227219"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "D2A0C0ECC8D8959DC9440E2ACF891CA1507DA20763EB1741292D3AA01E330BC5"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_1/metrics.parquet",
+      "size_bytes": 446967,
+      "sha256": "8E9005E50ADBF3509D39DDAC02B9C09D6F2F167C67BA9FD1D2D4F74DC08E1F19"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "3704B2D5DF1DD50474CAFC4D8DE4F9E33A3F286C6358DE000FFA24B5AFB45DA5"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_2/metrics.parquet",
+      "size_bytes": 553868,
+      "sha256": "175F0AF6DF109004AB25F19AB45246372BEFF7EF7BE1DACB38E98282A099E319"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "F50A7B32D182738D750CAA9779E31BEAD5CCEC274356FACFD081EE90A690CE0C"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_3/metrics.parquet",
+      "size_bytes": 533079,
+      "sha256": "044226A3A2119727E429709D0907470E92DC6682B9696B7E1395389A7A7CF910"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "3B79B5377B3FA027D4D77A5EA5D5F726D7A1A852B0D589B62A4F3F5BC6E2C1BD"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_4/metrics.parquet",
+      "size_bytes": 543978,
+      "sha256": "9F72B763EB8AB84CB5158D24E833721BB28B0B9A10888C8EA46FA54FA7D8C8EA"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "8EC76B4540A9C29009BB75885E8EED86F127DDA82936685F89AC6DF4F69B968E"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_cpu_5/metrics.parquet",
+      "size_bytes": 538613,
+      "sha256": "C68B17FCF9DD5CDADD7DE3DB40CAA6013553AC514F02D0F89F1463FEAEF47848"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "C358C0B5687A7E28205FFC9605A875520611BEE194383B8DA42299006CE88DD4"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_1/metrics.parquet",
+      "size_bytes": 154862,
+      "sha256": "54EF9D93E5572122254BD8E6AA402E0ABDF7AD0193D41B834D98E33D554B6721"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "C987520633B34E174053B3239F731BE8F29250939042601D9F117ED07511A3D6"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_2/metrics.parquet",
+      "size_bytes": 147122,
+      "sha256": "4DB9B62A7112215B238F1447F6AD84A16134CC9C66643505D54FDFF039C35B3D"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "172FACCCF0EF02690C48942ED14F1CAD5854324FA0B2F5FBCE96B5D816C9F2E0"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_3/metrics.parquet",
+      "size_bytes": 150104,
+      "sha256": "74AC11B7929D5787A75C77B44943B97B7C72486A2FAAAD9A5E8F346092BB220B"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4B72F279CC8113033ED627927055F794DF493257CA95A30731D82973211F9346"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_4/metrics.parquet",
+      "size_bytes": 136423,
+      "sha256": "7E910560B619E8AA087C4C0EC8A94CEB51206C3A3D6ED4C76E2CA9A70A49B1F6"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4FCD3BB2F5495558F44FE5FCB3F88DE578D9744DE157566DE18397A5F40406B5"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_delay_5/metrics.parquet",
+      "size_bytes": 144457,
+      "sha256": "1680BB0531139AEB4B46DE3C7DD7E832BC05F092BB5F4DC4E96DCD55772354BE"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "0466401755AEC71A9F0DC7108D58F0508A51EE40EE2F36A23A99120B181D0899"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_1/metrics.parquet",
+      "size_bytes": 172743,
+      "sha256": "0E83CB2F5E440695660FD5107FE7E96174FA098D834FAA8CC3C4AE17ABA37AF3"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "3EE963731883DF4C52652DB6FA60D77F4F76671E347558A28F9FCE5516E3131E"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_2/metrics.parquet",
+      "size_bytes": 157451,
+      "sha256": "B1B170EF48ACEFE0C6E8938391043FC1DFCD74364D9D3FB59A6D8F43D70C252B"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "58E04B8FAC33734FC64A95A7A627ADFD10F5A380A570E5C0B154530574EEDF14"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_3/metrics.parquet",
+      "size_bytes": 163831,
+      "sha256": "B1A15AE063E5295B6C8129F1155C4403B49D31537FB34B729D3B2FEA84153F43"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "C45D1A5DD7F1B9A7C4D0085A136CE9DC15AC5F908A224CB76A7F6145F50B7D3B"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_4/metrics.parquet",
+      "size_bytes": 157574,
+      "sha256": "8AEA783BFA2D7B7C7F06F002DFAD457CD345D1F97CC41C157DEBA6B2949FB1E9"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4A91D2E3A5D36E14065B5B72E557FD1EBAEE78D25E45CD657D452368A8593825"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_disk_5/metrics.parquet",
+      "size_bytes": 151059,
+      "sha256": "02190301C0C4204C987FE2D0CAA6155118520901DEDEE165555FE72F844EBD99"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "88B1D438326BE4ECC41493B7F4B179F5C6A8B144280BF68E6BFD96DC1D8C3491"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_1/metrics.parquet",
+      "size_bytes": 164258,
+      "sha256": "53475C09707471CF8F977F0DD7AFFB81322DE115D7A087F197D8B7F63A87E585"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E784FFFDB08733398F029485F2988788C4660B49AABF823EE06971B3B60B7387"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_2/metrics.parquet",
+      "size_bytes": 147993,
+      "sha256": "78F860399E949F9D6F8055D85D9A43E706F29247F64D7019623A978F3B037D37"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "F6CE5C8393643FF553E1972E57A247329334A8A6678F2388769EEB8A70E424B1"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_3/metrics.parquet",
+      "size_bytes": 152636,
+      "sha256": "4AA63D42CB3158DF67E70B7D1E1D7DCEC7FD3B20CF5C13123A8B439A82DCBEAA"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "D413B5255B75A416E0C8056460A4D2CE382B87D3FD8D641865C8DE52BEC13F5F"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_4/metrics.parquet",
+      "size_bytes": 146454,
+      "sha256": "7CA79CDE22061035F96DECAEBF2150992A5DA9FB8D506E6E199B928F662B0939"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "8E4F584D3700D0E65BD840540F2748C8B3D9F8101465804771DC7156DB5B1A9B"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_loss_5/metrics.parquet",
+      "size_bytes": 142728,
+      "sha256": "7BE584ABD3AE42993E24272CEFB2EFEF697095F5407152D354413803D1CB87E1"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "83E835B4D39D0E666C79335520A3C23A543685A1B26B42D7A5CCDD6EBFEDC259"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_1/metrics.parquet",
+      "size_bytes": 371676,
+      "sha256": "362D2363706A63B15F573D258C5A7187EC3CEC9AA389D859E85E9AA4697B79B6"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "D3BF80E4406851B9DC090D0FFD2B68700CE909F968BF5869ADF92D7490722D21"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_2/metrics.parquet",
+      "size_bytes": 351463,
+      "sha256": "479B808F8941C3F4871B759FB93C7F89397B089DE52852E96BAE5246D40F1FA7"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "7BF702CCE2D56B999FCA7784DB904EC8BC1AE4AB8EAB0C5A366950196ED3D181"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_3/metrics.parquet",
+      "size_bytes": 352344,
+      "sha256": "A7B1A6648EED92934CC9E3DD266C4C5866027DCB654C573786D9FAC5A69A418F"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1431F681E03A5B9F91C9814D688E0192F92CEE11A08BEED8493D0910DE3EAEBB"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_4/metrics.parquet",
+      "size_bytes": 529219,
+      "sha256": "0A12CABEF973E94DFFD49DB7C2C0B69E048566D0EE7DBD82FE54B25EA2F8DD9A"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "51731AF7BB2AE45814048A15D504672740BBF369EE6A47C28D5DB86F2916CB70"
+    },
+    {
+      "relative_path": "re1ob_currencyservice_mem_5/metrics.parquet",
+      "size_bytes": 539951,
+      "sha256": "D8D2668EA0584E4957C3167888084DD811A8492B6AC2D1990066DB8CAAEF0AF8"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "7D6322B6DE321CED64D5AF25F12084ECB96D90A28E59620247158F51B3A72618"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_1/metrics.parquet",
+      "size_bytes": 359575,
+      "sha256": "ED6D4733CE0CCE697B747316CF01448CA78F62C152F469F6C580B907B39ECA84"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "894E9B338721DD92FD7061676231D1355BB5F903CEE0EFEAC9914B880F0C6F90"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_2/metrics.parquet",
+      "size_bytes": 368440,
+      "sha256": "920DDEC1219D9BF714D9E11F6F91B21C20086BADFBA1FF4A419ABE2DEFF5ED90"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "FB8CB94E0AB1A8EE4AC4AE1C4EC0F315094A5BDA808ED9E3626EAF116299D028"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_3/metrics.parquet",
+      "size_bytes": 338594,
+      "sha256": "835B9F56F72FA9E619C56F894F03A91DF62931F990E17EB41FC211FD6211214B"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "1EBDCF7F2A78859E806600237A71391D0ABBFAEAB21BFBF995F877767211666D"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_4/metrics.parquet",
+      "size_bytes": 556381,
+      "sha256": "06CFD022A225CC5AEAB386AA20E515CA53CF3660BEF857418748088CE0DC73EB"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "BBE1A8D6C8136BF6140D970BD1DC1FEF06F21EBC558FD15BFFC5C3F6867929D9"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_cpu_5/metrics.parquet",
+      "size_bytes": 540346,
+      "sha256": "8A3D170D74790B39C6852303404EFC94E1FA9A8CA544D1FFC2881998C0E978C2"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "2BF32047F98D9E98F74B21EB576EB86E4DF650A54AA34CBB0ECC77F06DDC9581"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_1/metrics.parquet",
+      "size_bytes": 159187,
+      "sha256": "B0E8338EA673322E2DF39EBB3F59046D78F2125A07EB99CD4D3BD631BE90D56F"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "0027D2BD3073F7BCA964BEF3C15B2FCDB460BCA71A8C042D9707CE4E482A8FE1"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_2/metrics.parquet",
+      "size_bytes": 135178,
+      "sha256": "780CD0022945AEFDB5950DF6E0FF004F80E432DEB59105F33BD33CCAB9F24046"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "889F4EAEF9F57F14CE3A3B68D7327F07BF8894CAB8149D6626219F37B963A3E2"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_3/metrics.parquet",
+      "size_bytes": 151684,
+      "sha256": "D9D9246DA6DB675CFACB03C95BA4D0A8D3BDDA2C6CE992B52574A98ECBC0819A"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "0B1D3B8BCA00DD2AA434E5261762B0D8BCE46E260DFDA4F6FE2DCD904D58ED97"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_4/metrics.parquet",
+      "size_bytes": 133981,
+      "sha256": "BB308D7D1C8EBF3D46DB8B1518D71E0C45423CBFD62585EC15F62FDF68D92776"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "E553B2803FA8EC6B18446148F562628B444A473500AFF3D3F07702F09427461D"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_delay_5/metrics.parquet",
+      "size_bytes": 151656,
+      "sha256": "913B1C90812985A4B8471643CB7A5633F2B3940371E5C4A8416B002E10E4F12F"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "B56ADAC97771AA38E0A1B097EA4B104155C55B47A9C61799CC38FD6EFF66B64D"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_1/metrics.parquet",
+      "size_bytes": 170593,
+      "sha256": "8E65741BD52529AFAE3A48848270ECCBB8720594AE9851D483019D6B77F57E3E"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "A64E5F26863E03D173C2E234A5E9563339DF612FC18AB12023E2194241F71063"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_2/metrics.parquet",
+      "size_bytes": 161182,
+      "sha256": "4F84A20D1C8DA861F00B42FFD96227B6009D9A185F3A8A6187F69EFED1421933"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4919F139BC06B68410EC3CE132810C10DCFFBBAE9CCF59198CDC74FD058E33CF"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_3/metrics.parquet",
+      "size_bytes": 158194,
+      "sha256": "77772E950138221F6C863A3856B38817B302B70216929D330810FFF3FC8A88F7"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "7E6A2BB19749EAC8B75E4CAAE5A28F52A8EB80AE870836F95214AA6A00AA966E"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_4/metrics.parquet",
+      "size_bytes": 159814,
+      "sha256": "4B1824E847FF23B04962DF6BA9F70599DBB5FE79ADB66D747E4F3873F9C09F9B"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "FA6A3F5576E86402417BAA92802194D19A4AC1A9A771C12B4054D489DC8534FE"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_disk_5/metrics.parquet",
+      "size_bytes": 160760,
+      "sha256": "894261DA6353D20F6ED121157109404EB676A380F7D594A13BB385C4629CCB58"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "43D58FDD8783811D57B9F17137D58B50F3F2F85FC7CD03F10CED9366951F51C6"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_1/metrics.parquet",
+      "size_bytes": 159991,
+      "sha256": "708A65736C3009876959A8AD84693F779F1AFFAB628DA331200509A651739A70"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "240CA16053F547BE21710431EDA2B4CC2B47D216F3ACE3189A2DDF94FE0A0B01"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_2/metrics.parquet",
+      "size_bytes": 175116,
+      "sha256": "946CF0DF2A223FEE988D2C55279F286B1637BCDA06C8AB01331EFAAEA30A9E22"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "4FC009DC8C7ED554DA7A3D65D72BCC34ABEB504626FA34D77B90BF5E78646C01"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_3/metrics.parquet",
+      "size_bytes": 159218,
+      "sha256": "55D763B3A3488F1FC701855228942B0A757E47E63EC9D8ABF5DA893772B04577"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "509538E147496AF704663084A6A8132B8FFA9755073FEBDB8AA5EA5BC85F3DC6"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_4/metrics.parquet",
+      "size_bytes": 154132,
+      "sha256": "1B1EAAB126C2B9601173E08CFC433C83A169AA2F6FCDEF76F2E9620D92DB3772"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "B98E8B195BF08A8F1ED84BDC6CDCA165180ABAFC9A78E2F2D41B0A39F5C243A8"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_loss_5/metrics.parquet",
+      "size_bytes": 145090,
+      "sha256": "4FEDAAB0681614BF2987ED073B930F725238A3FCC8CAD2105C1F4A5437A89A19"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_1/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "C8302837704E4D94EBE70E631FDA12736F304925DBAA8B47014801DB4DCDA773"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_1/metrics.parquet",
+      "size_bytes": 357559,
+      "sha256": "AB530AF072B08CDC4A55B01236CCB9C40E016799BA0EE6558E3DBF07B8E53936"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_2/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "0DE7D8DED29AD7D23F2E042D6D4C2A44DE54A7787925248BEE3518CA19ED7C85"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_2/metrics.parquet",
+      "size_bytes": 366014,
+      "sha256": "3C1D480C2EED493D2089DE99E1845390A79BE1D0B086E9CC35057EBCA8739415"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_3/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "9D3204127BFE328634854B1132F8D6E9568BBF89C97C478A85B6B233AF087AC3"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_3/metrics.parquet",
+      "size_bytes": 362025,
+      "sha256": "53E1D8C99C1BD3C880081449B4F38CBD5B069919F2C061DBDF5B8568FEC6A92A"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_4/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "DEE60370535327D444BA669E2BDF6E496771211206450CA40187DE2FEF6A8D6D"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_4/metrics.parquet",
+      "size_bytes": 358659,
+      "sha256": "ED26AE33F22E086147966237A7C678A93A9D76A4ABA84B214FE99BCD5D92F710"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_5/inject_time.txt",
+      "size_bytes": 10,
+      "sha256": "8E2486040AA30AF01A4908A3DBB75B2BEBC66968E9B104C566CCD24BA0EA5ED6"
+    },
+    {
+      "relative_path": "re1ob_productcatalogservice_mem_5/metrics.parquet",
+      "size_bytes": 407995,
+      "sha256": "6FD0C0909BDC611F739FD53308B660A517D65A46DBA3D9DB99F36FAEB4EAE3F2"
+    }
+  ]
+}
