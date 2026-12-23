@@ -22,6 +22,7 @@ from opsweave.retrieval.hybrid import build_runbook_index
 MODEL_IDS = (
     "phase7_8_eval_v1",
     "exp_e10_cross_system_re1",
+    "exp_e12_offline_no_fault_v1",
     "exp_re2ob_full_multimodal_v1",
     "exp_m5a_modality_gated_ensemble_v1",
     "exp_m5b_cross_modal_mlp_v1",

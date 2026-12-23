@@ -27,6 +27,18 @@ interface Phase78 {
   };
 }
 
+interface GateRates {
+  false_alarm_rate_no_fault: { rate: number; ci95: [number, number] };
+  fault_detection_rate: { rate: number };
+  top1_accuracy_when_answering: { rate: number };
+}
+
+interface NoFaultResults {
+  incident_count: number;
+  served_gate_before_fix: GateRates;
+  deployed_policy_after_fix: { event_grouped_cv: GateRates; leave_one_system_out: GateRates };
+}
+
 interface M5AModelRow {
   overall: { acc_at_1: number; acc_at_3: number; mrr: number; brier_skill_vs_const: number; ece_10bin: number };
 }
@@ -49,6 +61,10 @@ export default function EvaluationStudioPage() {
   const p78Q = useQuery({
     queryKey: ["phase78-eval"],
     queryFn: () => apiFetch<Phase78>("/api/v1/models/phase7_8_eval_v1/metrics"),
+  });
+  const noFaultQ = useQuery({
+    queryKey: ["no-fault-eval"],
+    queryFn: () => apiFetch<NoFaultResults>("/api/v1/models/exp_e12_offline_no_fault_v1/metrics"),
   });
   const e10Q = useQuery({
     queryKey: ["e10-eval"],
@@ -617,6 +633,44 @@ export default function EvaluationStudioPage() {
         <div className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6">
           <h2 className="text-sm font-semibold mb-2">Selective Coverage vs Accuracy (RE2-OB CUSUM Margin)</h2>
           <EChartsBox option={curveOpt} height={320} />
+        </div>
+      )}
+      {noFaultQ.data && (
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="mb-6 rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+          <h2 className="text-sm font-semibold mb-1">False Alarms on Healthy Telemetry (E12 Offline, Metrics Only)</h2>
+          <p className="text-xs text-ops-muted mb-3">
+            {noFaultQ.data.incident_count} matched trials: the same service telemetry with no fault, then with the real fault.
+            Live OpenTelemetry Demo trials remain NOT_MEASURED.
+          </p>
+          <table className="w-full text-xs font-mono">
+            <thead className="text-ops-muted border-b border-ops-border">
+              <tr>
+                <th className="py-2 pr-4 text-left">Policy</th>
+                <th className="py-2 pr-4 text-right">False alarms (95% CI)</th>
+                <th className="py-2 pr-4 text-right">Faults answered</th>
+                <th className="py-2 text-right">Acc@1 when answering</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ops-border/50">
+              {(
+                [
+                  ["Relative score only (previous)", noFaultQ.data.served_gate_before_fix],
+                  ["Healthy-window gate (deployed)", noFaultQ.data.deployed_policy_after_fix.event_grouped_cv],
+                  ["Same gate, unseen system", noFaultQ.data.deployed_policy_after_fix.leave_one_system_out],
+                ] as Array<[string, GateRates]>
+              ).map(([label, g]) => (
+                <tr key={label}>
+                  <td className="py-2 pr-4 text-ops-accent">{label}</td>
+                  <td className="py-2 pr-4 text-right">
+                    {(g.false_alarm_rate_no_fault.rate * 100).toFixed(1)}% (
+                    {g.false_alarm_rate_no_fault.ci95.map((v) => (v * 100).toFixed(1)).join("–")})
+                  </td>
+                  <td className="py-2 pr-4 text-right">{(g.fault_detection_rate.rate * 100).toFixed(1)}%</td>
+                  <td className="py-2 text-right">{(g.top1_accuracy_when_answering.rate * 100).toFixed(1)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
       {e10Q.data && (

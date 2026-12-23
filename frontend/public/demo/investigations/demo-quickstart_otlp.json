@@ -10,6 +10,7 @@
     "status": "SUPPORTED_HYPOTHESIS",
     "abstention_reason": null,
     "human_review_status": "not_required",
+    "human_review_notes": "",
     "data_availability": [
       "logs",
       "metrics",
@@ -515,14 +516,14 @@
     ],
     "provider_name": "deterministic",
     "model_id": "deterministic_grounded_v1",
-    "graph_version": "opsweave_graph_v1.0.0",
+    "graph_version": "opsweave_graph_v1.1.0",
     "prompt_version": "grounded_prompt_v1.0.0",
     "corpus_version": "runbooks_v1.0.0",
-    "created_at_utc": "2026-12-23T12:24:44.864376Z",
+    "created_at_utc": "2026-12-23T15:37:43.748394Z",
     "node_timings": [
       {
         "node": "intake_validate",
-        "duration_ms": 0.003,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
@@ -537,7 +538,7 @@
       },
       {
         "node": "quality_check",
-        "duration_ms": 0.002,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
@@ -547,7 +548,7 @@
       },
       {
         "node": "log_analysis",
-        "duration_ms": 0.003,
+        "duration_ms": 0.002,
         "status": "ok"
       },
       {
@@ -567,32 +568,32 @@
       },
       {
         "node": "root_cause_ranker",
-        "duration_ms": 0.098,
+        "duration_ms": 0.094,
         "status": "ok"
       },
       {
         "node": "historical_retrieval",
-        "duration_ms": 2.132,
+        "duration_ms": 2.234,
         "status": "ok"
       },
       {
         "node": "runbook_retrieval",
-        "duration_ms": 1.011,
+        "duration_ms": 0.824,
         "status": "ok"
       },
       {
         "node": "hypothesis_builder",
-        "duration_ms": 0.103,
+        "duration_ms": 0.116,
         "status": "ok"
       },
       {
         "node": "evidence_verifier",
-        "duration_ms": 0.096,
+        "duration_ms": 0.133,
         "status": "ok"
       },
       {
         "node": "sufficiency_gate",
-        "duration_ms": 0.029,
+        "duration_ms": 0.041,
         "status": "ok"
       }
     ],

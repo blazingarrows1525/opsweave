@@ -1,6 +1,15 @@
 {
   "items": [
     {
+      "model_id": "exp_e12_offline_no_fault_v1",
+      "path": "experiments/evaluation/e12_offline_no_fault_v1/results.json",
+      "generated_at_utc": "2026-12-23T15:36:05.245473Z",
+      "dataset": "RE1-OB,RE1-SS,RE1-TT",
+      "incident_count": 375,
+      "runtime_seconds": 44.4,
+      "sha256": "298904EE5330E9AACB1A58FB062ACFAE078EC4D46FBB7AE3C3BFFA3FBEE1F8A1"
+    },
+    {
       "model_id": "exp_m6_conformal_ppr_drift_audit_v1",
       "path": "experiments/evaluation/m6_conformal_ppr_drift_v1/results.json",
       "generated_at_utc": "2026-12-23T09:41:45.574015Z",
@@ -201,11 +210,11 @@
     {
       "model_id": "exp_phase7_phase8_rag_langgraph_verifier_v2",
       "path": "experiments/retrieval/phase7_8_eval_v1/results.json",
-      "generated_at_utc": "2026-12-23T00:14:20.597162Z",
+      "generated_at_utc": "2026-12-23T13:52:31.494209Z",
       "dataset": "RE2OB_FULL_V1",
       "incident_count": 90,
-      "runtime_seconds": 28.473,
-      "sha256": "60713ED582D4B84F2D75D9616B5FA08D520853FAF29288D0F90A38AE7A02C70D"
+      "runtime_seconds": 27.264,
+      "sha256": "52FA39CE0C903784706AD81C0CE7F5BBCBB1759C13CBD5C9B423F3672FF24EAA"
     }
   ]
 }
