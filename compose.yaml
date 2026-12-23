@@ -76,7 +76,10 @@ services:
     profiles: ["observability", "full-demo"]
     volumes:
       - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./docker/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus_data:/prometheus
+    secrets:
+      - opsweave_viewer_key
     ports:
       - "127.0.0.1:9090:9090"
     mem_limit: 256m
@@ -107,6 +110,8 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change_me_in_env}
     volumes:
       - ./docker/grafana/provisioning/datasources/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./docker/grafana/provisioning/dashboards/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "127.0.0.1:3001:3000"
     mem_limit: 256m
@@ -116,3 +121,8 @@ volumes:
   postgres_data:
   qdrant_data:
   prometheus_data:
+
+secrets:
+  # Prometheus reads /metrics with the viewer role.
+  opsweave_viewer_key:
+    environment: OPSWEAVE_API_KEY_VIEWER
