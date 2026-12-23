@@ -58,5 +58,5 @@ Your **Vercel Command Centre** (`https://opsweave-one.vercel.app`) is already li
 ## Open Dependabot PRs Triage (Checked 2026-12-23)
 
 All 8 Dependabot PRs are **major** version bumps — review changelogs before merging:
-- **Safe low-risk CI actions (review & merge):** `#1` (`setup-node` 4→7), `#2` (`setup-uv` 5→7), `#3` (`checkout` 4→7).
+- **CI actions (superseded):** `#1` (`setup-node` 4→7), `#2` (`setup-uv` 5→7), `#3` (`checkout` 4→7) only touch `ci.yml`; the same bumps are applied to `ci.yml` and `release.yml` together.
 - **Review breaking changes first (major JS bumps):** `#4` (`next` 15→16), `#5` (`lucide-react` 0.475→1.94), `#6` (`@xyflow/react` 12→13), `#7` (`echarts` 5→6), `#8` (`@types/node` 22→26).

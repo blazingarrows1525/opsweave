@@ -65,5 +65,4 @@ Traces (110.71M) ───► Composite-key self-latency +     │   + Non-Causa
 ## 5. Honest Remaining Limitations (`NOT_MEASURED`)
 
 - **Docker Compose & OpenTelemetry Demo (`E12` no-fault trials):** `NOT_MEASURED` (local Docker Desktop daemon stopped).
-- **Remote GitHub Actions CI run status:** `NOT_MEASURED` from local CLI (`gh` shim blocked by expired token / proxy TLS); verify directly on the private repo Actions tab.
 - **Large cached local LLMs (`gemma4:12b` `7.47 GiB`, `qwen3.8:27b` `16.52 GiB`):** skipped honestly because weights exceed available `~4.2 GiB` free VRAM + `~2.8 GiB` free RAM.

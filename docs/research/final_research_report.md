@@ -62,17 +62,17 @@ Across **all `735 / 735` real microservice failure cases** (`42.9M+` RE1 metric 
 
 ## 3. Quality & Verification Status (2026-12-23)
 
-- `uv run --no-sync ruff format --check src tests scripts` → `86 files already formatted`
+- `uv run --no-sync ruff format --check src tests scripts` → `120 files already formatted`
 - `uv run --no-sync ruff check src tests scripts` → `All checks passed!`
-- `uv run --no-sync mypy src/opsweave` (`strict=true`) → `Success: no issues found in 59 source files`
-- `uv run --no-sync pytest -v` → **`37 passed in 16.19s`** (unit, Hypothesis, contract, security, `RE1-OB`, `RE2-OB`, `RE3-OB` API + SQLite backup)
+- `uv run --no-sync mypy src/opsweave` (`strict=true`) → `Success: no issues found in 71 source files`
+- `uv run --no-sync pytest -v` → **`58 passed in 29.06s`** (unit, Hypothesis, contract, security, `RE1-OB`, `RE2-OB`, `RE3-OB` API + SQLite backup)
 - `frontend`: `tsc --noEmit` + `next build` (`13/13` routes, `output: "standalone"`, `0` warnings)
 - Headless Chromium Playwright E2E → verified live against FastAPI + Next.js standalone (`0` console errors, `0` failed requests; refreshed below for `735` incidents)
+- GitHub Actions `CI #18` at `v0.1.1` (`bc12c91`) → [`quality` + `frontend` both `success`](https://github.com/blazingarrows1525/opsweave/actions/runs/51333294690)
 
 ---
 
 ## 4. Remaining `NOT_MEASURED` / External Daemon Items
 
 - **Live Docker Compose & OpenTelemetry Demo (`E12` no-fault trials):** **`NOT_MEASURED`** — Docker daemon is stopped (`compose.yaml` + Dockerfiles statically fixed & YAML-validated).
-- **GitHub remote push & live Actions CI run:** **`NOT_MEASURED`** — no remote configured; `.github/workflows/ci.yml` includes `quality` and `frontend` jobs.
 - **Arize Phoenix tracing:** not installed (`Elastic-2.0` non-OSI licence).
