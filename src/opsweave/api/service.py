@@ -208,6 +208,115 @@ class OpsWeaveBackendService:
                     )
                     added += 1
             db.commit()
+        if os.getenv("OPSWEAVE_SEED_DEMO_SAMPLES", "false").lower() == "true" or (
+            self._multimodal_df is None and added == 0
+        ):
+            added += self.seed_demo_samples()
+        return added
+
+    def seed_demo_samples(self) -> int:
+        """Seed bundled synthetic CSV & OTLP quickstart incidents + investigations idempotently."""
+        from opsweave.ingestion.generic.adapter import build_signal_input_from_files
+        from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
+
+        added = 0
+        specs: list[tuple[str, str, str, list[str], dict[str, Any]]] = []
+        q_csv = self.repo_root / "examples" / "quickstart_incident"
+        if (q_csv / "metrics.csv").exists():
+            specs.append(
+                (
+                    "DEMO:payment-cpu-001",
+                    "quickstart_csv",
+                    "shop",
+                    ["metrics", "logs", "traces"],
+                    build_signal_input_from_files(
+                        incident_id="DEMO:payment-cpu-001",
+                        metrics_path=q_csv / "metrics.csv",
+                        logs_path=q_csv / "logs.jsonl",
+                        traces_path=q_csv / "traces.csv",
+                        alert_time=1730000240.0,
+                        system_id="shop",
+                    ),
+                )
+            )
+        q_otlp = self.repo_root / "examples" / "quickstart_otlp"
+        if (q_otlp / "prometheus_range.json").exists():
+            specs.append(
+                (
+                    "DEMO:otlp-orders-001",
+                    "quickstart_otlp",
+                    "otel",
+                    ["metrics", "logs", "traces"],
+                    build_signal_input_from_otlp(
+                        incident_id="DEMO:otlp-orders-001",
+                        prom_path=q_otlp / "prometheus_range.json",
+                        spans_path=q_otlp / "otlp_spans.json",
+                        logs_path=q_otlp / "otlp_logs.json",
+                        alert_time=1730000120.0,
+                        system_id="otel",
+                    ),
+                )
+            )
+
+        with self.session_factory() as db:
+            for inc_id, src_ds, sys_id, mods, sig in specs:
+                if db.get(IncidentRow, inc_id) is None:
+                    db.add(
+                        IncidentRow(
+                            incident_id=inc_id,
+                            source_dataset=src_ds,
+                            source_case_id=inc_id.split(":", 1)[-1],
+                            system_id=sys_id,
+                            environment="public_demo",
+                            fault_type="latency_cpu_error",
+                            ground_truth_service_id=(
+                                str(sig["ranked_candidates"][0]["service_id"])
+                                if sig.get("ranked_candidates")
+                                else None
+                            ),
+                            available_modalities=mods,
+                            metadata_json={"synthetic_quickstart": True},
+                        )
+                    )
+                    added += 1
+                inv_id = f"demo-{src_ds}"
+                if db.get(InvestigationRow, inv_id) is None:
+                    out = self.workflow.invoke(
+                        {
+                            "investigation_id": inv_id,
+                            "incident_id": inc_id,
+                            "system_id": sys_id,
+                            "environment": "public_demo",
+                            "enable_verifier": True,
+                            "signal_summary_input": sig,
+                            "sufficiency_policy": {
+                                "min_top_score": 0.35,
+                                "min_margin": 0.10,
+                                "min_modalities": 1,
+                            },
+                        },
+                        config={"configurable": {"thread_id": inv_id}},
+                    )
+                    rep = dict(out["report"])
+                    ranked = rep.get("ranked_candidates") or []
+                    db.add(
+                        InvestigationRow(
+                            investigation_id=inv_id,
+                            incident_id=inc_id,
+                            status=str(rep["status"]),
+                            abstention_reason=rep.get("abstention_reason"),
+                            top_candidate_service_id=(
+                                str(ranked[0]["service_id"]) if ranked else None
+                            ),
+                            top_candidate_score=float(ranked[0]["score"]) if ranked else None,
+                            graph_version=str(rep["graph_version"]),
+                            provider_name=str(rep["provider_name"]),
+                            model_id=str(rep["model_id"]),
+                            report_json=rep,
+                            idempotency_key=f"seed:{inv_id}",
+                        )
+                    )
+            db.commit()
         return added
 
     def record_audit(
