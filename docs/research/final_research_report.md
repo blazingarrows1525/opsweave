@@ -35,9 +35,14 @@ Across **all `735 / 735` real microservice failure cases** (`42.9M+` RE1 metric 
 - [milestone_3_phase7_8_rag_langgraph.md](../experiment_reports/milestone_3_phase7_8_rag_langgraph.md)
 - [milestone_3_m5a_ensemble_and_e7.md](../experiment_reports/milestone_3_m5a_ensemble_and_e7.md)
 - [milestone_4_all_9_suites_and_m5b_gpu.md](../experiment_reports/milestone_4_all_9_suites_and_m5b_gpu.md)
+- [milestone_5_listwise_m5c_and_qdrant_dense.md](../experiment_reports/milestone_5_listwise_m5c_and_qdrant_dense.md)
 - [dataset_cards.md](dataset_cards.md) | [model_cards.md](model_cards.md)
 
 ---
+
+### Milestone 5 Additions (`M5B-Listwise`, `M5C` Hybrid & Embedded Qdrant Dense RAG)
+- **`M5B_listwise_mlp` (1-of-K group softmax CE, RTX 3060 GPU `<63 MiB` VRAM):** Best BSS on `11/12` regimes (`RE2-TT` `BSS 0.9330 / ECE 0.0008`, `RE2-TT LOSO` `BSS 0.8465`, `RE2-TT E11 drop-traces` `0.7556 / BSS 0.6719`, `RE2-OB -> RE3-OB` `1.0000` `[0.8865, 1.0]`, `Pooled RE2 -> RE3` **`0.8222 / BSS 0.7771`**). **`M5C_tri_blend`** wins `RE2-OB LOSO` (`0.9222`), `LOSO_RE2 holdout TT` (`0.8889`), and `RE2-TT -> RE2-SS` (`0.8556`).
+- **Embedded Qdrant + `all-MiniLM-L6-v2` (no Docker):** Runbook `v3` (`18` answerable + `6` paraphrases + `8` unanswerable) hits `Recall@1 = 0.9444`, `Recall@3 = 1.0000`, `MRR = 0.9722`, paraphrase `R@1 = 0.8333` (vs `0.6667` lexical), unanswerable empty rate **`0.8750` (`7/8`)** at `cos >= 0.30`; `E7c` historical `Hit@3` hits **`0.5111`** (`rrf_bm25_qdrant_dense`) / `Hit@1 = 0.3000` (`qdrant_dense_only`).
 
 ## 3. Quality & Verification Status (2026-12-23)
 
@@ -54,6 +59,5 @@ Across **all `735 / 735` real microservice failure cases** (`42.9M+` RE1 metric 
 
 - **Live Docker Compose & OpenTelemetry Demo (`E12` no-fault trials):** **`NOT_MEASURED`** — Docker daemon is stopped (`compose.yaml` + Dockerfiles statically fixed & YAML-validated).
 - **Local Ollama GPU generative LLM (`2B`–`4B`) token/s & VRAM:** **`NOT_MEASURED`** — Ollama HTTP server not running; loopback-only adapter ready.
-- **Dense bi-encoder vector DB (Qdrant + sentence-transformers):** **`NOT_MEASURED`** — active RAG uses stopword-filtered Okapi BM25 + TF-IDF cosine + RRF (`unanswerable_empty_rate = 0.6250`).
 - **GitHub remote push & live Actions CI run:** **`NOT_MEASURED`** — no remote configured; `.github/workflows/ci.yml` includes `quality` and `frontend` jobs.
 - **Arize Phoenix tracing:** not installed (`Elastic-2.0` non-OSI licence).
