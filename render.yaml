@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: opsweave-api
+    runtime: docker
+    dockerfilePath: ./docker/api/Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: OPSWEAVE_ENV
+        value: production
+      - key: OPSWEAVE_PUBLIC_DEMO_READONLY
+        value: "true"
+      - key: OPSWEAVE_SEED_DEMO_SAMPLES
+        value: "true"
+      - key: OPSWEAVE_ALLOW_REMOTE_LLM
+        value: "false"
+      - key: OPSWEAVE_CORS_ORIGINS
+        value: "https://opsweave-one.vercel.app,http://localhost:3000"

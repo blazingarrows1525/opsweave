@@ -1,0 +1,211 @@
+{
+  "items": [
+    {
+      "model_id": "exp_m6_conformal_ppr_drift_audit_v1",
+      "path": "experiments/evaluation/m6_conformal_ppr_drift_v1/results.json",
+      "generated_at_utc": "2026-12-23T09:41:45.574015Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": 4.915,
+      "sha256": "F6CF59CA554698A5E19BC8AF2307408C98AC678A038F4EACD054817B252CC835"
+    },
+    {
+      "model_id": "exp_e10_multimodal_all_9_suites_v1",
+      "path": "experiments/fusion/e10_multimodal_v1/results.json",
+      "generated_at_utc": "2026-12-23T02:07:22.395718Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": 19.244,
+      "sha256": "6FAEF9626012A7B38555687490F0D82DF933F30470B8260592326426F80D7B69"
+    },
+    {
+      "model_id": "exp_m5_prod_oof_serving_bundle_v1",
+      "path": "experiments/fusion/m5_prod_oof_v1/results.json",
+      "generated_at_utc": "2026-12-23T08:40:59.382014Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": 124.27,
+      "sha256": "211AB3C791A91FB5EB73236B03891F3B7CFC0912CBBE31FA1F35085BF3B48EE0"
+    },
+    {
+      "model_id": "exp_m5a_modality_gated_ensemble_v1",
+      "path": "experiments/fusion/m5a_ensemble_v1/results.json",
+      "generated_at_utc": "2026-12-23T02:06:26.700258Z",
+      "dataset": "RE2-OB,RE3-OB",
+      "incident_count": 120,
+      "runtime_seconds": 17.192,
+      "sha256": "24AE86BE5333F9C49BB2DEE31785A1FAFCF7B44A9E44A54D01C583FBFBE4B876"
+    },
+    {
+      "model_id": "exp_m5b_cross_modal_mlp_v1",
+      "path": "experiments/fusion/m5b_neural_v1/results.json",
+      "generated_at_utc": "2026-12-23T02:10:54.150868Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": 61.887,
+      "sha256": "EC91E8C827288FD1EAFDC92945C97B590F28E1CA9282DAD502DB1B650E61E085"
+    },
+    {
+      "model_id": "exp_m5c_listwise_and_hybrid_v1",
+      "path": "experiments/fusion/m5c_hybrid_v1/results.json",
+      "generated_at_utc": "2026-12-23T08:13:54.404629Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": 331.007,
+      "sha256": "6C5A342CD41E9F94AD76F926CBC06DEE7F6C990CCE1FF756D06051C593887D02"
+    },
+    {
+      "model_id": "exp_m8_gat_multitask_and_wcp_v1",
+      "path": "experiments/fusion/m8_gat_multitask_wcp_v1/results.json",
+      "generated_at_utc": "2026-12-23T09:56:15.292475Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": 48.821,
+      "sha256": "C365DE21AE3CF8C5743073FC203E1C2FBCF1E770C17D585DDB191CA02A3125F2"
+    },
+    {
+      "model_id": "exp_re2ob_full_multimodal_v1",
+      "path": "experiments/fusion/re2ob_full_v1/results.json",
+      "generated_at_utc": "2026-12-22T23:51:15.657358Z",
+      "dataset": "RE2OB_FULL_V1",
+      "incident_count": 90,
+      "runtime_seconds": 387.41,
+      "sha256": "50EE4FA9BA0D56FF1C9FAB62751C9AF1D003FE3EF80C2F27750034465062A189"
+    },
+    {
+      "model_id": "exp_re2ss_full_multimodal_v1",
+      "path": "experiments/fusion/re2ss_full_v1/results.json",
+      "generated_at_utc": "2026-12-23T00:32:24.617734Z",
+      "dataset": "RE2-SS",
+      "incident_count": 90,
+      "runtime_seconds": 809.9,
+      "sha256": "DE80E204FCFF7EEB4A7985A1937A81E6B7E00B23C339D1974A7583C7F686C7E2"
+    },
+    {
+      "model_id": "exp_re2tt_full_multimodal_v1",
+      "path": "experiments/fusion/re2tt_full_v1/results.json",
+      "generated_at_utc": "2026-12-23T02:05:37.686832Z",
+      "dataset": "RE2-TT",
+      "incident_count": 90,
+      "runtime_seconds": 4656.52,
+      "sha256": "52E131642AB6D17E34D7764FA25E1ABCC0D133B3FCDE9B09B5718EF9A760326C"
+    },
+    {
+      "model_id": "exp_re2ob_to_re3ob_ood_transfer_v1",
+      "path": "experiments/fusion/re3ob_v1/ood_transfer_results.json",
+      "generated_at_utc": "2026-12-22T23:55:17.953335Z",
+      "dataset": "RE3OB_V1",
+      "incident_count": 30,
+      "runtime_seconds": 97.86,
+      "sha256": "DE165C7FA0E927500FF727D2681FD2BA3A4F4A5CF16F2DCDC34732963FE5BE2B"
+    },
+    {
+      "model_id": "exp_re3ob_code_faults_v1",
+      "path": "experiments/fusion/re3ob_v1/results.json",
+      "generated_at_utc": "2026-12-22T23:55:03.933384Z",
+      "dataset": "RE3OB_V1",
+      "incident_count": 30,
+      "runtime_seconds": 97.86,
+      "sha256": "12082097554624ADEAF2A84F3EBB098669E7B7D748CAA52A418AA4E0C380FAB7"
+    },
+    {
+      "model_id": "exp_re3ss_code_faults_v1",
+      "path": "experiments/fusion/re3ss_v1/results.json",
+      "generated_at_utc": "2026-12-23T00:36:48.220370Z",
+      "dataset": "RE3-SS",
+      "incident_count": 30,
+      "runtime_seconds": 240.16,
+      "sha256": "6ECC255EB4E134D30C8EBD4BF43B0785F426A51D18EEEFE8B0AB01CF22E55FAF"
+    },
+    {
+      "model_id": "exp_re3tt_code_faults_v1",
+      "path": "experiments/fusion/re3tt_v1/results.json",
+      "generated_at_utc": "2026-12-23T00:46:46.150027Z",
+      "dataset": "RE3-TT",
+      "incident_count": 30,
+      "runtime_seconds": 580.21,
+      "sha256": "346918B8EBC5CFA9866568D546739607C4EAF22C951A5490FD7DCED89FD8A61F"
+    },
+    {
+      "model_id": "exp_ollama_llama32_3b_local_bench_v1",
+      "path": "experiments/llm/ollama_llama32_3b_v1/results.json",
+      "generated_at_utc": "2026-12-23T08:23:05.459195Z",
+      "dataset": "RE2-OB,RE3-OB",
+      "incident_count": 8,
+      "runtime_seconds": 68.11,
+      "sha256": "E0271DD1865BDC02E87568E61515833D9C00F1D45D7387D1BBC23C97E20A2983"
+    },
+    {
+      "model_id": "exp_ollama_prompt_ab_and_model_size_v2",
+      "path": "experiments/llm/ollama_prompt_ab_v2/results.json",
+      "generated_at_utc": "2026-12-23T08:37:48.496164Z",
+      "dataset": "RE2-OB,RE3-OB",
+      "incident_count": 8,
+      "runtime_seconds": 101.182,
+      "sha256": "9589A1937848BDF2A814456F45068FB53EC9CADAAF5AF55607DE3224A108C8D8"
+    },
+    {
+      "model_id": "exp_ollama_v21_output_guard_verify",
+      "path": "experiments/llm/ollama_v21_guard_verify/results.json",
+      "generated_at_utc": "2026-12-23T11:36:41.383912Z",
+      "dataset": "RE2-OB,RE3-OB",
+      "incident_count": 8,
+      "runtime_seconds": 19.379,
+      "sha256": "FA63645B690B6D708618CE1CCBA11A843807954573BCA07AE7913F289416A584"
+    },
+    {
+      "model_id": "exp_e10_cross_system_re1",
+      "path": "experiments/metrics/e10_cross_system_re1/results.json",
+      "generated_at_utc": "2026-12-23T00:02:22.121448Z",
+      "dataset": "RE1-OB,RE1-SS,RE1-TT",
+      "incident_count": 375,
+      "runtime_seconds": 6.57,
+      "sha256": "6BD709ACFD09800641CD7E9E96D80AF1229C3105AF1585F1224F6AF2E652C5EE"
+    },
+    {
+      "model_id": "exp_re1ob_m0_m1_metrics_baseline_v1",
+      "path": "experiments/metrics/re1ob_m0_m1_v1/results.json",
+      "generated_at_utc": "2026-12-22T23:25:08.255279Z",
+      "dataset": "RE1-OB",
+      "incident_count": 125,
+      "runtime_seconds": 361.179,
+      "sha256": "E0511C024FFEE4429D249C5F2081156F8E402C6817E44E8257CF60F8EBCE890C"
+    },
+    {
+      "model_id": "exp_re1ss_m0_m1_metrics_baseline_v1",
+      "path": "experiments/metrics/re1ss_m0_m1_v1/results.json",
+      "generated_at_utc": "2026-12-22T23:34:52.974855Z",
+      "dataset": "RE1-SS",
+      "incident_count": 125,
+      "runtime_seconds": 261.055,
+      "sha256": "AB5B88B4E435A211275D54D1C0F1ADA23322D373B8B8228D0F02FB22E6C6AFC0"
+    },
+    {
+      "model_id": "exp_re1tt_m0_m1_metrics_baseline_v1",
+      "path": "experiments/metrics/re1tt_m0_m1_v1/results.json",
+      "generated_at_utc": "2026-12-23T00:02:11.060956Z",
+      "dataset": "RE1-TT",
+      "incident_count": 125,
+      "runtime_seconds": 1104.948,
+      "sha256": "736DD83EB75D26D385ADD0C3F6BD6D518B89E6226273A421560F7014610B54D1"
+    },
+    {
+      "model_id": "exp_dense_qdrant_minilm_rag_v1",
+      "path": "experiments/retrieval/dense_qdrant_v1/results.json",
+      "generated_at_utc": "2026-12-23T08:10:06.915165Z",
+      "dataset": "docs/runbooks+RE2-OB",
+      "incident_count": 90,
+      "runtime_seconds": 20.793,
+      "sha256": "13FA8BC80BF2F8931A80E1B09427A8A4AD1A39AF658E55073FF0F901F7F9B4B0"
+    },
+    {
+      "model_id": "exp_phase7_phase8_rag_langgraph_verifier_v2",
+      "path": "experiments/retrieval/phase7_8_eval_v1/results.json",
+      "generated_at_utc": "2026-12-23T00:14:20.597162Z",
+      "dataset": "RE2OB_FULL_V1",
+      "incident_count": 90,
+      "runtime_seconds": 28.473,
+      "sha256": "60713ED582D4B84F2D75D9616B5FA08D520853FAF29288D0F90A38AE7A02C70D"
+    }
+  ]
+}

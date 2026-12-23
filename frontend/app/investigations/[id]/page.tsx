@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, getSessionConfig, isStaticSnapshotMode } from "@/lib/api";
 import { EChartsBox } from "@/components/echarts-box";
 import { ClaimKindBadge, PageHeader, StateBanner, StatusBadge } from "@/components/ui";
 import type { InvestigationReport } from "@/types/api";
@@ -21,7 +21,18 @@ export default function InvestigationWorkspacePage() {
     if (!id || replaying) return;
     setReplaying(true);
     setSseNodes([]);
-    const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+    if (isStaticSnapshotMode()) {
+      const timings = (rep?.node_timings ?? []) as Array<{ node: string; duration_ms: number }>;
+      timings.forEach((t, idx) => {
+        setTimeout(() => {
+          setSseNodes((prev) => [...prev, { node: String(t.node), duration_ms: Number(t.duration_ms ?? 0) }]);
+          if (idx === timings.length - 1) setReplaying(false);
+        }, (idx + 1) * 45);
+      });
+      if (timings.length === 0) setReplaying(false);
+      return;
+    }
+    const base = getSessionConfig().baseUrl;
     try {
       const es = new EventSource(`${base}/api/v1/investigations/${id}/events`);
       es.addEventListener("node", (ev) => {
@@ -103,10 +114,27 @@ export default function InvestigationWorkspacePage() {
 
   async function exportMarkdown() {
     if (!rep) return;
-    const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
-    const resp = await fetch(`${base}/api/v1/investigations/${rep.investigation_id}/export?format=markdown`);
-    if (!resp.ok) return;
-    const md = await resp.text();
+    let md = "";
+    if (isStaticSnapshotMode()) {
+      md = [
+        `# OpsWeave Incident Post-Mortem — \`${rep.investigation_id}\``,
+        "",
+        `- **Incident:** \`${rep.incident_id}\` | **Status:** \`${rep.status}\``,
+        `- **Summary:** ${rep.summary}`,
+        "- **Notice:** Static read-only snapshot (`is_causal=False`).",
+        "",
+        "## Ranked Candidates",
+        ...rep.ranked_candidates.slice(0, 10).map((c) => `- #${c.rank} \`${c.service_id}\`: \`${c.score.toFixed(4)}\``),
+        "",
+        "## Safe Read-Only Next Checks",
+        ...rep.read_only_next_checks.map((c) => `- ${c}`),
+      ].join("\n");
+    } else {
+      const base = getSessionConfig().baseUrl;
+      const resp = await fetch(`${base}/api/v1/investigations/${rep.investigation_id}/export?format=markdown`);
+      if (!resp.ok) return;
+      md = await resp.text();
+    }
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -1,0 +1,1109 @@
+{
+  "report": {
+    "investigation_id": "demo-quickstart_otlp",
+    "incident_id": "DEMO:otlp-orders-001",
+    "system_id": "otel",
+    "environment": "public_demo",
+    "time_window_start_utc": null,
+    "time_window_end_utc": null,
+    "summary": "Top candidate otel:orders (score=1.0000) with 3 evidence item(s), 6 doc(s).",
+    "status": "SUPPORTED_HYPOTHESIS",
+    "abstention_reason": null,
+    "human_review_status": "not_required",
+    "data_availability": [
+      "logs",
+      "metrics",
+      "traces"
+    ],
+    "data_quality_warnings": [],
+    "ranked_candidates": [
+      {
+        "rank": 1,
+        "service_id": "otel:orders",
+        "score": 1.0,
+        "score_is_probability": false,
+        "model_id": "otlp_unsupervised_multimodal_v1"
+      },
+      {
+        "rank": 2,
+        "service_id": "otel:frontend",
+        "score": 0.140055,
+        "score_is_probability": false,
+        "model_id": "otlp_unsupervised_multimodal_v1"
+      }
+    ],
+    "timeline_events": [
+      {
+        "ts_utc": null,
+        "kind": "logs_anomaly",
+        "service_id": "otel:orders",
+        "score": 1.0,
+        "summary": "OTLP log err_delta=+1.000 (inj=0)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "otel:orders",
+        "score": 697.4704,
+        "summary": "Prometheus CUSUM=697.47, EWMA=78.99"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "otel:frontend",
+        "score": 17.5837,
+        "summary": "Prometheus CUSUM=17.58, EWMA=2.51"
+      },
+      {
+        "ts_utc": null,
+        "kind": "traces_anomaly",
+        "service_id": "otel:orders",
+        "score": 3.157,
+        "summary": "OTLP span p95 lr=+3.157"
+      },
+      {
+        "ts_utc": null,
+        "kind": "traces_anomaly",
+        "service_id": "otel:frontend",
+        "score": 1.6094,
+        "summary": "OTLP span p95 lr=+1.609"
+      }
+    ],
+    "dependency_edges": [
+      {
+        "caller_service_id": "otel:frontend",
+        "callee_service_id": "otel:orders",
+        "edge_semantics": "observed_call",
+        "normal_call_count": 8,
+        "faulty_call_count": 10,
+        "source_ref": "otlp_spans.json#otel:frontend->otel:orders"
+      }
+    ],
+    "evidence_items": [
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:metric_anomaly:1",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "prometheus_range.json",
+        "exact_locator": "prometheus_range.json#otel:orders",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:orders"
+        ],
+        "summary": "Prometheus CUSUM=697.47, EWMA=78.99",
+        "structured_facts": {
+          "score": 697.4704
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "D144102A7B997B0C3062BC857AA53E802BA0467C9839C5C27B6C187D82A488EB"
+      },
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:metric_anomaly:2",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "prometheus_range.json",
+        "exact_locator": "prometheus_range.json#otel:frontend",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:frontend"
+        ],
+        "summary": "Prometheus CUSUM=17.58, EWMA=2.51",
+        "structured_facts": {
+          "score": 17.5837
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "4B98B9ACB53E93F19160FBE8756D31E95B78C0D132BBFBA0B1803575D1B06D6F"
+      },
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:log_anomaly:1",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "log_anomaly",
+        "source_uri": "otlp_logs.json",
+        "exact_locator": "otlp_logs.json#otel:orders",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:orders"
+        ],
+        "summary": "OTLP log err_delta=+1.000 (inj=0)",
+        "structured_facts": {
+          "score": 1.0
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "CC5D4343B6389F7FC5D0CFE1130DC6A2082FB099ABD1F803E908CFD76658752F"
+      },
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:trace_anomaly:1",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "trace_anomaly",
+        "source_uri": "otlp_spans.json",
+        "exact_locator": "otlp_spans.json#otel:orders",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:orders"
+        ],
+        "summary": "OTLP span p95 lr=+3.157",
+        "structured_facts": {
+          "score": 3.157
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "741672DAC17160589B0C1D547C8A05D078B35B5122672AEC772616973BA7F293"
+      },
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:trace_anomaly:2",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "trace_anomaly",
+        "source_uri": "otlp_spans.json",
+        "exact_locator": "otlp_spans.json#otel:frontend",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:frontend"
+        ],
+        "summary": "OTLP span p95 lr=+1.609",
+        "structured_facts": {
+          "score": 1.6094
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "6E905EF6546A0B2342D1B84F77C74FB77F15127CD1A1186057145ECCD376F47B"
+      }
+    ],
+    "historical_matches": [
+      {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_orders_loss_3",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_orders_loss_3:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "historical",
+          "loss",
+          "orders",
+          "sig_disagree_ml",
+          "sig_log_err_spike",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_error",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:orders"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_orders_loss_3 | confirmed fault=loss | root_cause_service=ss:orders | top_metric_cusum=ss:orders, ss:front-end, ss:orders-db | top_log_jsd=ss:user-db, ss:orders | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_error sig_metric_p90 sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_orders_loss_3",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.032258,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "62B5CECCDF086CE457D2EE90477764B086E36370F1AA56AC8F8237E14C2AB35E"
+      },
+      {
+        "evidence_id": "ev:hist:RE3-SS:re3ss_orders_f1_3",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re3ss_v1/multimodal_features.parquet",
+        "exact_locator": "RE3-SS:re3ss_orders_f1_3:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "f1",
+          "historical",
+          "orders",
+          "sig_disagree_ml",
+          "sig_log_err_spike",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_mem",
+          "sig_trace_absent",
+          "ss:orders"
+        ],
+        "summary": "Historical incident RE3-SS:re3ss_orders_f1_3 | confirmed fault=f1 | root_cause_service=ss:orders | top_metric_cusum=ss:orders-db, ss:orders, ss:user | top_log_jsd=ss:orders, ss:payment | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_mem sig_metric_cpu sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum=29007.00 |",
+        "structured_facts": {
+          "doc_id": "RE3-SS:re3ss_orders_f1_3",
+          "section": "summary",
+          "version": "re3ss_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.031258,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "E61DC173BCC6FDAAA269CD8FD157B476F0AFC7B18C6D42175ACB7AB0F9384B0B"
+      },
+      {
+        "evidence_id": "ev:hist:RE3-SS:re3ss_orders_f3_2",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re3ss_v1/multimodal_features.parquet",
+        "exact_locator": "RE3-SS:re3ss_orders_f3_2:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "f3",
+          "historical",
+          "orders",
+          "sig_disagree_ml",
+          "sig_log_err_spike",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_extreme",
+          "sig_metric_mem",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:orders"
+        ],
+        "summary": "Historical incident RE3-SS:re3ss_orders_f3_2 | confirmed fault=f3 | root_cause_service=ss:orders | top_metric_cusum=ss:catalogue, ss:orders, ss:orders-db | top_log_jsd=ss:orders, ss:orders-db | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_p90 sig_metric_mem sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum=442",
+        "structured_facts": {
+          "doc_id": "RE3-SS:re3ss_orders_f3_2",
+          "section": "summary",
+          "version": "re3ss_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 3,
+        "relevance_score": 0.03055,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "2AEAD47BFFA48C51C6234A7DBCC695D467683E7940E183501B5AE990F9C32AFF"
+      }
+    ],
+    "runbook_references": [
+      {
+        "evidence_id": "ev:RB-CPU-001:s02",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-cpu-saturation.md",
+        "exact_locator": "RB-CPU-001:Symptoms:L7-L9",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "cpu",
+          "currencyservice",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Symptoms\n## Symptoms\nSustained CPU metric elevation relative to the pre-incident normal window (often captured strongly by CUSUM and EWMA). Latency (`latency-50`, `latency-90`) may rise on the affected service and propagate to upstream callers such as `frontend` or `checkoutservice`. Log keyword counts (`error`, `timeout`) may remain zero during pure ",
+        "structured_facts": {
+          "doc_id": "RB-CPU-001",
+          "section": "Symptoms",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.032787,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "C39CA8A9DC840CFD5162F2EDEA6AEECC7A8870919C808F25C056EE96B7C0BB22"
+      },
+      {
+        "evidence_id": "ev:RB-DISK-001:s02",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-disk-io.md",
+        "exact_locator": "RB-DISK-001:Symptoms:L7-L9",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "disk",
+          "diskio",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice",
+          "redis"
+        ],
+        "summary": "Runbook: Disk I/O Contention (`disk`) | Symptoms\n## Symptoms\nElevated `diskio` metrics (in RE2-OB) or storage-backed latency spikes (`latency-50`, `latency-90`) with secondary `cpu` iowait pressure.",
+        "structured_facts": {
+          "doc_id": "RB-DISK-001",
+          "section": "Symptoms",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.032002,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "0442C9D545E290CB15380198F8D87F5E4F0388B83851849F0E943EF3E6A6BBD4"
+      },
+      {
+        "evidence_id": "ev:RB-NET-DELAY-001:s04",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-network-delay.md",
+        "exact_locator": "RB-NET-DELAY-001:Safe Read-Only Next Checks:L16-L19",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "delay",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Network Latency & Delay Propagation (`delay`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Check read-only network RTT, TCP retransmission counters, and service-mesh Envoy upstream timeout stats.\n- Compare latency histograms across availability zones or nodes hosting the top-ranked callee.\n- Verify retry amplification ratios between callers and the suspected callee.",
+        "structured_facts": {
+          "doc_id": "RB-NET-DELAY-001",
+          "section": "Safe Read-Only Next Checks",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 3,
+        "relevance_score": 0.031754,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "979E6C9ECE91BC9A7F50764924DE835249E9B704C1F7012F23DECB1DDA426615"
+      }
+    ],
+    "verified_claims": [
+      {
+        "claim_id": "DEMO:otlp-orders-001:pred:1",
+        "claim_text": "ML ranker scored otel:orders highest (score=1.0000; ranking score, not causal certainty) across modalities=logs,metrics,traces.",
+        "claim_kind": "model_prediction",
+        "cited_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:metric_anomaly:1",
+          "ev:DEMO:otlp-orders-001:log_anomaly:1",
+          "ev:DEMO:otlp-orders-001:trace_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:metric_anomaly:1",
+          "ev:DEMO:otlp-orders-001:log_anomaly:1",
+          "ev:DEMO:otlp-orders-001:trace_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:otlp-orders-001:obs:1",
+        "claim_text": "[metric_anomaly] Prometheus CUSUM=697.47, EWMA=78.99",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:metric_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:metric_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:otlp-orders-001:obs:2",
+        "claim_text": "[log_anomaly] OTLP log err_delta=+1.000 (inj=0)",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:log_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:log_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:otlp-orders-001:obs:3",
+        "claim_text": "[trace_anomaly] OTLP span p95 lr=+3.157",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:trace_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:trace_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:otlp-orders-001:interp:1",
+        "claim_text": "Retrieved 6 reference document(s) (top=RE2-SS:re2ss_orders_loss_3:summary:L1-L1); relevance != truth probability.",
+        "claim_kind": "interpretation",
+        "cited_evidence_ids": [
+          "ev:hist:RE2-SS:re2ss_orders_loss_3"
+        ],
+        "resolved_evidence_ids": [
+          "ev:hist:RE2-SS:re2ss_orders_loss_3"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      }
+    ],
+    "sufficiency": {
+      "status": "SUPPORTED_HYPOTHESIS",
+      "top_candidate_service_id": "otel:orders",
+      "top_candidate_score": 1.0,
+      "margin_over_second": 0.859945,
+      "modalities_present": [
+        "logs",
+        "metrics",
+        "traces"
+      ],
+      "supporting_signal_count": 3,
+      "contradiction_count": 0,
+      "reasons": [
+        "score_margin_and_evidence_checks_passed"
+      ]
+    },
+    "read_only_next_checks": [
+      "Inspect read-only metrics, logs, and spans for otel:orders inside the incident window.",
+      "Compare caller self-time vs callee latency before confirming cause.",
+      "Review runner-up candidate otel:frontend (score=0.1401) to rule out cascade."
+    ],
+    "provider_name": "deterministic",
+    "model_id": "deterministic_grounded_v1",
+    "graph_version": "opsweave_graph_v1.0.0",
+    "prompt_version": "grounded_prompt_v1.0.0",
+    "corpus_version": "runbooks_v1.0.0",
+    "created_at_utc": "2026-12-23T12:24:44.864376Z",
+    "node_timings": [
+      {
+        "node": "intake_validate",
+        "duration_ms": 0.003,
+        "status": "ok"
+      },
+      {
+        "node": "resolve_window",
+        "duration_ms": 0.002,
+        "status": "ok"
+      },
+      {
+        "node": "load_telemetry",
+        "duration_ms": 0.003,
+        "status": "ok"
+      },
+      {
+        "node": "quality_check",
+        "duration_ms": 0.002,
+        "status": "ok"
+      },
+      {
+        "node": "metric_analysis",
+        "duration_ms": 0.002,
+        "status": "ok"
+      },
+      {
+        "node": "log_analysis",
+        "duration_ms": 0.003,
+        "status": "ok"
+      },
+      {
+        "node": "trace_analysis",
+        "duration_ms": 0.002,
+        "status": "ok"
+      },
+      {
+        "node": "align_timeline",
+        "duration_ms": 0.008,
+        "status": "ok"
+      },
+      {
+        "node": "topology_analysis",
+        "duration_ms": 0.003,
+        "status": "ok"
+      },
+      {
+        "node": "root_cause_ranker",
+        "duration_ms": 0.098,
+        "status": "ok"
+      },
+      {
+        "node": "historical_retrieval",
+        "duration_ms": 2.132,
+        "status": "ok"
+      },
+      {
+        "node": "runbook_retrieval",
+        "duration_ms": 1.011,
+        "status": "ok"
+      },
+      {
+        "node": "hypothesis_builder",
+        "duration_ms": 0.103,
+        "status": "ok"
+      },
+      {
+        "node": "evidence_verifier",
+        "duration_ms": 0.096,
+        "status": "ok"
+      },
+      {
+        "node": "sufficiency_gate",
+        "duration_ms": 0.029,
+        "status": "ok"
+      }
+    ],
+    "errors": [],
+    "warnings": []
+  },
+  "evidence": {
+    "investigation_id": "demo-quickstart_otlp",
+    "evidence_items": [
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:metric_anomaly:1",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "prometheus_range.json",
+        "exact_locator": "prometheus_range.json#otel:orders",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:orders"
+        ],
+        "summary": "Prometheus CUSUM=697.47, EWMA=78.99",
+        "structured_facts": {
+          "score": 697.4704
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "D144102A7B997B0C3062BC857AA53E802BA0467C9839C5C27B6C187D82A488EB"
+      },
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:metric_anomaly:2",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "metric_anomaly",
+        "source_uri": "prometheus_range.json",
+        "exact_locator": "prometheus_range.json#otel:frontend",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:frontend"
+        ],
+        "summary": "Prometheus CUSUM=17.58, EWMA=2.51",
+        "structured_facts": {
+          "score": 17.5837
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "4B98B9ACB53E93F19160FBE8756D31E95B78C0D132BBFBA0B1803575D1B06D6F"
+      },
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:log_anomaly:1",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "log_anomaly",
+        "source_uri": "otlp_logs.json",
+        "exact_locator": "otlp_logs.json#otel:orders",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:orders"
+        ],
+        "summary": "OTLP log err_delta=+1.000 (inj=0)",
+        "structured_facts": {
+          "score": 1.0
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "CC5D4343B6389F7FC5D0CFE1130DC6A2082FB099ABD1F803E908CFD76658752F"
+      },
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:trace_anomaly:1",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "trace_anomaly",
+        "source_uri": "otlp_spans.json",
+        "exact_locator": "otlp_spans.json#otel:orders",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:orders"
+        ],
+        "summary": "OTLP span p95 lr=+3.157",
+        "structured_facts": {
+          "score": 3.157
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "741672DAC17160589B0C1D547C8A05D078B35B5122672AEC772616973BA7F293"
+      },
+      {
+        "evidence_id": "ev:DEMO:otlp-orders-001:trace_anomaly:2",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "trace_anomaly",
+        "source_uri": "otlp_spans.json",
+        "exact_locator": "otlp_spans.json#otel:frontend",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "otel:frontend"
+        ],
+        "summary": "OTLP span p95 lr=+1.609",
+        "structured_facts": {
+          "score": 1.6094
+        },
+        "retrieval_method": "deterministic_extractor",
+        "retrieval_rank": null,
+        "relevance_score": null,
+        "extraction_version": "1.1.0",
+        "trust_level": "untrusted_telemetry",
+        "redacted": true,
+        "integrity_sha256": "6E905EF6546A0B2342D1B84F77C74FB77F15127CD1A1186057145ECCD376F47B"
+      }
+    ],
+    "historical_matches": [
+      {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_orders_loss_3",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_orders_loss_3:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "historical",
+          "loss",
+          "orders",
+          "sig_disagree_ml",
+          "sig_log_err_spike",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_error",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:orders"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_orders_loss_3 | confirmed fault=loss | root_cause_service=ss:orders | top_metric_cusum=ss:orders, ss:front-end, ss:orders-db | top_log_jsd=ss:user-db, ss:orders | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_error sig_metric_p90 sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_orders_loss_3",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.032258,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "62B5CECCDF086CE457D2EE90477764B086E36370F1AA56AC8F8237E14C2AB35E"
+      },
+      {
+        "evidence_id": "ev:hist:RE3-SS:re3ss_orders_f1_3",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re3ss_v1/multimodal_features.parquet",
+        "exact_locator": "RE3-SS:re3ss_orders_f1_3:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "f1",
+          "historical",
+          "orders",
+          "sig_disagree_ml",
+          "sig_log_err_spike",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_mem",
+          "sig_trace_absent",
+          "ss:orders"
+        ],
+        "summary": "Historical incident RE3-SS:re3ss_orders_f1_3 | confirmed fault=f1 | root_cause_service=ss:orders | top_metric_cusum=ss:orders-db, ss:orders, ss:user | top_log_jsd=ss:orders, ss:payment | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_mem sig_metric_cpu sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum=29007.00 |",
+        "structured_facts": {
+          "doc_id": "RE3-SS:re3ss_orders_f1_3",
+          "section": "summary",
+          "version": "re3ss_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.031258,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "E61DC173BCC6FDAAA269CD8FD157B476F0AFC7B18C6D42175ACB7AB0F9384B0B"
+      },
+      {
+        "evidence_id": "ev:hist:RE3-SS:re3ss_orders_f3_2",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re3ss_v1/multimodal_features.parquet",
+        "exact_locator": "RE3-SS:re3ss_orders_f3_2:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "f3",
+          "historical",
+          "orders",
+          "sig_disagree_ml",
+          "sig_log_err_spike",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_extreme",
+          "sig_metric_mem",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:orders"
+        ],
+        "summary": "Historical incident RE3-SS:re3ss_orders_f3_2 | confirmed fault=f3 | root_cause_service=ss:orders | top_metric_cusum=ss:catalogue, ss:orders, ss:orders-db | top_log_jsd=ss:orders, ss:orders-db | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_p90 sig_metric_mem sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum=442",
+        "structured_facts": {
+          "doc_id": "RE3-SS:re3ss_orders_f3_2",
+          "section": "summary",
+          "version": "re3ss_v1",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 3,
+        "relevance_score": 0.03055,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "2AEAD47BFFA48C51C6234A7DBCC695D467683E7940E183501B5AE990F9C32AFF"
+      }
+    ],
+    "runbook_references": [
+      {
+        "evidence_id": "ev:RB-CPU-001:s02",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-cpu-saturation.md",
+        "exact_locator": "RB-CPU-001:Symptoms:L7-L9",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "cpu",
+          "currencyservice",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Symptoms\n## Symptoms\nSustained CPU metric elevation relative to the pre-incident normal window (often captured strongly by CUSUM and EWMA). Latency (`latency-50`, `latency-90`) may rise on the affected service and propagate to upstream callers such as `frontend` or `checkoutservice`. Log keyword counts (`error`, `timeout`) may remain zero during pure ",
+        "structured_facts": {
+          "doc_id": "RB-CPU-001",
+          "section": "Symptoms",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.032787,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "C39CA8A9DC840CFD5162F2EDEA6AEECC7A8870919C808F25C056EE96B7C0BB22"
+      },
+      {
+        "evidence_id": "ev:RB-DISK-001:s02",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-disk-io.md",
+        "exact_locator": "RB-DISK-001:Symptoms:L7-L9",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "disk",
+          "diskio",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice",
+          "redis"
+        ],
+        "summary": "Runbook: Disk I/O Contention (`disk`) | Symptoms\n## Symptoms\nElevated `diskio` metrics (in RE2-OB) or storage-backed latency spikes (`latency-50`, `latency-90`) with secondary `cpu` iowait pressure.",
+        "structured_facts": {
+          "doc_id": "RB-DISK-001",
+          "section": "Symptoms",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.032002,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "0442C9D545E290CB15380198F8D87F5E4F0388B83851849F0E943EF3E6A6BBD4"
+      },
+      {
+        "evidence_id": "ev:RB-NET-DELAY-001:s04",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-network-delay.md",
+        "exact_locator": "RB-NET-DELAY-001:Safe Read-Only Next Checks:L16-L19",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "delay",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Network Latency & Delay Propagation (`delay`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Check read-only network RTT, TCP retransmission counters, and service-mesh Envoy upstream timeout stats.\n- Compare latency histograms across availability zones or nodes hosting the top-ranked callee.\n- Verify retry amplification ratios between callers and the suspected callee.",
+        "structured_facts": {
+          "doc_id": "RB-NET-DELAY-001",
+          "section": "Safe Read-Only Next Checks",
+          "version": "1.0.0",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 3,
+        "relevance_score": 0.031754,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "979E6C9ECE91BC9A7F50764924DE835249E9B704C1F7012F23DECB1DDA426615"
+      }
+    ],
+    "verified_claims": [
+      {
+        "claim_id": "DEMO:otlp-orders-001:pred:1",
+        "claim_text": "ML ranker scored otel:orders highest (score=1.0000; ranking score, not causal certainty) across modalities=logs,metrics,traces.",
+        "claim_kind": "model_prediction",
+        "cited_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:metric_anomaly:1",
+          "ev:DEMO:otlp-orders-001:log_anomaly:1",
+          "ev:DEMO:otlp-orders-001:trace_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:metric_anomaly:1",
+          "ev:DEMO:otlp-orders-001:log_anomaly:1",
+          "ev:DEMO:otlp-orders-001:trace_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:otlp-orders-001:obs:1",
+        "claim_text": "[metric_anomaly] Prometheus CUSUM=697.47, EWMA=78.99",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:metric_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:metric_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:otlp-orders-001:obs:2",
+        "claim_text": "[log_anomaly] OTLP log err_delta=+1.000 (inj=0)",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:log_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:log_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:otlp-orders-001:obs:3",
+        "claim_text": "[trace_anomaly] OTLP span p95 lr=+3.157",
+        "claim_kind": "observation",
+        "cited_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:trace_anomaly:1"
+        ],
+        "resolved_evidence_ids": [
+          "ev:DEMO:otlp-orders-001:trace_anomaly:1"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      },
+      {
+        "claim_id": "DEMO:otlp-orders-001:interp:1",
+        "claim_text": "Retrieved 6 reference document(s) (top=RE2-SS:re2ss_orders_loss_3:summary:L1-L1); relevance != truth probability.",
+        "claim_kind": "interpretation",
+        "cited_evidence_ids": [
+          "ev:hist:RE2-SS:re2ss_orders_loss_3"
+        ],
+        "resolved_evidence_ids": [
+          "ev:hist:RE2-SS:re2ss_orders_loss_3"
+        ],
+        "unresolved_evidence_ids": [],
+        "contradicting_evidence_ids": [],
+        "supported": true,
+        "issues": []
+      }
+    ]
+  },
+  "topology": {
+    "investigation_id": "demo-quickstart_otlp",
+    "is_causal": false,
+    "edges": [
+      {
+        "caller_service_id": "otel:frontend",
+        "callee_service_id": "otel:orders",
+        "edge_semantics": "observed_call",
+        "normal_call_count": 8,
+        "faulty_call_count": 10,
+        "source_ref": "otlp_spans.json#otel:frontend->otel:orders"
+      }
+    ],
+    "ranked_candidates": [
+      {
+        "rank": 1,
+        "service_id": "otel:orders",
+        "score": 1.0,
+        "score_is_probability": false,
+        "model_id": "otlp_unsupervised_multimodal_v1"
+      },
+      {
+        "rank": 2,
+        "service_id": "otel:frontend",
+        "score": 0.140055,
+        "score_is_probability": false,
+        "model_id": "otlp_unsupervised_multimodal_v1"
+      }
+    ]
+  },
+  "timeline": {
+    "investigation_id": "demo-quickstart_otlp",
+    "events": [
+      {
+        "ts_utc": null,
+        "kind": "logs_anomaly",
+        "service_id": "otel:orders",
+        "score": 1.0,
+        "summary": "OTLP log err_delta=+1.000 (inj=0)"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "otel:orders",
+        "score": 697.4704,
+        "summary": "Prometheus CUSUM=697.47, EWMA=78.99"
+      },
+      {
+        "ts_utc": null,
+        "kind": "metrics_anomaly",
+        "service_id": "otel:frontend",
+        "score": 17.5837,
+        "summary": "Prometheus CUSUM=17.58, EWMA=2.51"
+      },
+      {
+        "ts_utc": null,
+        "kind": "traces_anomaly",
+        "service_id": "otel:orders",
+        "score": 3.157,
+        "summary": "OTLP span p95 lr=+3.157"
+      },
+      {
+        "ts_utc": null,
+        "kind": "traces_anomaly",
+        "service_id": "otel:frontend",
+        "score": 1.6094,
+        "summary": "OTLP span p95 lr=+1.609"
+      }
+    ]
+  },
+  "attribution": {
+    "investigation_id": "demo-quickstart_otlp",
+    "incident_id": "DEMO:otlp-orders-001",
+    "conformal": {
+      "calibrated": true,
+      "calibration_source": "RE2_OOF_270_cases_LAC",
+      "warning": "In-domain guarantee only; OOD code faults reduce empirical coverage.",
+      "target_90_set": [
+        "otel:orders"
+      ],
+      "target_90_size": 1,
+      "target_95_set": [
+        "otel:orders"
+      ],
+      "target_95_size": 1
+    },
+    "treeshap": {
+      "available": false,
+      "reason": "Incident lacks multimodal E6 features."
+    }
+  }
+}

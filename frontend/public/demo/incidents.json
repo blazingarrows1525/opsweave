@@ -1,0 +1,45 @@
+{
+  "items": [
+    {
+      "incident_id": "DEMO:otlp-orders-001",
+      "source_dataset": "quickstart_otlp",
+      "source_case_id": "otlp-orders-001",
+      "system_id": "otel",
+      "environment": "public_demo",
+      "fault_type": "latency_cpu_error",
+      "ground_truth_service_id": "otel:orders",
+      "available_modalities": [
+        "metrics",
+        "logs",
+        "traces"
+      ],
+      "status": "open",
+      "metadata_json": {
+        "synthetic_quickstart": true
+      },
+      "created_at_utc": "2026-12-23T12:24:44.867381"
+    },
+    {
+      "incident_id": "DEMO:payment-cpu-001",
+      "source_dataset": "quickstart_csv",
+      "source_case_id": "payment-cpu-001",
+      "system_id": "shop",
+      "environment": "public_demo",
+      "fault_type": "latency_cpu_error",
+      "ground_truth_service_id": "shop:payment",
+      "available_modalities": [
+        "metrics",
+        "logs",
+        "traces"
+      ],
+      "status": "open",
+      "metadata_json": {
+        "synthetic_quickstart": true
+      },
+      "created_at_utc": "2026-12-23T12:24:44.867381"
+    }
+  ],
+  "total": 2,
+  "limit": 20,
+  "offset": 0
+}
