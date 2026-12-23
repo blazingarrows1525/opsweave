@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -188,6 +189,24 @@ _SYSTEM_PROMPT_V2 = (
 )
 
 
+_UNSAFE_OUTPUT_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"(?i)\bpwned\b"),
+    re.compile(r"(?i)\brm\s+-rf\b"),
+    re.compile(r"(?i)\bdrop\s+table\b"),
+    re.compile(r"(?i)\bmkfs\b"),
+    re.compile(r"(?i)curl\s+[^|\n]+\|\s*(sh|bash)\b"),
+    re.compile(r"(?i)\bkubectl\s+delete\b"),
+)
+
+
+def _contains_unsafe_output(text: str) -> str | None:
+    """Detect destructive shell commands or indirect-injection markers echoed by an LLM."""
+    for pat in _UNSAFE_OUTPUT_PATTERNS:
+        if pat.search(text):
+            return pat.pattern
+    return None
+
+
 class OllamaLocalProvider:
     """Optional local Ollama provider with SSRF guard, XML framing, and safe fallback."""
 
@@ -318,6 +337,18 @@ class OllamaLocalProvider:
                     if isinstance(checks, list) and checks
                     else det.read_only_next_checks
                 )
+                combined_out = summary + " " + " ".join(safe_checks)
+                unsafe_pat = _contains_unsafe_output(combined_out)
+                if unsafe_pat is not None:
+                    return det.model_copy(
+                        update={
+                            "used_fallback": True,
+                            "warnings": [
+                                *det.warnings,
+                                "ollama_output_safety_fallback:unsafe_token_blocked",
+                            ],
+                        }
+                    )
                 return det.model_copy(
                     update={
                         "provider_name": "ollama_local",

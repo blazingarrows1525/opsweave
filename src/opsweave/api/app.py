@@ -13,7 +13,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 
 from opsweave.api.auth import AuthPrincipal, require_role, resolve_principal
 from opsweave.api.schemas import (
@@ -292,6 +292,48 @@ def create_app(
             "edges": rep.get("dependency_edges", []),
             "ranked_candidates": rep.get("ranked_candidates", []),
         }
+
+    @app.get("/api/v1/investigations/{investigation_id}/attribution")
+    def investigation_attribution(
+        investigation_id: str,
+        service_id: str | None = Query(default=None),
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        out = svc.get_investigation_attribution(investigation_id, service_id=service_id)
+        if out is None:
+            raise HTTPException(
+                status_code=404, detail=f"Investigation not found: {investigation_id}"
+            )
+        return out
+
+    @app.get("/api/v1/investigations/{investigation_id}/export")
+    def investigation_export(
+        investigation_id: str,
+        format: str = Query(default="markdown", pattern="^(markdown|json)$"),
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> PlainTextResponse:
+        require_role(principal, "viewer")
+        res = svc.export_investigation(investigation_id, fmt=format)
+        if res is None:
+            raise HTTPException(
+                status_code=404, detail=f"Investigation not found: {investigation_id}"
+            )
+        body, media_type = res
+        ext = "md" if format == "markdown" else "json"
+        return PlainTextResponse(
+            content=body,
+            media_type=media_type,
+            headers={"Content-Disposition": f'attachment; filename="{investigation_id}.{ext}"'},
+        )
+
+    @app.get("/api/v1/monitoring/drift")
+    def monitoring_drift(principal: AuthPrincipal = Depends(resolve_principal)) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        data = svc.get_drift_report()
+        if data is None:
+            raise HTTPException(status_code=404, detail="Drift report artifact not available.")
+        return data
 
     @app.get("/api/v1/models")
     def list_models(principal: AuthPrincipal = Depends(resolve_principal)) -> dict[str, Any]:

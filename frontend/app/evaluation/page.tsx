@@ -80,6 +80,28 @@ export default function EvaluationStudioPage() {
         per_suite: Record<string, { score_source: string; E6_lgbm: { acc_at_1: number }; M5B_listwise_mlp: { acc_at_1: number; brier_skill_vs_const: number }; M5C_tri_blend: { n_cases: number; acc_at_1: number; acc_at_3: number; mrr: number; brier_skill_vs_const: number; ece_10bin: number } }>;
       }>("/api/v1/models/exp_m5_prod_oof_serving_bundle_v1/metrics"),
   });
+  const m6Q = useQuery({
+    queryKey: ["m6-rigor-eval"],
+    queryFn: () =>
+      apiFetch<{
+        M6A_conformal_prediction: Record<
+          string,
+          Record<
+            string,
+            {
+              lac_q_hat_re2: number;
+              re2_in_domain_lac: { empirical_coverage: number; mean_set_size: number; singleton_rate: number };
+              re3_ood_shift_lac: { empirical_coverage: number; mean_set_size: number };
+            }
+          >
+        >;
+        M6B_microrca_ppr_baselines: Record<string, Record<string, { acc_at_1: number }>>;
+        M6C_re2_to_re3_feature_drift: {
+          modality_summary: Record<string, { mean_psi: number; max_psi: number; high_drift_features: number }>;
+          top_15_drifted_features: Array<{ feature: string; modality: string; psi: number; ks_stat: number; severity: string }>;
+        };
+      }>("/api/v1/models/exp_m6_conformal_ppr_drift_audit_v1/metrics"),
+  });
   const llmQ = useQuery({
     queryKey: ["ollama-ab-v2"],
     queryFn: () =>
@@ -408,6 +430,100 @@ export default function EvaluationStudioPage() {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {m6Q.data && (
+        <div className="space-y-6 mb-6">
+          <div className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+            <h2 className="text-sm font-semibold mb-1">M6A Split/Cross-Conformal Prediction Sets (LAC, M5B Listwise vs M5C)</h2>
+            <p className="text-xs text-ops-muted mb-3 font-mono">
+              RE2 (n=270 cross-conformal in-domain) vs RE3 (n=90 zero-shot code-fault OOD shift — shows empirical exchangeability drop)
+            </p>
+            <table className="w-full text-xs font-mono">
+              <thead className="text-ops-muted border-b border-ops-border">
+                <tr>
+                  <th className="py-2 text-left">Model / Target</th>
+                  <th className="py-2 text-right">q̂ (RE2)</th>
+                  <th className="py-2 text-right">RE2 Cov</th>
+                  <th className="py-2 text-right">RE2 Avg |C|</th>
+                  <th className="py-2 text-right">Singleton %</th>
+                  <th className="py-2 text-right">RE3 OOD Cov</th>
+                  <th className="py-2 text-right">RE3 Avg |C|</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ops-border/50">
+                {(["p_m5b_listwise", "prob_calibrated"] as const).flatMap((mk) =>
+                  (["target_0.90", "target_0.95"] as const).map((tk) => {
+                    const b = m6Q.data.M6A_conformal_prediction[mk]?.[tk];
+                    if (!b) return null;
+                    return (
+                      <tr key={`${mk}-${tk}`}>
+                        <td className="py-2 text-ops-accent">{mk} / {tk}</td>
+                        <td className="py-2 text-right">{b.lac_q_hat_re2.toFixed(4)}</td>
+                        <td className="py-2 text-right text-emerald-300">{b.re2_in_domain_lac.empirical_coverage.toFixed(4)}</td>
+                        <td className="py-2 text-right">{b.re2_in_domain_lac.mean_set_size.toFixed(3)}</td>
+                        <td className="py-2 text-right">{(b.re2_in_domain_lac.singleton_rate * 100).toFixed(1)}%</td>
+                        <td className="py-2 text-right text-amber-300">{b.re3_ood_shift_lac.empirical_coverage.toFixed(4)}</td>
+                        <td className="py-2 text-right">{b.re3_ood_shift_lac.mean_set_size.toFixed(3)}</td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-6">
+            <div className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+              <h2 className="text-sm font-semibold mb-2">M6B MicroRCA-Style Call-Graph PPR (Unsupervised)</h2>
+              <table className="w-full text-xs font-mono">
+                <thead className="text-ops-muted border-b border-ops-border">
+                  <tr>
+                    <th className="py-2 text-left">Suite</th>
+                    <th className="py-2 text-right">CUSUM</th>
+                    <th className="py-2 text-right">MM Seed</th>
+                    <th className="py-2 text-right">PPR Fwd</th>
+                    <th className="py-2 text-right">PPR Rev</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-ops-border/50">
+                  {Object.entries(m6Q.data.M6B_microrca_ppr_baselines).map(([s, b]) => (
+                    <tr key={s}>
+                      <td className="py-2 text-ops-accent">{s}</td>
+                      <td className="py-2 text-right">{b.M1c_cusum_only.acc_at_1.toFixed(4)}</td>
+                      <td className="py-2 text-right">{b.unsupervised_multimodal_seed.acc_at_1.toFixed(4)}</td>
+                      <td className="py-2 text-right text-sky-300">{b.ppr_forward_mm.acc_at_1.toFixed(4)}</td>
+                      <td className="py-2 text-right text-ops-muted">{b.ppr_reverse_mm.acc_at_1.toFixed(4)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+              <h2 className="text-sm font-semibold mb-2">M6C RE2→RE3 Feature Drift (PSI by Modality)</h2>
+              <table className="w-full text-xs font-mono">
+                <thead className="text-ops-muted border-b border-ops-border">
+                  <tr>
+                    <th className="py-2 text-left">Modality</th>
+                    <th className="py-2 text-right">Mean PSI</th>
+                    <th className="py-2 text-right">Max PSI</th>
+                    <th className="py-2 text-right">High Drift (&gt;=0.25)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-ops-border/50">
+                  {Object.entries(m6Q.data.M6C_re2_to_re3_feature_drift.modality_summary).map(([m, d]) => (
+                    <tr key={m}>
+                      <td className="py-2 text-ops-accent">{m}</td>
+                      <td className="py-2 text-right">{d.mean_psi.toFixed(4)}</td>
+                      <td className="py-2 text-right">{d.max_psi.toFixed(4)}</td>
+                      <td className="py-2 text-right">{d.high_drift_features}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
 
