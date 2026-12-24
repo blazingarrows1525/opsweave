@@ -120,7 +120,7 @@ class OpsWeaveBackendService:
     def _load_prod_ranker_bundle(self) -> None:
         pref = os.getenv("OPSWEAVE_MODEL_BUNDLE", "auto").strip()
         if pref == "auto":
-            candidates: tuple[str, ...] = ("m5_prod_v3", "m5_prod_v2", "m5_prod_v1")
+            candidates: tuple[str, ...] = ("m5_prod_v4", "m5_prod_v3", "m5_prod_v2", "m5_prod_v1")
         elif "/" in pref or "\\" in pref or ".." in pref:
             candidates = ()
         else:
@@ -198,7 +198,11 @@ class OpsWeaveBackendService:
                 )
             )
         if feat_frames:
-            self._multimodal_df = pd.concat(feat_frames, ignore_index=True)
+            from opsweave.fusion.invariant_ranker import add_invariant_relative_features
+
+            self._multimodal_df = add_invariant_relative_features(
+                pd.concat(feat_frames, ignore_index=True)
+            )
             self._edges_df = (
                 pd.concat(edge_frames, ignore_index=True) if edge_frames else pd.DataFrame()
             )
@@ -469,20 +473,37 @@ class OpsWeaveBackendService:
                 if self._oof_scores is not None:
                     oof_g = self._oof_scores[self._oof_scores["incident_id"] == inc_id]
                     if not oof_g.empty:
+                        use_cols = ["candidate_service_id", "prob_calibrated"]
+                        has_conf = "conf_prob_calibrated" in oof_g.columns
+                        if has_conf:
+                            use_cols.append("conf_prob_calibrated")
                         merged = g_copy.merge(
-                            oof_g[["candidate_service_id", "prob_calibrated"]],
+                            oof_g[use_cols],
                             on="candidate_service_id",
                             how="left",
                         )
                         if merged["prob_calibrated"].notna().all():
-                            model_ver = str(
-                                (self._prod_model_manifest or {}).get(
-                                    "model_version", "M5C_tri_blend_oof_v1"
-                                )
-                            )
-                            return _case_signal_input(
+                            man = self._prod_model_manifest or {}
+                            model_ver = str(man.get("model_version", "M5C_tri_blend_oof_v1"))
+                            sig_out = _case_signal_input(
                                 inc_id, merged, edges, "prob_calibrated", model_ver
                             )
+                            if has_conf and merged["conf_prob_calibrated"].notna().all():
+                                conf_pairs = sorted(
+                                    zip(
+                                        merged["candidate_service_id"].astype(str).tolist(),
+                                        merged["conf_prob_calibrated"].astype("float64").tolist(),
+                                        strict=True,
+                                    ),
+                                    key=lambda x: (-x[1], x[0]),
+                                )
+                                sig_out["confidence_candidates"] = conf_pairs
+                                raw_cthr = man.get("recommended_conf_min_top_score")
+                                if isinstance(raw_cthr, (int, float)) and not isinstance(
+                                    raw_cthr, bool
+                                ):
+                                    sig_out["min_confidence_score"] = float(raw_cthr)
+                            return sig_out
                 if {"log_template_jsd", "log_norm_count", "log_fault_count"} <= set(g_copy.columns):
                     ok_jsd = (g_copy["log_norm_count"] >= 10) & (g_copy["log_fault_count"] >= 10)
                     g_copy["log_template_jsd"] = g_copy["log_template_jsd"].where(ok_jsd, 0.0)

@@ -571,6 +571,12 @@ def build_investigation_graph(
             min_modalities=int(policy.get("min_modalities", 1)),
             incident_exceedance=exceedance,
             score_is_calibrated=calibrated,
+            confidence_candidates=(state.get("signal_summary_input") or {}).get(
+                "confidence_candidates"
+            ),
+            min_confidence_score=(state.get("signal_summary_input") or {}).get(
+                "min_confidence_score"
+            ),
         )
         return {
             "sufficiency_decision": decision.model_dump(mode="json"),
