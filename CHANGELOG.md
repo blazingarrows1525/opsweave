@@ -2,6 +2,16 @@
 
 All notable releases of **OpsWeave** are documented here.
 
+## [0.4.0] — 2026-12-24
+
+### Added
+- **Schema `k-NN` shift-gated production ranker (`m5_prod_v3`, `M20`):** Added `src/opsweave/fusion/shift_gate.py` (`SchemaKnnShiftGate`, JSON-serializable, pure NumPy/pandas) and `scripts/build_m5_prod_v3_bundle.py`, promoting `M5E_knn_gated_oof_v3_jsd_min10` ahead of `m5_prod_v2` and `m5_prod_v1` in `OPSWEAVE_MODEL_BUNDLE=auto` (`service.py`, `attribution.py`). Fault-independent 7-feature pre-injection `k-NN (k=5)` achieved `OOF AUROC = 0.9721` (`RE2` vs `RE3`). Across `360` leak-free cases: Acc@1 **`0.8972 → 0.9056`**, MRR **`0.9384 → 0.9437`**, Brier Skill **`0.7969 → 0.8336`**, `RE2` OOF **`0.9333`**, `RE3` zero-shot **`0.7889 → 0.8222`**, `LOFO` `RE2` **`0.9444`** (zero regression).
+- **Dual-gate floor semantics (`ADR-0013`, `M19`/`M21`):** Preserved `QUIET_CALIBRATED_MIN_TOP_SCORE = 0.746517` unchanged (after catching that lowering `quiet_thr` raises `PL_RE3` to `13.33%`) and added model-aware global `min_top_score` floors (`TRI_BLEND_MIN_TOP_SCORE = 0.4693` for `M5C v2`, `KNN_GATED_V3_MIN_TOP_SCORE = 0.590887` for `M5E v3`). Rule A on `v3`: `PL_RE2=1.48%` (`4/270`), `PL_RE3=5.56%` (`5/90`), `RE2` fault coverage `88.15%` (`98.32%` Acc@1), `RE3` fault coverage **`66.67%` (`+26.67 pts`)** at `91.67%` Acc@1.
+- **Dense Qdrant postmortem RAG upgrade (`M18a`):** `rrf_bm25_qdrant_cos_35` (`all-MiniLM-L6-v2`, `cos >= 0.35`) achieved **`17/17` (`100%`)** unanswerable rejection (`8/8` `v2`, `8/8` `v3`, `1/1` `postmortems_v1`) and **`R@3=1.0000`** across all 3 benchmarks (`4/4` adversarial poison chunks quarantined). Updated `service.py` optional dense path to index runbooks + postmortems, gate RRF on non-empty dense hits, and invalidate cache on postmortem ingest.
+- **Calibrated lexical RAG unanswerable floor (`M16`):** Added `CALIBRATED_RRF_MIN_BM25 = 3.5` and `CALIBRATED_RRF_MIN_TFIDF = 0.105` (`required_tag is None` scoped), lifting combined `51`-chunk `rrf_hybrid` unanswerable rejection `0.625 → 1.000` (`8/8`) with zero recall loss.
+- **`CrossModalGAT` quad-blend & `LOFO` evaluation (`M16`/`M18b`/`M18c`):** Evaluated batched GPU `CrossModalGAT` quad-blend (`0.8917` Acc@1 vs `0.8972` `v2` — not promoted), nested `RE2`-quiet placebo calibration across `360` pre-injection baseline call graphs, and `LOFO` multi-task fault-head ablation (`mt_weight=0.0` lifted unseen `loss` `0.7333 → 0.7556`).
+- **Observability & Webhook HMAC (`M17`):** Added bounded-label Prometheus counters (`opsweave_postmortem_ingests_total`, `opsweave_advisory_disagreements_total`, `opsweave_webhook_rejections_total`), optional `OPSWEAVE_ALERTMANAGER_WEBHOOK_SECRET` constant-time HMAC-SHA256 verification (`X-OpsWeave-Signature-256: sha256=<hex>`), updated all 3 notebooks (`34` tracked experiments), synced `docs/research/paper_draft.md`, `model_cards.md`, and `decision_log.md` (`ADR-0012`/`ADR-0013`).
+
 ## [0.3.0] — 2026-12-24
 
 ### Added

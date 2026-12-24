@@ -333,8 +333,8 @@
     {
       "type": "library",
       "name": "opsweave",
-      "version": "0.3.0",
-      "purl": "pkg:pypi/opsweave@0.3.0"
+      "version": "0.4.0",
+      "purl": "pkg:pypi/opsweave@0.4.0"
     },
     {
       "type": "library",

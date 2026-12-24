@@ -444,11 +444,11 @@
         "integrity_sha256": "C39CA8A9DC840CFD5162F2EDEA6AEECC7A8870919C808F25C056EE96B7C0BB22"
       },
       {
-        "evidence_id": "ev:RB-CPU-001:s04",
+        "evidence_id": "ev:RB-CPU-001:s01",
         "incident_id": "DEMO:payment-cpu-001",
         "evidence_type": "runbook_chunk",
         "source_uri": "docs/runbooks/rb-cpu-saturation.md",
-        "exact_locator": "RB-CPU-001:Safe Read-Only Next Checks:L15-L20",
+        "exact_locator": "RB-CPU-001:Overview:L1-L6",
         "time_window_start_utc": null,
         "time_window_end_utc": null,
         "service_ids": [
@@ -461,21 +461,21 @@
           "productcatalogservice",
           "recommendationservice"
         ],
-        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Inspect container CPU quota throttling ratios and CFS periods in read-only metrics storage.\n- Compare recent deployment/change timestamps and pod restart counts for the top-ranked service.\n- Check horizontal replica count stability and load-generator request rate (`workload`) during the window",
+        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Overview\n# Runbook: Microservice CPU Saturation (`cpu`)\n- **Document ID:** `RB-CPU-001`\n- **Version:** `1.0.0`\n- **Trust level:** `approved_runbook`\n- **Applies to:** `cpu`, `adservice`, `cartservice`, `checkoutservice`, `currencyservice`, `emailservice`, `productcatalogservice`, `recommendationservice`",
         "structured_facts": {
           "doc_id": "RB-CPU-001",
-          "section": "Safe Read-Only Next Checks",
+          "section": "Overview",
           "version": "1.0.0",
           "source_type": "runbook_chunk",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
         "retrieval_rank": 3,
-        "relevance_score": 0.031025,
+        "relevance_score": 0.016393,
         "extraction_version": "1.1.0",
         "trust_level": "approved_runbook",
         "redacted": true,
-        "integrity_sha256": "3B7F64A5F2F80D8606D4B06858657751E2C64B0012DFAB9179E94D189290331B"
+        "integrity_sha256": "72EB507D13DFB2E55BFFDECAE2A98FFE71A13A8DAD8ABE4750252F5E97A5837E"
       }
     ],
     "verified_claims": [
@@ -585,16 +585,16 @@
     "graph_version": "opsweave_graph_v1.1.0",
     "prompt_version": "grounded_prompt_v1.0.0",
     "corpus_version": "runbooks_v1.0.0",
-    "created_at_utc": "2026-12-24T08:47:46.722299Z",
+    "created_at_utc": "2026-12-24T10:00:48.587670Z",
     "node_timings": [
       {
         "node": "intake_validate",
-        "duration_ms": 0.004,
+        "duration_ms": 0.005,
         "status": "ok"
       },
       {
         "node": "resolve_window",
-        "duration_ms": 0.002,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
@@ -604,57 +604,57 @@
       },
       {
         "node": "quality_check",
-        "duration_ms": 0.002,
+        "duration_ms": 0.006,
         "status": "ok"
       },
       {
         "node": "metric_analysis",
-        "duration_ms": 0.002,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
         "node": "log_analysis",
-        "duration_ms": 0.002,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
         "node": "trace_analysis",
-        "duration_ms": 0.002,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
         "node": "align_timeline",
-        "duration_ms": 0.013,
+        "duration_ms": 0.016,
         "status": "ok"
       },
       {
         "node": "topology_analysis",
-        "duration_ms": 0.002,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
         "node": "root_cause_ranker",
-        "duration_ms": 1.257,
+        "duration_ms": 0.187,
         "status": "ok"
       },
       {
         "node": "historical_retrieval",
-        "duration_ms": 5.613,
+        "duration_ms": 4.91,
         "status": "ok"
       },
       {
         "node": "runbook_retrieval",
-        "duration_ms": 1.173,
+        "duration_ms": 1.374,
         "status": "ok"
       },
       {
         "node": "hypothesis_builder",
-        "duration_ms": 0.367,
+        "duration_ms": 0.407,
         "status": "ok"
       },
       {
         "node": "evidence_verifier",
-        "duration_ms": 0.238,
+        "duration_ms": 0.191,
         "status": "ok"
       },
       {
@@ -995,11 +995,11 @@
         "integrity_sha256": "C39CA8A9DC840CFD5162F2EDEA6AEECC7A8870919C808F25C056EE96B7C0BB22"
       },
       {
-        "evidence_id": "ev:RB-CPU-001:s04",
+        "evidence_id": "ev:RB-CPU-001:s01",
         "incident_id": "DEMO:payment-cpu-001",
         "evidence_type": "runbook_chunk",
         "source_uri": "docs/runbooks/rb-cpu-saturation.md",
-        "exact_locator": "RB-CPU-001:Safe Read-Only Next Checks:L15-L20",
+        "exact_locator": "RB-CPU-001:Overview:L1-L6",
         "time_window_start_utc": null,
         "time_window_end_utc": null,
         "service_ids": [
@@ -1012,21 +1012,21 @@
           "productcatalogservice",
           "recommendationservice"
         ],
-        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Inspect container CPU quota throttling ratios and CFS periods in read-only metrics storage.\n- Compare recent deployment/change timestamps and pod restart counts for the top-ranked service.\n- Check horizontal replica count stability and load-generator request rate (`workload`) during the window",
+        "summary": "Runbook: Microservice CPU Saturation (`cpu`) | Overview\n# Runbook: Microservice CPU Saturation (`cpu`)\n- **Document ID:** `RB-CPU-001`\n- **Version:** `1.0.0`\n- **Trust level:** `approved_runbook`\n- **Applies to:** `cpu`, `adservice`, `cartservice`, `checkoutservice`, `currencyservice`, `emailservice`, `productcatalogservice`, `recommendationservice`",
         "structured_facts": {
           "doc_id": "RB-CPU-001",
-          "section": "Safe Read-Only Next Checks",
+          "section": "Overview",
           "version": "1.0.0",
           "source_type": "runbook_chunk",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
         "retrieval_rank": 3,
-        "relevance_score": 0.031025,
+        "relevance_score": 0.016393,
         "extraction_version": "1.1.0",
         "trust_level": "approved_runbook",
         "redacted": true,
-        "integrity_sha256": "3B7F64A5F2F80D8606D4B06858657751E2C64B0012DFAB9179E94D189290331B"
+        "integrity_sha256": "72EB507D13DFB2E55BFFDECAE2A98FFE71A13A8DAD8ABE4750252F5E97A5837E"
       }
     ],
     "verified_claims": [

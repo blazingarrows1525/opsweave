@@ -199,6 +199,44 @@
     ],
     "historical_matches": [
       {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_carts_cpu_1",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_carts_cpu_1:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "carts",
+          "cpu",
+          "historical",
+          "sig_disagree_ml",
+          "sig_log_err_elevated",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:carts"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_carts_cpu_1 | confirmed fault=cpu | root_cause_service=ss:carts | top_metric_cusum=ss:carts, ss:orders-db, ss:carts-db | top_log_jsd=ss:orders-db, ss:carts-db | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_cpu sig_metric_p90 sig_metric_extreme sig_log_jsd_high sig_log_err_elevated sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum=",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_carts_cpu_1",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "source_type": "historical_incident",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.016393,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "9CA61F07C56FCE28C45A9F4804A2BE78DE7EED939F0EC34B93A32863EC24A2DC"
+      },
+      {
         "evidence_id": "ev:hist:RE2-SS:re2ss_orders_loss_3",
         "incident_id": "DEMO:otlp-orders-001",
         "evidence_type": "historical_incident",
@@ -229,8 +267,8 @@
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 1,
-        "relevance_score": 0.032258,
+        "retrieval_rank": 2,
+        "relevance_score": 0.016129,
         "extraction_version": "1.1.0",
         "trust_level": "analyst_feedback",
         "redacted": true,
@@ -267,50 +305,12 @@
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 2,
-        "relevance_score": 0.031258,
+        "retrieval_rank": 3,
+        "relevance_score": 0.015873,
         "extraction_version": "1.1.0",
         "trust_level": "analyst_feedback",
         "redacted": true,
         "integrity_sha256": "E61DC173BCC6FDAAA269CD8FD157B476F0AFC7B18C6D42175ACB7AB0F9384B0B"
-      },
-      {
-        "evidence_id": "ev:hist:RE3-SS:re3ss_orders_f3_2",
-        "incident_id": "DEMO:otlp-orders-001",
-        "evidence_type": "historical_incident",
-        "source_uri": "experiments/fusion/re3ss_v1/multimodal_features.parquet",
-        "exact_locator": "RE3-SS:re3ss_orders_f3_2:summary:L1-L1",
-        "time_window_start_utc": null,
-        "time_window_end_utc": null,
-        "service_ids": [
-          "f3",
-          "historical",
-          "orders",
-          "sig_disagree_ml",
-          "sig_log_err_spike",
-          "sig_log_jsd_high",
-          "sig_log_unseen_burst",
-          "sig_metric_extreme",
-          "sig_metric_mem",
-          "sig_metric_p90",
-          "sig_trace_absent",
-          "ss:orders"
-        ],
-        "summary": "Historical incident RE3-SS:re3ss_orders_f3_2 | confirmed fault=f3 | root_cause_service=ss:orders | top_metric_cusum=ss:catalogue, ss:orders, ss:orders-db | top_log_jsd=ss:orders, ss:orders-db | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_p90 sig_metric_mem sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum=442",
-        "structured_facts": {
-          "doc_id": "RE3-SS:re3ss_orders_f3_2",
-          "section": "summary",
-          "version": "re3ss_v1",
-          "source_type": "historical_incident",
-          "score_is_truth_probability": false
-        },
-        "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 3,
-        "relevance_score": 0.03055,
-        "extraction_version": "1.1.0",
-        "trust_level": "analyst_feedback",
-        "redacted": true,
-        "integrity_sha256": "2AEAD47BFFA48C51C6234A7DBCC695D467683E7940E183501B5AE990F9C32AFF"
       }
     ],
     "runbook_references": [
@@ -342,11 +342,45 @@
         },
         "retrieval_method": "rrf_hybrid",
         "retrieval_rank": 1,
-        "relevance_score": 0.032787,
+        "relevance_score": 0.016393,
         "extraction_version": "1.1.0",
         "trust_level": "approved_runbook",
         "redacted": true,
         "integrity_sha256": "C39CA8A9DC840CFD5162F2EDEA6AEECC7A8870919C808F25C056EE96B7C0BB22"
+      },
+      {
+        "evidence_id": "ev:RB-NET-DELAY-001:s04",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-network-delay.md",
+        "exact_locator": "RB-NET-DELAY-001:Safe Read-Only Next Checks:L16-L19",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "delay",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Network Latency & Delay Propagation (`delay`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Check read-only network RTT, TCP retransmission counters, and service-mesh Envoy upstream timeout stats.\n- Compare latency histograms across availability zones or nodes hosting the top-ranked callee.\n- Verify retry amplification ratios between callers and the suspected callee.",
+        "structured_facts": {
+          "doc_id": "RB-NET-DELAY-001",
+          "section": "Safe Read-Only Next Checks",
+          "version": "1.0.0",
+          "source_type": "runbook_chunk",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.016129,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "979E6C9ECE91BC9A7F50764924DE835249E9B704C1F7012F23DECB1DDA426615"
       },
       {
         "evidence_id": "ev:RB-DISK-001:s02",
@@ -376,46 +410,12 @@
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 2,
-        "relevance_score": 0.032002,
+        "retrieval_rank": 3,
+        "relevance_score": 0.015873,
         "extraction_version": "1.1.0",
         "trust_level": "approved_runbook",
         "redacted": true,
         "integrity_sha256": "0442C9D545E290CB15380198F8D87F5E4F0388B83851849F0E943EF3E6A6BBD4"
-      },
-      {
-        "evidence_id": "ev:RB-NET-DELAY-001:s04",
-        "incident_id": "DEMO:otlp-orders-001",
-        "evidence_type": "runbook_chunk",
-        "source_uri": "docs/runbooks/rb-network-delay.md",
-        "exact_locator": "RB-NET-DELAY-001:Safe Read-Only Next Checks:L16-L19",
-        "time_window_start_utc": null,
-        "time_window_end_utc": null,
-        "service_ids": [
-          "adservice",
-          "cartservice",
-          "checkoutservice",
-          "currencyservice",
-          "delay",
-          "emailservice",
-          "productcatalogservice",
-          "recommendationservice"
-        ],
-        "summary": "Runbook: Network Latency & Delay Propagation (`delay`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Check read-only network RTT, TCP retransmission counters, and service-mesh Envoy upstream timeout stats.\n- Compare latency histograms across availability zones or nodes hosting the top-ranked callee.\n- Verify retry amplification ratios between callers and the suspected callee.",
-        "structured_facts": {
-          "doc_id": "RB-NET-DELAY-001",
-          "section": "Safe Read-Only Next Checks",
-          "version": "1.0.0",
-          "source_type": "runbook_chunk",
-          "score_is_truth_probability": false
-        },
-        "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 3,
-        "relevance_score": 0.031754,
-        "extraction_version": "1.1.0",
-        "trust_level": "approved_runbook",
-        "redacted": true,
-        "integrity_sha256": "979E6C9ECE91BC9A7F50764924DE835249E9B704C1F7012F23DECB1DDA426615"
       }
     ],
     "verified_claims": [
@@ -485,13 +485,13 @@
       },
       {
         "claim_id": "DEMO:otlp-orders-001:interp:1",
-        "claim_text": "Retrieved 6 reference document(s) (top=RE2-SS:re2ss_orders_loss_3:summary:L1-L1); relevance != truth probability.",
+        "claim_text": "Retrieved 6 reference document(s) (top=RE2-SS:re2ss_carts_cpu_1:summary:L1-L1); relevance != truth probability.",
         "claim_kind": "interpretation",
         "cited_evidence_ids": [
-          "ev:hist:RE2-SS:re2ss_orders_loss_3"
+          "ev:hist:RE2-SS:re2ss_carts_cpu_1"
         ],
         "resolved_evidence_ids": [
-          "ev:hist:RE2-SS:re2ss_orders_loss_3"
+          "ev:hist:RE2-SS:re2ss_carts_cpu_1"
         ],
         "unresolved_evidence_ids": [],
         "contradicting_evidence_ids": [],
@@ -525,21 +525,21 @@
     "graph_version": "opsweave_graph_v1.1.0",
     "prompt_version": "grounded_prompt_v1.0.0",
     "corpus_version": "runbooks_v1.0.0",
-    "created_at_utc": "2026-12-24T08:47:46.757178Z",
+    "created_at_utc": "2026-12-24T10:00:48.625252Z",
     "node_timings": [
       {
         "node": "intake_validate",
-        "duration_ms": 0.005,
+        "duration_ms": 0.006,
         "status": "ok"
       },
       {
         "node": "resolve_window",
-        "duration_ms": 0.002,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
         "node": "load_telemetry",
-        "duration_ms": 0.003,
+        "duration_ms": 0.005,
         "status": "ok"
       },
       {
@@ -549,52 +549,52 @@
       },
       {
         "node": "metric_analysis",
-        "duration_ms": 0.002,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
         "node": "log_analysis",
-        "duration_ms": 0.003,
-        "status": "ok"
-      },
-      {
-        "node": "trace_analysis",
         "duration_ms": 0.002,
         "status": "ok"
       },
       {
-        "node": "align_timeline",
-        "duration_ms": 0.009,
-        "status": "ok"
-      },
-      {
-        "node": "topology_analysis",
+        "node": "trace_analysis",
         "duration_ms": 0.003,
         "status": "ok"
       },
       {
+        "node": "align_timeline",
+        "duration_ms": 0.014,
+        "status": "ok"
+      },
+      {
+        "node": "topology_analysis",
+        "duration_ms": 0.004,
+        "status": "ok"
+      },
+      {
         "node": "root_cause_ranker",
-        "duration_ms": 0.167,
+        "duration_ms": 0.162,
         "status": "ok"
       },
       {
         "node": "historical_retrieval",
-        "duration_ms": 2.61,
+        "duration_ms": 2.368,
         "status": "ok"
       },
       {
         "node": "runbook_retrieval",
-        "duration_ms": 0.819,
+        "duration_ms": 1.128,
         "status": "ok"
       },
       {
         "node": "hypothesis_builder",
-        "duration_ms": 0.148,
+        "duration_ms": 0.123,
         "status": "ok"
       },
       {
         "node": "evidence_verifier",
-        "duration_ms": 0.202,
+        "duration_ms": 0.223,
         "status": "ok"
       },
       {
@@ -727,6 +727,44 @@
     ],
     "historical_matches": [
       {
+        "evidence_id": "ev:hist:RE2-SS:re2ss_carts_cpu_1",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "historical_incident",
+        "source_uri": "experiments/fusion/re2ss_full_v1/multimodal_features.parquet",
+        "exact_locator": "RE2-SS:re2ss_carts_cpu_1:summary:L1-L1",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "carts",
+          "cpu",
+          "historical",
+          "sig_disagree_ml",
+          "sig_log_err_elevated",
+          "sig_log_jsd_high",
+          "sig_log_unseen_burst",
+          "sig_metric_cpu",
+          "sig_metric_extreme",
+          "sig_metric_p90",
+          "sig_trace_absent",
+          "ss:carts"
+        ],
+        "summary": "Historical incident RE2-SS:re2ss_carts_cpu_1 | confirmed fault=cpu | root_cause_service=ss:carts | top_metric_cusum=ss:carts, ss:orders-db, ss:carts-db | top_log_jsd=ss:orders-db, ss:carts-db | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_cpu sig_metric_p90 sig_metric_extreme sig_log_jsd_high sig_log_err_elevated sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum=",
+        "structured_facts": {
+          "doc_id": "RE2-SS:re2ss_carts_cpu_1",
+          "section": "summary",
+          "version": "re2ss_full_v1",
+          "source_type": "historical_incident",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 1,
+        "relevance_score": 0.016393,
+        "extraction_version": "1.1.0",
+        "trust_level": "analyst_feedback",
+        "redacted": true,
+        "integrity_sha256": "9CA61F07C56FCE28C45A9F4804A2BE78DE7EED939F0EC34B93A32863EC24A2DC"
+      },
+      {
         "evidence_id": "ev:hist:RE2-SS:re2ss_orders_loss_3",
         "incident_id": "DEMO:otlp-orders-001",
         "evidence_type": "historical_incident",
@@ -757,8 +795,8 @@
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 1,
-        "relevance_score": 0.032258,
+        "retrieval_rank": 2,
+        "relevance_score": 0.016129,
         "extraction_version": "1.1.0",
         "trust_level": "analyst_feedback",
         "redacted": true,
@@ -795,50 +833,12 @@
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 2,
-        "relevance_score": 0.031258,
+        "retrieval_rank": 3,
+        "relevance_score": 0.015873,
         "extraction_version": "1.1.0",
         "trust_level": "analyst_feedback",
         "redacted": true,
         "integrity_sha256": "E61DC173BCC6FDAAA269CD8FD157B476F0AFC7B18C6D42175ACB7AB0F9384B0B"
-      },
-      {
-        "evidence_id": "ev:hist:RE3-SS:re3ss_orders_f3_2",
-        "incident_id": "DEMO:otlp-orders-001",
-        "evidence_type": "historical_incident",
-        "source_uri": "experiments/fusion/re3ss_v1/multimodal_features.parquet",
-        "exact_locator": "RE3-SS:re3ss_orders_f3_2:summary:L1-L1",
-        "time_window_start_utc": null,
-        "time_window_end_utc": null,
-        "service_ids": [
-          "f3",
-          "historical",
-          "orders",
-          "sig_disagree_ml",
-          "sig_log_err_spike",
-          "sig_log_jsd_high",
-          "sig_log_unseen_burst",
-          "sig_metric_extreme",
-          "sig_metric_mem",
-          "sig_metric_p90",
-          "sig_trace_absent",
-          "ss:orders"
-        ],
-        "summary": "Historical incident RE3-SS:re3ss_orders_f3_2 | confirmed fault=f3 | root_cause_service=ss:orders | top_metric_cusum=ss:catalogue, ss:orders, ss:orders-db | top_log_jsd=ss:orders, ss:orders-db | top_trace_self_p95=ss:carts, ss:carts-db | signatures=sig_metric_p90 sig_metric_mem sig_metric_extreme sig_log_jsd_high sig_log_err_spike sig_log_unseen_burst sig_trace_absent sig_disagree_ml | gt_cusum=442",
-        "structured_facts": {
-          "doc_id": "RE3-SS:re3ss_orders_f3_2",
-          "section": "summary",
-          "version": "re3ss_v1",
-          "source_type": "historical_incident",
-          "score_is_truth_probability": false
-        },
-        "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 3,
-        "relevance_score": 0.03055,
-        "extraction_version": "1.1.0",
-        "trust_level": "analyst_feedback",
-        "redacted": true,
-        "integrity_sha256": "2AEAD47BFFA48C51C6234A7DBCC695D467683E7940E183501B5AE990F9C32AFF"
       }
     ],
     "runbook_references": [
@@ -870,11 +870,45 @@
         },
         "retrieval_method": "rrf_hybrid",
         "retrieval_rank": 1,
-        "relevance_score": 0.032787,
+        "relevance_score": 0.016393,
         "extraction_version": "1.1.0",
         "trust_level": "approved_runbook",
         "redacted": true,
         "integrity_sha256": "C39CA8A9DC840CFD5162F2EDEA6AEECC7A8870919C808F25C056EE96B7C0BB22"
+      },
+      {
+        "evidence_id": "ev:RB-NET-DELAY-001:s04",
+        "incident_id": "DEMO:otlp-orders-001",
+        "evidence_type": "runbook_chunk",
+        "source_uri": "docs/runbooks/rb-network-delay.md",
+        "exact_locator": "RB-NET-DELAY-001:Safe Read-Only Next Checks:L16-L19",
+        "time_window_start_utc": null,
+        "time_window_end_utc": null,
+        "service_ids": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "delay",
+          "emailservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ],
+        "summary": "Runbook: Network Latency & Delay Propagation (`delay`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Check read-only network RTT, TCP retransmission counters, and service-mesh Envoy upstream timeout stats.\n- Compare latency histograms across availability zones or nodes hosting the top-ranked callee.\n- Verify retry amplification ratios between callers and the suspected callee.",
+        "structured_facts": {
+          "doc_id": "RB-NET-DELAY-001",
+          "section": "Safe Read-Only Next Checks",
+          "version": "1.0.0",
+          "source_type": "runbook_chunk",
+          "score_is_truth_probability": false
+        },
+        "retrieval_method": "rrf_hybrid",
+        "retrieval_rank": 2,
+        "relevance_score": 0.016129,
+        "extraction_version": "1.1.0",
+        "trust_level": "approved_runbook",
+        "redacted": true,
+        "integrity_sha256": "979E6C9ECE91BC9A7F50764924DE835249E9B704C1F7012F23DECB1DDA426615"
       },
       {
         "evidence_id": "ev:RB-DISK-001:s02",
@@ -904,46 +938,12 @@
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 2,
-        "relevance_score": 0.032002,
+        "retrieval_rank": 3,
+        "relevance_score": 0.015873,
         "extraction_version": "1.1.0",
         "trust_level": "approved_runbook",
         "redacted": true,
         "integrity_sha256": "0442C9D545E290CB15380198F8D87F5E4F0388B83851849F0E943EF3E6A6BBD4"
-      },
-      {
-        "evidence_id": "ev:RB-NET-DELAY-001:s04",
-        "incident_id": "DEMO:otlp-orders-001",
-        "evidence_type": "runbook_chunk",
-        "source_uri": "docs/runbooks/rb-network-delay.md",
-        "exact_locator": "RB-NET-DELAY-001:Safe Read-Only Next Checks:L16-L19",
-        "time_window_start_utc": null,
-        "time_window_end_utc": null,
-        "service_ids": [
-          "adservice",
-          "cartservice",
-          "checkoutservice",
-          "currencyservice",
-          "delay",
-          "emailservice",
-          "productcatalogservice",
-          "recommendationservice"
-        ],
-        "summary": "Runbook: Network Latency & Delay Propagation (`delay`) | Safe Read-Only Next Checks\n## Safe Read-Only Next Checks\n- Check read-only network RTT, TCP retransmission counters, and service-mesh Envoy upstream timeout stats.\n- Compare latency histograms across availability zones or nodes hosting the top-ranked callee.\n- Verify retry amplification ratios between callers and the suspected callee.",
-        "structured_facts": {
-          "doc_id": "RB-NET-DELAY-001",
-          "section": "Safe Read-Only Next Checks",
-          "version": "1.0.0",
-          "source_type": "runbook_chunk",
-          "score_is_truth_probability": false
-        },
-        "retrieval_method": "rrf_hybrid",
-        "retrieval_rank": 3,
-        "relevance_score": 0.031754,
-        "extraction_version": "1.1.0",
-        "trust_level": "approved_runbook",
-        "redacted": true,
-        "integrity_sha256": "979E6C9ECE91BC9A7F50764924DE835249E9B704C1F7012F23DECB1DDA426615"
       }
     ],
     "verified_claims": [
@@ -1013,13 +1013,13 @@
       },
       {
         "claim_id": "DEMO:otlp-orders-001:interp:1",
-        "claim_text": "Retrieved 6 reference document(s) (top=RE2-SS:re2ss_orders_loss_3:summary:L1-L1); relevance != truth probability.",
+        "claim_text": "Retrieved 6 reference document(s) (top=RE2-SS:re2ss_carts_cpu_1:summary:L1-L1); relevance != truth probability.",
         "claim_kind": "interpretation",
         "cited_evidence_ids": [
-          "ev:hist:RE2-SS:re2ss_orders_loss_3"
+          "ev:hist:RE2-SS:re2ss_carts_cpu_1"
         ],
         "resolved_evidence_ids": [
-          "ev:hist:RE2-SS:re2ss_orders_loss_3"
+          "ev:hist:RE2-SS:re2ss_carts_cpu_1"
         ],
         "unresolved_evidence_ids": [],
         "contradicting_evidence_ids": [],

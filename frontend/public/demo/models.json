@@ -64,6 +64,24 @@
       "sha256": "6FAEF9626012A7B38555687490F0D82DF933F30470B8260592326426F80D7B69"
     },
     {
+      "model_id": "exp_m18_gat_placebo_and_shift_gating_v1",
+      "path": "experiments/fusion/m18_gat_placebo_shift_gating_v1/results.json",
+      "generated_at_utc": "2026-12-24T09:22:37.330511Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT (360 faulty + 360 placebo)",
+      "incident_count": 720,
+      "runtime_seconds": 147.064,
+      "sha256": "F20B078C3783F2DCC841B2C102A2FCCC92D1550F27AA11A66DBB5C65A9C22592"
+    },
+    {
+      "model_id": "exp_m19_baseline_schema_shift_gating_v1",
+      "path": "experiments/fusion/m19_baseline_shift_gating_v1/results.json",
+      "generated_at_utc": "2026-12-24T09:36:11.971065Z",
+      "dataset": "RE2+RE3 (360 faulty + 360 placebo, schema/baseline kNN shift gate)",
+      "incident_count": 720,
+      "runtime_seconds": 136.48,
+      "sha256": "B703100CCCD608DEEBD6C2B0A297E457F12B8DE30C838ECFCC2AECDBF9330977"
+    },
+    {
       "model_id": "exp_m5_prod_oof_serving_bundle_v1",
       "path": "experiments/fusion/m5_prod_oof_v1/results.json",
       "generated_at_utc": "2026-12-23T08:40:59.382014Z",
@@ -80,6 +98,15 @@
       "incident_count": 360,
       "runtime_seconds": null,
       "sha256": "090312C452CD14638F91997F0EB2AB7F99691151E03F53CECF2349C2FF599542"
+    },
+    {
+      "model_id": "exp_m5_prod_oof_serving_bundle_v3",
+      "path": "experiments/fusion/m5_prod_oof_v3/results.json",
+      "generated_at_utc": "2026-12-24T09:51:43.500059Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": 231.906,
+      "sha256": "DC06DCAF153AE156518FFFC38BF9A38BEFF93934BD5D069DA885CDEEAD4658A5"
     },
     {
       "model_id": "exp_m5a_modality_gated_ensemble_v1",
@@ -107,6 +134,15 @@
       "incident_count": 360,
       "runtime_seconds": 331.007,
       "sha256": "6C5A342CD41E9F94AD76F926CBC06DEE7F6C990CCE1FF756D06051C593887D02"
+    },
+    {
+      "model_id": "exp_m5d_quad_blend_and_lofo_v1",
+      "path": "experiments/fusion/m5d_quad_blend_lofo_v1/results.json",
+      "generated_at_utc": "2026-12-24T09:11:06.206174Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": 274.147,
+      "sha256": "B8C8CC85BD78658F210DE41BDB691BFC1096603BC8A92A51E8F62F4ED3354710"
     },
     {
       "model_id": "exp_m8_gat_multitask_and_wcp_v1",
@@ -244,6 +280,15 @@
       "sha256": "736DD83EB75D26D385ADD0C3F6BD6D518B89E6226273A421560F7014610B54D1"
     },
     {
+      "model_id": "exp_m18_dense_postmortem_rag_v1",
+      "path": "experiments/retrieval/dense_postmortem_rag_v1/results.json",
+      "generated_at_utc": "2026-12-24T09:19:31.196462Z",
+      "dataset": "docs/runbooks (31) + docs/postmortems (20) + 4 quarantined poison chunks",
+      "incident_count": 51,
+      "runtime_seconds": 32.682,
+      "sha256": "5CF62D71A88DE8C7DB1AF7D7281E36FAFEA99521DDF8F203710422ED63CE2789"
+    },
+    {
       "model_id": "exp_dense_qdrant_minilm_rag_v1",
       "path": "experiments/retrieval/dense_qdrant_v1/results.json",
       "generated_at_utc": "2026-12-23T08:10:06.915165Z",
@@ -264,11 +309,20 @@
     {
       "model_id": "exp_postmortem_rag_v1",
       "path": "experiments/retrieval/postmortem_rag_v1/results.json",
-      "generated_at_utc": "2026-12-24T07:57:40.939504Z",
+      "generated_at_utc": "2026-12-24T09:08:51.867017Z",
       "dataset": "docs/runbooks + docs/postmortems (benchmark_rcaeval derived)",
       "incident_count": 4,
       "runtime_seconds": null,
-      "sha256": "EE666444A45223413A81D879DD3979BC8B6506721C9F6E2915031E1CA1E8CF9C"
+      "sha256": "A93B11DFDCAC7847692C3457B5F474E794061F26840E8652F699701D8A750A18"
+    },
+    {
+      "model_id": "exp_rag_threshold_calibration_v1",
+      "path": "experiments/retrieval/rag_threshold_calibration_v1/results.json",
+      "generated_at_utc": "2026-12-24T09:05:56.596069Z",
+      "dataset": "docs/runbooks + docs/postmortems (51 chunks)",
+      "incident_count": 51,
+      "runtime_seconds": null,
+      "sha256": "6C6B38F907EEE9F8153A5240C23F94256F6C04922A6C9D0F1C0A415320A18ACD"
     }
   ]
 }
