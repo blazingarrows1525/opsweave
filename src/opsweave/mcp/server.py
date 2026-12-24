@@ -15,6 +15,7 @@ from opsweave.connectors.config import load_connector_config
 from opsweave.connectors.loaders import load_snapshot_from_files, split_snapshot_at
 from opsweave.diff.engine import compare_snapshots
 from opsweave.doctor.auditor import audit_snapshot
+from opsweave.memory.store import find_similar_incidents, symptoms_from_diff
 from opsweave.verify.checker import verify_draft_against_snapshots
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
@@ -228,6 +229,17 @@ def _handle_doctor(args: dict[str, Any]) -> dict[str, Any]:
     return audit_snapshot(snap).model_dump()
 
 
+def _handle_find_similar(args: dict[str, Any]) -> dict[str, Any]:
+    store_dir = Path(str(args.get("memory_dir") or "incidents"))
+    raw_syms = args.get("symptoms")
+    if isinstance(raw_syms, list) and raw_syms:
+        syms = [str(s) for s in raw_syms]
+    else:
+        before, after = _load_window_snapshot(args)
+        syms = symptoms_from_diff(compare_snapshots(before, after))
+    return find_similar_incidents(store_dir, syms, top_k=int(args.get("top_k", 5))).model_dump()
+
+
 TOOL_SPECS: list[dict[str, Any]] = [
     {
         "name": "opsweave_diff_window",
@@ -387,6 +399,26 @@ TOOL_SPECS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "opsweave_find_similar",
+        "description": (
+            "Match a telemetry window or symptom list against git-native Markdown incident "
+            "fingerprints (matches by symptom signature, ignoring service name)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "memory_dir": {"type": "string"},
+                "symptoms": {"type": "array", "items": {"type": "string"}},
+                "top_k": {"type": "integer"},
+                "system_id": {"type": "string"},
+                "metrics": {"type": "string"},
+                "logs": {"type": "string"},
+                "traces": {"type": "string"},
+                "split_time": {"type": ["number", "string"]},
+            },
+        },
+    },
 ]
 
 TOOL_HANDLERS: dict[str, ToolHandler] = {
@@ -395,6 +427,7 @@ TOOL_HANDLERS: dict[str, ToolHandler] = {
     "opsweave_investigate_snapshot": _handle_investigate,
     "opsweave_verify_report": _handle_verify_report,
     "opsweave_doctor": _handle_doctor,
+    "opsweave_find_similar": _handle_find_similar,
 }
 
 

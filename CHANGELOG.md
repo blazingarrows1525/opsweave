@@ -4,6 +4,15 @@ All notable releases of **OpsWeave** are documented here.
 
 ## [Unreleased]
 
+### Added — Evidence Gate Reshape (M31–M34, zero new core deps)
+- **Live read-only telemetry connectors (`src/opsweave/connectors/`):** Prometheus/VictoriaMetrics, Loki, Tempo, and Jaeger `GET` clients with bearer-token env lookup, ANSI stripping, secret redaction, malformed-row accounting, and `opsweave connect-check` (`feat/m31-diff-live-mcp`).
+- **`opsweave diff` & `.github/actions/opsweave-diff`:** before/after regression gate (`PASS=0`, `REGRESS=1`, `WAIT=2`) fusing metric exceedance, log error/JSD novelty, trace p95 ratio, cross-signal disagreement, and peer-relative hard-silence detection with SHA-256 evidence hashes (`feat/m31-diff-live-mcp`).
+- **Pure-stdlib read-only stdio MCP server (`opsweave mcp`):** JSON-RPC 2.0 (`2024-11-05`) exposing `opsweave_diff_window`, `opsweave_check_silence`, `opsweave_investigate_snapshot`, `opsweave_verify_report`, `opsweave_doctor`, and `opsweave_find_similar`.
+- **`opsweave verify` & `.github/actions/opsweave-verify`:** deterministic postmortem/Slack/AI-claim truth-gate catching numeric contradictions, unhedged causal overclaims, omitted or falsely-healthy silent services, signal disagreements, and short baselines (`feat/m32-verify-truth-gate`).
+- **`opsweave doctor`:** observability blind-spot auditor checking baseline depth (`<600s`), cross-modality clock skew (`>60s`), missing span `statusCode`, silent-crash risk, noisy baseline metrics, scrape gaps, secret leaks, and log prompt injections (`feat/m33-doctor-auditor`).
+- **Git-native symptom memory (`opsweave remember` / `similar`) & zero-`torch` local self-calibration (`opsweave calibrate`):** plain Markdown + YAML frontmatter incident fingerprints matched by IDF-weighted Jaccard symptom overlap (ignoring service names per `E7c`), plus conformal finite-sample healthy-window threshold calibration usable via `opsweave diff --calibration` (`feat/m34-reshape-memory-calibrate-ui`).
+- **Read-only API parity & `/workbench` UI:** additive `POST /api/v1/diff`, `POST /api/v1/verify`, and `POST /api/v1/doctor` endpoints (`docs/api/openapi.json` now `27` paths), plus the interactive **`/workbench` (Evidence Gate)** frontend route and architecture doc `docs/architecture/evidence_gate_reshape.md`.
+
 ## [0.6.0] — 2026-12-25
 
 > Backend and frontend share this version.
