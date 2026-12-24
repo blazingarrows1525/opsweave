@@ -6,12 +6,13 @@ const config: Config = {
     extend: {
       colors: {
         ops: {
-          bg: "#050810",
+          bg: "#03050a",
+          surface: "#080c14",
           panel: "#0b1120",
-          panelAlt: "#111b30",
-          border: "#1c2b45",
-          text: "#eaf1fa",
-          muted: "#95a8c4",
+          panelAlt: "#10192c",
+          border: "#1c2a42",
+          text: "#eef4fc",
+          muted: "#9db0cc",
           accent: "#38bdf8",
           ok: "#10b981",
           warn: "#fbbf24",
@@ -27,11 +28,16 @@ const config: Config = {
       animation: {
         "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "shimmer-x": "shimmerX 2.6s linear infinite",
+        "beam-breathe": "beamBreathe 6s ease-in-out infinite",
       },
       keyframes: {
         shimmerX: {
           "0%": { transform: "translateX(-100%)" },
           "100%": { transform: "translateX(200%)" },
+        },
+        beamBreathe: {
+          "0%, 100%": { opacity: "0.72" },
+          "50%": { opacity: "1" },
         },
       },
     },

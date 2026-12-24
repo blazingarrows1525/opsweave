@@ -10,44 +10,59 @@
   color-scheme: dark;
   --ops-mx: 50%;
   --ops-my: 50%;
+  --ops-px: 50%;
+  --ops-py: 50%;
+  --ops-bg-obsidian: #03050a;
+  --ops-surface-raised: #080c14;
+  --ops-border-hairline: rgba(164, 194, 232, 0.11);
+  --ops-accent-cobalt: #38bdf8;
+  --ops-accent-blue: #2563eb;
+  --ops-accent-anomaly: #fb7185;
+  --ops-accent-emerald: #10b981;
 }
 
 html,
 body {
-  background-color: #050810;
-  color: #eaf1fa;
+  background-color: var(--ops-bg-obsidian);
+  color: #eef4fc;
   overflow-x: clip;
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56, 189, 248, 0.10), transparent 60%),
-    radial-gradient(ellipse 70% 45% at 90% 0%, rgba(16, 185, 129, 0.06), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(251, 113, 133, 0.05), transparent 60%);
+    radial-gradient(ellipse 68% 42% at 50% -12%, rgba(37, 99, 235, 0.14), transparent 62%),
+    radial-gradient(ellipse 52% 36% at 88% 4%, rgba(56, 189, 248, 0.06), transparent 58%),
+    radial-gradient(ellipse 48% 36% at 10% 92%, rgba(16, 185, 129, 0.035), transparent 60%);
   background-attachment: fixed;
 }
 
 .ops-grid-backdrop {
   background-image:
-    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
-.ops-glass {
-  background: linear-gradient(180deg, rgba(13, 21, 38, 0.86) 0%, rgba(8, 13, 25, 0.90) 100%);
-  border: 1px solid rgba(148, 184, 225, 0.12);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+.ops-glass,
+.ops-glass-v2 {
+  background: linear-gradient(180deg, rgba(12, 18, 30, 0.88) 0%, rgba(6, 10, 18, 0.94) 100%);
+  border: 1px solid var(--ops-border-hairline);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
-    0 18px 42px -24px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.065),
+    0 20px 50px -28px rgba(0, 0, 0, 0.92);
 }
 
-.ops-spotlight-card {
+.ops-spotlight-card,
+.ops-border-spot {
   position: relative;
   overflow: hidden;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms ease;
 }
 
-.ops-spotlight-card::before {
+.ops-spotlight-card::before,
+.ops-border-spot::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -56,88 +71,197 @@ body {
   opacity: 0;
   transition: opacity 280ms ease;
   background: radial-gradient(
-    360px circle at var(--ops-mx, 50%) var(--ops-my, 50%),
-    rgba(56, 189, 248, 0.14),
-    rgba(16, 185, 129, 0.04) 40%,
+    320px circle at var(--ops-mx, 50%) var(--ops-my, 50%),
+    rgba(56, 189, 248, 0.11),
+    rgba(37, 99, 235, 0.03) 42%,
     transparent 70%
   );
 }
 
-.ops-spotlight-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(56, 189, 248, 0.34);
-  box-shadow:
-    inset 0 1px 0 0 rgba(56, 189, 248, 0.14),
-    0 20px 44px -22px rgba(14, 165, 233, 0.25);
+.ops-spotlight-card::after,
+.ops-border-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  background: radial-gradient(
+    240px circle at var(--ops-mx, 50%) var(--ops-my, 50%),
+    rgba(125, 211, 252, 0.78),
+    rgba(56, 189, 248, 0.25) 36%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
 }
 
-.ops-spotlight-card:hover::before {
+.ops-spotlight-card:hover,
+.ops-border-spot:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.28);
+  box-shadow:
+    inset 0 1px 0 0 rgba(125, 211, 252, 0.12),
+    0 24px 52px -26px rgba(14, 165, 233, 0.28);
+}
+
+.ops-spotlight-card:hover::before,
+.ops-spotlight-card:hover::after,
+.ops-border-spot:hover::before,
+.ops-border-spot:hover::after {
   opacity: 1;
 }
 
-.ops-signal-btn {
+.ops-laser-horizon {
   position: relative;
-  overflow: hidden;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+.ops-laser-horizon-line {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.25) 18%,
+    rgba(186, 230, 253, 0.72) 50%,
+    rgba(56, 189, 248, 0.25) 82%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 18px 1px rgba(56, 189, 248, 0.45),
+    0 0 42px 3px rgba(37, 99, 235, 0.16);
+  animation: beamBreathe 6s ease-in-out infinite;
+  pointer-events: none;
 }
 
-.ops-signal-btn::after {
+.ops-reticle::before,
+.ops-reticle::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: rgba(125, 211, 252, 0.55);
+  pointer-events: none;
+  z-index: 20;
+}
+.ops-reticle::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.ops-reticle::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+.ops-signal-btn,
+.ops-tactile-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.ops-signal-btn::after,
+.ops-tactile-btn::after {
   content: "";
   position: absolute;
   inset: 0;
   transform: translateX(-120%);
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.24) 50%, transparent 70%);
+  transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-.ops-signal-btn:hover {
+.ops-signal-btn:hover,
+.ops-tactile-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 0 24px -4px rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 26px -6px rgba(56, 189, 248, 0.52);
 }
 
-.ops-signal-btn:hover::after {
+.ops-signal-btn:hover::after,
+.ops-tactile-btn:hover::after {
   transform: translateX(120%);
 }
 
-.ops-signal-btn:active {
-  transform: translateY(0) scale(0.985);
+.ops-signal-btn:active,
+.ops-tactile-btn:active {
+  transform: translateY(0.5px) scale(0.985);
 }
+
+@keyframes opsPressRipple {
+  0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.65; }
+  70% { opacity: 0.18; }
+  100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+}
+
+.ops-ripple-wave {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(186, 230, 253, 0.52) 0%, rgba(56, 189, 248, 0.18) 42%, transparent 72%);
+  animation: opsPressRipple 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #04070e; }
+::-webkit-scrollbar-thumb { background: #1b2840; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #2b4269; }
 
 @media (prefers-reduced-motion: reduce) {
   .ops-spotlight-card,
+  .ops-border-spot,
   .ops-signal-btn,
-  .ops-signal-btn::after {
+  .ops-tactile-btn,
+  .ops-signal-btn::after,
+  .ops-tactile-btn::after {
     transition: none !important;
   }
   .ops-spotlight-card:hover,
-  .ops-signal-btn:hover {
+  .ops-border-spot:hover,
+  .ops-signal-btn:hover,
+  .ops-tactile-btn:hover {
     transform: none !important;
   }
+  .ops-laser-horizon-line,
+  .ops-ripple-wave {
+    animation: none !important;
+  }
+  .ops-ripple-wave { display: none !important; }
 }
 
 .react-flow__controls {
-  border: 1px solid #1c2b45 !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+  border: 1px solid #1c2a42 !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65) !important;
   border-radius: 10px !important;
   overflow: hidden;
 }
 .react-flow__controls-button {
-  background: #0b1120 !important;
+  background: #080c14 !important;
   color: #cbd5e1 !important;
-  border-bottom: 1px solid #1c2b45 !important;
+  border-bottom: 1px solid #1c2a42 !important;
   fill: #cbd5e1 !important;
 }
 .react-flow__controls-button:hover {
-  background: #162238 !important;
+  background: #10192c !important;
   color: #38bdf8 !important;
   fill: #38bdf8 !important;
 }
 .react-flow__attribution {
-  background: rgba(5, 8, 16, 0.82) !important;
-  color: #7c92b0 !important;
+  background: rgba(3, 5, 10, 0.85) !important;
+  color: #8ba0bd !important;
   border-top-left-radius: 6px;
 }
-.react-flow__attribution a {
-  color: #9bb1cf !important;
-}
+.react-flow__attribution a { color: #9db0cc !important; }

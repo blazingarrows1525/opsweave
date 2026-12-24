@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Background, Controls, ReactFlow, type Edge, type Node } from "@xyflow/react";
 import { Box, Layers, Pause, Play, RotateCcw, Target, X } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AtmosphereBanner, SpotlightCard } from "@/components/motion-ui";
 import type { CameraPreset } from "@/components/topology-3d";
 import { Topology3DLoader } from "@/components/topology-3d-loader";
@@ -26,6 +26,25 @@ export default function TopologyPage() {
   const [preset, setPreset] = useState<CameraPreset>("iso");
   const [presetSeq, setPresetSeq] = useState(0);
   const [selectedSvc, setSelectedSvc] = useState<string | null>(null);
+  const [replayPct, setReplayPct] = useState<number>(85);
+  const [replayPlaying, setReplayPlaying] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!replayPlaying) return;
+    const id = setInterval(() => {
+      setReplayPct((p) => (p >= 100 ? 0 : p + 2));
+    }, 90);
+    return () => clearInterval(id);
+  }, [replayPlaying]);
+
+  const replayLabel =
+    replayPct < 20
+      ? "Baseline (Healthy)"
+      : replayPct < 45
+        ? "Pre-Injection Drift"
+        : replayPct < 75
+          ? "Fault Injection Spike"
+          : "Propagation & Ranking";
 
   const activeId = selectedInv || listQ.data?.items[0]?.investigation_id || "";
 
@@ -230,6 +249,35 @@ export default function TopologyPage() {
             )}
           </div>
 
+          <div className="ops-glass-v2 rounded-xl px-4 py-3 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setReplayPlaying((v) => !v)}
+              className="ops-tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-400/40 bg-sky-500/[0.12] text-sky-200 text-xs font-mono"
+            >
+              {replayPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {replayPlaying ? "Pause Replay" : "Replay Fault"}
+            </button>
+            <input
+              type="range"
+              aria-label="Incident replay progress"
+              min={0}
+              max={100}
+              value={replayPct}
+              onChange={(e) => {
+                setReplayPlaying(false);
+                setReplayPct(Number(e.target.value));
+              }}
+              className="flex-1 min-w-[160px] accent-sky-400 cursor-pointer"
+            />
+            <span className="font-mono text-[11px] text-sky-200 tabular-nums">
+              {replayPct}% · {replayLabel}
+            </span>
+            <span className="font-mono text-[10px] text-ops-muted">
+              Visual replay from stored rank scores (is_causal = false)
+            </span>
+          </div>
+
           <div className="grid lg:grid-cols-12 gap-4 items-start">
             <div className={inspector ? "lg:col-span-8 space-y-4" : "lg:col-span-12 space-y-4"}>
               {(viewMode === "split" || viewMode === "3d") && (
@@ -261,6 +309,7 @@ export default function TopologyPage() {
                     preset={preset}
                     presetSeq={presetSeq}
                     selectedService={selectedSvc}
+                    replayProgress={replayPct / 100}
                     onSelectService={setSelectedSvc}
                   />
                 </div>

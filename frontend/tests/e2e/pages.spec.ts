@@ -74,3 +74,34 @@ test("3D topology mode toggle and Knowledge postmortem filter work cleanly", asy
   await page.getByRole("button", { name: "Postmortems" }).click();
   await expect(page.locator("main")).toContainText(/PM-/);
 });
+
+test("Optical Loom tier switcher, Ctrl+K palette, and topology replay scrubber work", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const tierGroup = page.getByRole("group", { name: "Optical tier focus" });
+  await expect(tierGroup).toBeVisible();
+  await tierGroup.getByRole("button", { name: "Callers" }).click();
+  await tierGroup.getByRole("button", { name: "All Tiers" }).click();
+
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Quick navigation command palette" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await page.goto("/topology", { waitUntil: "networkidle" });
+  const scrubber = page.getByRole("slider", { name: "Incident replay progress" });
+  await expect(scrubber).toBeVisible();
+  await scrubber.fill("35");
+  await expect(page.locator("main")).toContainText("35%");
+});
+
+test("mobile 390px viewport fits without horizontal overflow on / and /topology", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ["/", "/topology"]) {
+    await page.goto(route, { waitUntil: "networkidle" });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow, `${route} overflows at 390px`).toBeLessThanOrEqual(1);
+  }
+});
