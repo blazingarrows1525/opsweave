@@ -14,6 +14,7 @@ from opsweave.connectors.clients import fetch_live_snapshot, parse_timestamp_s
 from opsweave.connectors.config import load_connector_config
 from opsweave.connectors.loaders import load_snapshot_from_files, split_snapshot_at
 from opsweave.diff.engine import compare_snapshots
+from opsweave.verify.checker import verify_draft_against_snapshots
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
@@ -186,6 +187,18 @@ def _handle_investigate(args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _handle_verify_report(args: dict[str, Any]) -> dict[str, Any]:
+    draft = args.get("draft")
+    draft_path = args.get("draft_path")
+    if not draft and draft_path:
+        draft = Path(str(draft_path)).read_text(encoding="utf-8")
+    if not isinstance(draft, str) or not draft.strip():
+        msg = "Provide non-empty 'draft' text or 'draft_path'."
+        raise ValueError(msg)
+    before, after = _load_window_snapshot(args)
+    return verify_draft_against_snapshots(draft, before, after).model_dump()
+
+
 TOOL_SPECS: list[dict[str, Any]] = [
     {
         "name": "opsweave_diff_window",
@@ -283,12 +296,48 @@ TOOL_SPECS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "opsweave_verify_report",
+        "description": (
+            "Fact-check a Markdown postmortem, Slack outage draft, or AI answer against "
+            "telemetry. Catches wrong numbers, causal overclaims, signal disagreements, and "
+            "silent-service blind spots."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "draft": {"type": "string"},
+                "draft_path": {"type": "string"},
+                "system_id": {"type": "string"},
+                "metrics": {"type": "string"},
+                "logs": {"type": "string"},
+                "traces": {"type": "string"},
+                "split_time": {"type": ["number", "string"]},
+                "before_metrics": {"type": "string"},
+                "before_logs": {"type": "string"},
+                "before_traces": {"type": "string"},
+                "after_metrics": {"type": "string"},
+                "after_logs": {"type": "string"},
+                "after_traces": {"type": "string"},
+                "config": {"type": "string"},
+                "prom_url": {"type": "string"},
+                "loki_url": {"type": "string"},
+                "tempo_url": {"type": "string"},
+                "jaeger_url": {"type": "string"},
+                "before_start": {"type": ["number", "string"]},
+                "before_end": {"type": ["number", "string"]},
+                "after_start": {"type": ["number", "string"]},
+                "after_end": {"type": ["number", "string"]},
+            },
+        },
+    },
 ]
 
 TOOL_HANDLERS: dict[str, ToolHandler] = {
     "opsweave_diff_window": _handle_diff_window,
     "opsweave_check_silence": _handle_check_silence,
     "opsweave_investigate_snapshot": _handle_investigate,
+    "opsweave_verify_report": _handle_verify_report,
 }
 
 
