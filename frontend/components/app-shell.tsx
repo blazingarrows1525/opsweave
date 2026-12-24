@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [staticDemo, setStaticDemo] = useState(false);
   const [snapshotDate, setSnapshotDate] = useState<string | null>(null);
   const [snapshotStale, setSnapshotStale] = useState(false);
-  const [snapshotVersion, setSnapshotVersion] = useState<string>("v0.4.0");
+  const [snapshotVersion, setSnapshotVersion] = useState<string>("v0.5.0");
   const [collapsed, setCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 

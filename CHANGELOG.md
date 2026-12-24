@@ -2,6 +2,19 @@
 
 All notable releases of **OpsWeave** are documented here.
 
+## [0.5.0] — 2026-12-24
+
+### Added
+- **Optical Signal Loom 3D Hero (`frontend/components/optical-loom-3d.tsx`):** Pure TypeScript Three.js `0.188.0` elevated 3-tier dark-glass monolith rack array (`RoundedBoxGeometry`, `MeshPhysicalMaterial`, companion smoked-glass passive bays, `InstancedMesh` plinth LEDs, curved `TubeGeometry` optical fiber conduits, additive HDR data-packet pulses, feathered sapphire horizon laser beam) rendered via `EffectComposer` + `RenderPass` + `UnrealBloomPass` + `OutputPass` with `DPR <= 2`, `IntersectionObserver`/`visibilitychange` pause, `webglcontextlost`/`prefers-reduced-motion` SVG poster fallback, raycast hover tooltip, tier switcher (`All Tiers` / `Callers` / `Core` / `Data`), and modality conduit tint sync.
+- **Precision Design System & Navigation:** Linear-style `mask-composite: exclude` 1px mouse-tracked spotlight borders (`.ops-border-spot`), pointer-local tactile press ripple controls (`SignalLink`, `TactileGlassButton`), collapsible grouped obsidian glass sidebar (`OBSERVE / INVESTIGATE / VERIFY / SYSTEM`) with sapphire `layoutId` active pill, and `Ctrl+K` / `⌘K` `CommandPalette`.
+- **Editorial Landing & Real Telemetry Atlas:** Four locally bundled Wikimedia Commons CC-licensed photographs (`ornl-summit.jpg`, `cern-server-aisle.jpg`, `fiber-optic.jpg`, `ibm-bluegene.jpg` credited in `ATTRIBUTION.md`) in scroll-linked `ParallaxAtlasCard` frames, interactive `demo-quickstart_csv` pipeline trace terminal (`node_timings` + SHA-256 prefixes), copyable Quickstart block, and `0–100%` **Incident Replay Scrubber** on `/topology` with upgraded beveled glass-prism cores and selective bloom.
+
+### Fixed
+- Fixed pre-existing `/settings` React hydration error `#418` by deferring `isStaticSnapshotMode()` and `getSessionConfig()` into `useEffect`.
+- Replaced invalid Tailwind v3 opacity modifiers across 6 frontend files with bracket notation so active sidebar pills and glass surfaces render faithfully.
+- Restored `COMMAND CENTRE` eyebrow label on `/` (`live-e2e`) and added `tabIndex={0}` + accessible labels to scrollable Quickstart `<pre>` and pipeline terminal regions (`axe` `scrollable-region-focusable`).
+- Extended `frontend/tests/e2e/pages.spec.ts` with hero tier switcher, `Ctrl+K` palette, replay scrubber, and `390px` mobile overflow assertions (all 5/5 CI jobs green on PR `#22`).
+
 ## [0.4.0] — 2026-12-24
 
 ### Added

@@ -18,7 +18,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const ITEMS = [
-  { href: "/", group: "Observe", label: "Command Centre", desc: "Optical Signal Loom 3D & v0.4.0 KPIs", icon: LayoutDashboard },
+  { href: "/", group: "Observe", label: "Command Centre", desc: "Optical Signal Loom 3D & v0.5.0 KPIs", icon: LayoutDashboard },
   { href: "/topology", group: "Observe", label: "Service Topology", desc: "3D WebGL Observatory, 2D Flow & Replay Scrubber", icon: Network },
   { href: "/telemetry", group: "Observe", label: "Telemetry Explorer", desc: "Timeline, CUSUM & LangGraph Node Latency", icon: Activity },
   { href: "/incidents", group: "Investigate", label: "Incident Explorer", desc: "735 RCAEval Cases & BYO Bundle Upload", icon: ShieldAlert },
@@ -156,7 +156,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             </ul>
             <div className="px-4 py-2 border-t border-ops-border/70 bg-[#04070e]/90 flex items-center justify-between text-[10px] font-mono text-ops-muted">
               <span>Navigate with ↑↓ · Enter to open</span>
-              <span>OpsWeave v0.4.0 · Read-Only</span>
+              <span>OpsWeave v0.5.0 · Read-Only</span>
             </div>
           </motion.div>
         </motion.div>

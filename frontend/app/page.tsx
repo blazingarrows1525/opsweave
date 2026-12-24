@@ -282,7 +282,7 @@ export default function CommandCentrePage() {
             <div className="space-y-5">
               <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-sky-400/30 bg-[#050a14]/85 px-3 py-1 font-mono text-[10.5px] text-sky-200 backdrop-blur">
                 <Radar className="h-3.5 w-3.5 text-sky-300" />
-                <span>COMMAND CENTRE · v0.4.0 · 9/9 RCAEVAL SUITES · 735 CASES</span>
+                <span>COMMAND CENTRE · v0.5.0 · 9/9 RCAEVAL SUITES · 735 CASES</span>
               </div>
 
               <h1 className="font-display text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.03em] leading-[1.03] text-ops-text">
@@ -707,7 +707,7 @@ export default function CommandCentrePage() {
       </RevealBlock>
 
       <footer className="border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[11px] font-mono text-ops-muted">
-        <p>OpsWeave v0.4.0 · MIT License · Read-only assistant (is_causal = false)</p>
+        <p>OpsWeave v0.5.0 · MIT License · Read-only assistant (is_causal = false)</p>
         <p>
           Imagery: ORNL (CC BY 2.0), CERN/F. Hirzinger &amp; Hustvedt (CC BY-SA 3.0), Argonne Lab
           (CC BY-SA 2.0). Full notes in public/images/ATTRIBUTION.md.

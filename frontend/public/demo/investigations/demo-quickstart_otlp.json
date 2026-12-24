@@ -525,11 +525,11 @@
     "graph_version": "opsweave_graph_v1.1.0",
     "prompt_version": "grounded_prompt_v1.0.0",
     "corpus_version": "runbooks_v1.0.0",
-    "created_at_utc": "2026-12-24T10:00:48.625252Z",
+    "created_at_utc": "2026-12-24T10:33:15.446523Z",
     "node_timings": [
       {
         "node": "intake_validate",
-        "duration_ms": 0.006,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
@@ -539,7 +539,7 @@
       },
       {
         "node": "load_telemetry",
-        "duration_ms": 0.005,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
@@ -549,7 +549,7 @@
       },
       {
         "node": "metric_analysis",
-        "duration_ms": 0.004,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
@@ -559,47 +559,47 @@
       },
       {
         "node": "trace_analysis",
-        "duration_ms": 0.003,
+        "duration_ms": 0.002,
         "status": "ok"
       },
       {
         "node": "align_timeline",
-        "duration_ms": 0.014,
+        "duration_ms": 0.012,
         "status": "ok"
       },
       {
         "node": "topology_analysis",
-        "duration_ms": 0.004,
+        "duration_ms": 0.002,
         "status": "ok"
       },
       {
         "node": "root_cause_ranker",
-        "duration_ms": 0.162,
+        "duration_ms": 0.105,
         "status": "ok"
       },
       {
         "node": "historical_retrieval",
-        "duration_ms": 2.368,
+        "duration_ms": 2.224,
         "status": "ok"
       },
       {
         "node": "runbook_retrieval",
-        "duration_ms": 1.128,
+        "duration_ms": 0.834,
         "status": "ok"
       },
       {
         "node": "hypothesis_builder",
-        "duration_ms": 0.123,
+        "duration_ms": 0.159,
         "status": "ok"
       },
       {
         "node": "evidence_verifier",
-        "duration_ms": 0.223,
+        "duration_ms": 0.177,
         "status": "ok"
       },
       {
         "node": "sufficiency_gate",
-        "duration_ms": 0.033,
+        "duration_ms": 0.036,
         "status": "ok"
       }
     ],
