@@ -2,6 +2,18 @@
 
 All notable releases of **OpsWeave** are documented here.
 
+## [0.2.1] — 2026-12-24
+
+### Added
+- **Workflow limits:** Optional node timeouts (`OPSWEAVE_NODE_TIMEOUT_S` / `node_timeout_s`) and cooperative cancellation (`cancel_event`), excluding `human_review` pauses.
+- **Live-backend browser CI & stale-snapshot badge:** `AppShell` displays snapshot export date and warns when `>7` days old; `live-e2e` CI job tests real `uvicorn` FastAPI + SQLite + Next.js 16 in Chromium.
+- **Deploy/Trivy CI & gated PyPI publish:** `deploy-checks` runs `helm lint`/`template`, `docker build`, live container `/api/v1/health` & `/api/v1/readiness`, and `aquasecurity/trivy-action@v0.36.0`; `release.yml` adds a `/tmp` wheel smoke test and `vars.PYPI_PUBLISH_ENABLED`-gated PyPI Trusted Publishing.
+- **Research artefacts:** 3 executed nbformat 4.5 notebooks under `notebooks/`, IEEE/arXiv-style `docs/research/paper_draft.md`, and sparse-log JSD saturation ablation (`720` windows: `min_count=10` cuts saturation `21.7% → 0.0%`, AUROC `0.6123 → 0.6730`).
+
+### Fixed
+- Installed `libgomp1` in `docker/api/Dockerfile` (required by `lightgbm` on `python:3.12-slim`; verified live in CI container smoke test — also fixes Render & HF Spaces Docker deploys).
+- Fixed `KeyError: 'sufficiency_decision'` in `compose_report` and `human_review` when a workflow is cancelled or times out before reaching `sufficiency_gate`.
+
 ## [0.2.0] — 2026-12-24
 
 ### Added

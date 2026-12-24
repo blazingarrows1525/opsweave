@@ -3,7 +3,7 @@
   "info": {
     "title": "OpsWeave API",
     "description": "Evidence-gated multimodal incident intelligence API (read-only).",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "paths": {
     "/api/v1/health": {

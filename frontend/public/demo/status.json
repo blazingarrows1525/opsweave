@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "timestamp_utc": "2026-12-24T06:57:37.538546Z",
+  "timestamp_utc": "2026-12-24T07:40:00.991543Z",
   "incidents_indexed": 735,
   "investigations_stored": 2,
   "feedback_entries": 0,
@@ -10,12 +10,12 @@
   "prod_ranker_loaded": true,
   "prod_ranker_version": "M5C_tri_blend_oof_v1",
   "dense_qdrant_loaded": false,
-  "experiments_available": 26,
+  "experiments_available": 27,
   "remote_llm_enabled": false,
   "auth_mode": "static_release_snapshot",
   "role": "viewer",
   "snapshot_mode": true,
-  "snapshot_version": "v0.2.0",
-  "snapshot_generated_at_utc": "2026-12-24T06:57:37.755488Z",
+  "snapshot_version": "v0.2.1",
+  "snapshot_generated_at_utc": "2026-12-24T07:40:01.063530Z",
   "demo_incidents_browsable": 2
 }

@@ -37,6 +37,15 @@
       "sha256": "F6CF59CA554698A5E19BC8AF2307408C98AC678A038F4EACD054817B252CC835"
     },
     {
+      "model_id": "exp_sparse_jsd_ablation_v1",
+      "path": "experiments/evaluation/sparse_jsd_ablation_v1/results.json",
+      "generated_at_utc": "2026-12-24T07:02:24.974866Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 720,
+      "runtime_seconds": null,
+      "sha256": "7E9153B0FD80455156BB035A5EB824F3D62D8C4CA8942E5E9B60AC2F94545FCE"
+    },
+    {
       "model_id": "exp_e10_multimodal_all_9_suites_v1",
       "path": "experiments/fusion/e10_multimodal_v1/results.json",
       "generated_at_utc": "2026-12-23T02:07:22.395718Z",
