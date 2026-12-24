@@ -21,6 +21,7 @@ from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
 from opsweave.mcp.server import serve_stdio
 from opsweave.retrieval.hybrid import build_runbook_index
 from opsweave.retrieval.postmortems import ingest_postmortem_markdown
+from opsweave.verify.checker import render_verify_markdown, verify_draft_against_snapshots
 
 
 def _bundled_demo_dir(sub: str) -> Path:
@@ -231,6 +232,28 @@ def _cmd_diff(args: argparse.Namespace) -> int:
     return rep.exit_code
 
 
+def _cmd_verify(args: argparse.Namespace) -> int:
+    from opsweave.connectors.snapshot import TelemetrySnapshot
+
+    draft = Path(args.draft).read_text(encoding="utf-8")
+    before, after = _load_cli_pair(args)
+    assert isinstance(before, TelemetrySnapshot) and isinstance(after, TelemetrySnapshot)
+    rep = verify_draft_against_snapshots(draft, before, after)
+    rendered = (
+        json.dumps(rep.model_dump(), indent=2) + "\n"
+        if args.format == "json"
+        else render_verify_markdown(rep)
+    )
+    if args.out:
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(rendered, encoding="utf-8", newline="\n")
+        print(f"Saved verify report ({rep.verdict}) to {out_p}")
+    else:
+        print(rendered)
+    return rep.exit_code
+
+
 def _cmd_connect_check(args: argparse.Namespace) -> int:
     cfg = load_connector_config(
         config_path=Path(args.config) if args.config else None,
@@ -306,6 +329,15 @@ def main(argv: list[str] | None = None) -> None:
     p_diff.add_argument("--strict-baseline", action="store_true")
     p_diff.add_argument("--format", choices=("markdown", "json"), default="markdown")
     p_diff.add_argument("--out", default=None)
+
+    p_ver = sub.add_parser(
+        "verify",
+        help="Verify a postmortem, Slack draft, or AI answer against real telemetry.",
+    )
+    p_ver.add_argument("--draft", required=True, help="Path to Markdown/text draft report.")
+    _add_snapshot_args(p_ver)
+    p_ver.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    p_ver.add_argument("--out", default=None)
 
     p_cc = sub.add_parser(
         "connect-check",
@@ -414,6 +446,8 @@ def main(argv: list[str] | None = None) -> None:
         )
         raise SystemExit(0)
 
+    if args.command == "verify":
+        sys.exit(_cmd_verify(args))
     if args.command == "diff":
         sys.exit(_cmd_diff(args))
     if args.command == "connect-check":

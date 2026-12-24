@@ -1,0 +1,46 @@
+name: OpsWeave Verify Truth-Gate
+description: Check postmortem / PR RCA markdown claims against telemetry evidence.
+inputs:
+  draft:
+    description: Path to Markdown draft postmortem or RCA note.
+    required: true
+  system-id:
+    required: false
+    default: app
+  metrics:
+    required: false
+    default: ""
+  logs:
+    required: false
+    default: ""
+  traces:
+    required: false
+    default: ""
+  split-time:
+    required: false
+    default: ""
+outputs:
+  verdict:
+    value: ${{ steps.run.outputs.verdict }}
+  report-path:
+    value: ${{ steps.run.outputs.report_path }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      run: |
+        set +e
+        ARGS=(verify --draft "${{ inputs.draft }}" --system-id "${{ inputs.system-id }}" --format markdown --out opsweave-verify.md)
+        [[ -n "${{ inputs.metrics }}" ]] && ARGS+=(--metrics "${{ inputs.metrics }}")
+        [[ -n "${{ inputs.logs }}" ]] && ARGS+=(--logs "${{ inputs.logs }}")
+        [[ -n "${{ inputs.traces }}" ]] && ARGS+=(--traces "${{ inputs.traces }}")
+        [[ -n "${{ inputs.split-time }}" ]] && ARGS+=(--split-time "${{ inputs.split-time }}")
+        opsweave "${ARGS[@]}"
+        CODE=$?
+        VERDICT="PASS"
+        [[ $CODE -ne 0 ]] && VERDICT="ISSUES_FOUND"
+        echo "verdict=${VERDICT}" >> "$GITHUB_OUTPUT"
+        echo "report_path=opsweave-verify.md" >> "$GITHUB_OUTPUT"
+        cat opsweave-verify.md >> "$GITHUB_STEP_SUMMARY" || true
+        exit $CODE
