@@ -1,0 +1,338 @@
+/* The frame around every page of the app: rack on the left, the page's photo wall on top. */
+
+.shell {
+  --wall: 300px;
+  min-height: 100vh;
+  background: #07080b;
+}
+
+.skip {
+  position: fixed;
+  top: -80px;
+  left: 16px;
+  z-index: 70;
+  padding: 10px 16px;
+  background: #ffd21f;
+  color: #14110a;
+  font-weight: 600;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+/* ---------- the rack ---------- */
+
+.side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  width: 338px;
+  transition: width 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.shell[data-collapsed] .side {
+  width: 136px;
+}
+
+.main {
+  position: relative;
+  min-height: 100vh;
+  margin-left: 338px;
+  transition: margin-left 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.shell[data-collapsed] .main {
+  margin-left: 136px;
+}
+
+.content {
+  position: relative;
+  padding: 32px clamp(16px, 2.6vw, 40px) 64px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 40px;
+  padding: 0 11px 0 15px;
+  border-radius: 3px;
+  background: #050608;
+  color: #b9bcc4;
+  font-size: 0.95rem;
+  box-shadow:
+    inset 0 2px 7px #000,
+    inset 0 0 0 1px rgb(255 255 255 / 0.11);
+  transition: 0.2s;
+}
+
+.search:hover {
+  color: #fff6e6;
+  box-shadow:
+    inset 0 2px 7px #000,
+    inset 0 0 0 1.5px #ffd21f;
+}
+
+.search:focus-visible,
+.fold:focus-visible,
+.bar :is(a, button):focus-visible {
+  outline: 3px solid #ffd21f;
+  outline-offset: 2px;
+}
+
+.search span {
+  flex: 1;
+  text-align: left;
+}
+
+.search kbd {
+  padding: 2px 7px 3px;
+  border-radius: 4px;
+  background: linear-gradient(#30343d, #22252c);
+  color: #d9dbe0;
+  font-family: inherit;
+  font-size: 0.8rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 2px 0 #000;
+}
+
+.shell[data-collapsed] .side .search {
+  justify-content: center;
+  padding: 0;
+}
+
+.shell[data-collapsed] .side .search :is(span, kbd) {
+  display: none;
+}
+
+.status {
+  padding: 10px 14px 3px;
+  color: #a9adb6;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.status p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff6e6;
+  font-weight: 640;
+}
+
+.status i {
+  width: 5px;
+  height: 14px;
+  border-radius: 1px;
+  background: #3ecf8e;
+  box-shadow: 0 0 10px #3ecf8e;
+}
+
+.status p[data-old] {
+  color: #ffb95c;
+}
+
+.fold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 34px;
+  color: #a9adb6;
+  font-size: 0.87rem;
+}
+
+.fold:hover {
+  color: #fff6e6;
+}
+
+/* ---------- the photo that swings out ---------- */
+
+.peek {
+  position: fixed;
+  z-index: 40;
+  width: 330px;
+  perspective: 1100px;
+  perspective-origin: 60% 50%;
+  pointer-events: none;
+  transition: top 0.32s cubic-bezier(0.25, 1.15, 0.4, 1);
+}
+
+.peekCard {
+  display: grid;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #14161b;
+  color: #c3c6cd;
+  font-size: 1rem;
+  line-height: 1.4;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 7px 0 #0a0b0e,
+    0 44px 80px rgb(0 0 0 / 0.75);
+  opacity: 0;
+  transform-origin: 0 50%;
+  transform: rotateY(-86deg);
+  transition:
+    transform 0.24s ease-in,
+    opacity 0.2s 0.06s;
+}
+
+.peek[data-open] .peekCard {
+  opacity: 1;
+  transform: rotateY(-11deg);
+  transition:
+    transform 0.6s linear(0, 0.31 9%, 0.8 20%, 1.06 31%, 1.1 39%, 1.03 53%, 0.99 66%, 1),
+    opacity 0.1s;
+}
+
+.peekPhoto {
+  position: relative;
+  height: 186px;
+  overflow: hidden;
+  background: #000;
+}
+
+.peekPhoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  scale: 1.18;
+  transition:
+    opacity 0.22s,
+    scale 1.6s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+
+.peekPhoto img[data-on] {
+  opacity: 1;
+  scale: 1.02;
+}
+
+.peekCard b {
+  padding: 14px 18px 0;
+  color: #fff6e6;
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-stretch: 92%;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.peekCard > span:last-child {
+  padding: 5px 18px 17px;
+}
+
+/* ---------- phones and small tablets ---------- */
+
+.bar,
+.menu {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .shell {
+    --wall: 290px;
+  }
+
+  .side,
+  .peek {
+    display: none;
+  }
+
+  .main,
+  .shell[data-collapsed] .main {
+    margin-left: 0;
+  }
+
+  .content {
+    padding-top: 76px;
+  }
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 58px;
+    padding: 0 8px 0 16px;
+    background: linear-gradient(#262930, #17191e);
+    color: #fff6e6;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 8px 24px rgb(0 0 0 / 0.6);
+  }
+
+  .barBrand {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem;
+    font-weight: 750;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+  }
+
+  .bar button {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 6px;
+  }
+
+  .menu[open] {
+    display: block;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    overflow: hidden auto;
+    background: rgb(3 4 6 / 0.86);
+    color: inherit;
+  }
+
+  .menuRack kbd {
+    display: none;
+  }
+
+  .menuRack {
+    height: 100%;
+    max-width: 430px;
+    perspective: 1000px;
+    animation: swing 0.55s cubic-bezier(0.2, 1, 0.3, 1);
+    transform-origin: 0 50%;
+  }
+}
+
+@keyframes swing {
+  from {
+    opacity: 0;
+    transform: translateX(-60%) rotateY(50deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side,
+  .main,
+  .peek,
+  .peekCard,
+  .peek[data-open] .peekCard,
+  .peekPhoto img {
+    transition: none;
+  }
+
+  .menuRack {
+    animation: none;
+  }
+}
