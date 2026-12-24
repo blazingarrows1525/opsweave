@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from opsweave.agents.workflow import build_investigation_graph
 from opsweave.verification.verifier import (
+    KNN_GATED_V3_MIN_TOP_SCORE,
     QUIET_CALIBRATED_MIN_TOP_SCORE,
     TRI_BLEND_MIN_TOP_SCORE,
     recommended_min_top_score_for_model,
@@ -13,6 +14,8 @@ from opsweave.verification.verifier import (
 def test_adr0013_preserves_quiet_gate_and_raises_tri_blend_floor() -> None:
     assert QUIET_CALIBRATED_MIN_TOP_SCORE == 0.746517
     assert TRI_BLEND_MIN_TOP_SCORE == 0.4693
+    assert KNN_GATED_V3_MIN_TOP_SCORE == 0.590887
+    assert recommended_min_top_score_for_model("M5E_knn_gated_oof_v3_jsd_min10") == 0.590887
     assert recommended_min_top_score_for_model("M5C_tri_blend_oof_v2_jsd_min10") == 0.4693
     assert recommended_min_top_score_for_model("M5C_tri_blend_oof_v1") == 0.35
     assert recommended_min_top_score_for_model("E6_lgbm") == 0.35
@@ -62,3 +65,11 @@ def test_workflow_dual_gate_behavior_noisy_and_quiet_windows() -> None:
     )
     # Quiet window (<=0.4120): 0.60 MUST remain LOW_CONFIDENCE (quiet_thr=0.746517)
     assert _run("M5C_tri_blend_oof_v2_jsd_min10", 0.60, 0.05, "m19-quiet-v2") == "LOW_CONFIDENCE"
+    assert (
+        _run("M5E_knn_gated_oof_v3_jsd_min10", 0.52, 0.60, "m21-noisy-v3")
+        == "INSUFFICIENT_EVIDENCE"
+    )
+    assert (
+        _run("M5E_knn_gated_oof_v3_jsd_min10", 0.62, 0.60, "m21-pass-v3") == "SUPPORTED_HYPOTHESIS"
+    )
+    assert _run("M5E_knn_gated_oof_v3_jsd_min10", 0.62, 0.05, "m21-quiet-v3") == "LOW_CONFIDENCE"
