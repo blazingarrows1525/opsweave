@@ -30,7 +30,12 @@ from opsweave.api.schemas import (
     TelemetryInvestigationRequest,
 )
 from opsweave.api.service import OpsWeaveBackendService, ReviewConflictError
-from opsweave.api.webhooks import AlertmanagerWebhookPayload, parse_alertmanager_incidents
+from opsweave.api.webhooks import (
+    WEBHOOK_SIGNATURE_HEADER,
+    AlertmanagerWebhookPayload,
+    parse_alertmanager_incidents,
+    verify_webhook_signature,
+)
 from opsweave.common.logging import get_logger
 from opsweave.observability.metrics import AppMetrics
 from opsweave.persistence.database import (
@@ -583,13 +588,31 @@ def create_app(
         return fb
 
     @app.post("/api/v1/webhooks/alertmanager", status_code=status.HTTP_202_ACCEPTED)
-    def alertmanager_webhook(
+    async def alertmanager_webhook(
         payload: AlertmanagerWebhookPayload,
         request: Request,
         auto_investigate: bool = Query(default=False),
         principal: AuthPrincipal = Depends(resolve_principal),
     ) -> dict[str, Any]:
         require_role(principal, "analyst")
+        webhook_secret = os.getenv("OPSWEAVE_ALERTMANAGER_WEBHOOK_SECRET", "").strip()
+        if webhook_secret:
+            raw_body = await request.body()
+            ok, reason = verify_webhook_signature(
+                raw_body, request.headers.get(WEBHOOK_SIGNATURE_HEADER), webhook_secret
+            )
+            if not ok:
+                metrics.webhook_rejections.labels(reason=reason).inc()
+                svc.record_audit(
+                    request.state.request_id,
+                    principal.role,
+                    "webhook_alertmanager_rejected",
+                    reason,
+                )
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail=f"Webhook signature verification failed: {reason}",
+                )
         incidents = parse_alertmanager_incidents(payload)
         created_ids: list[str] = []
         investigated_ids: list[str] = []
