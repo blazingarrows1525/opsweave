@@ -231,10 +231,11 @@ def _cmd_diff(args: argparse.Namespace) -> int:
     rep = compare_snapshots(
         before,
         after,
+        mode=args.mode,
         strict_baseline=bool(args.strict_baseline),
-        exceedance_threshold=cal.exceedance_threshold if cal else 0.41203703703703703,
+        exceedance_threshold=cal.exceedance_threshold if cal else None,
         log_err_delta_threshold=cal.log_err_delta_threshold if cal else 0.05,
-        trace_p95_ratio_threshold=cal.trace_p95_ratio_threshold if cal else 1.5,
+        trace_p95_ratio_threshold=cal.trace_p95_ratio_threshold if cal else None,
     )
     rendered = (
         json.dumps(rep.model_dump(), indent=2) + "\n"
@@ -437,6 +438,7 @@ def main(argv: list[str] | None = None) -> None:
         help="Compare before/after telemetry windows (PASS / REGRESS / WAIT) for CI or canaries.",
     )
     _add_snapshot_args(p_diff)
+    p_diff.add_argument("--mode", choices=("balanced", "strict"), default="balanced")
     p_diff.add_argument("--strict-baseline", action="store_true")
     p_diff.add_argument("--calibration", default=None)
     p_diff.add_argument("--format", choices=("markdown", "json"), default="markdown")

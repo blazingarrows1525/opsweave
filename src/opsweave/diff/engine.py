@@ -14,13 +14,25 @@ from opsweave.common.security import sha256_bytes
 from opsweave.common.silence import compute_silence_arrays, detect_hard_silent_service
 from opsweave.connectors.snapshot import LogEvent, TelemetrySnapshot
 from opsweave.metrics.detectors import exceedance_counts
-from opsweave.verification.verifier import HEALTHY_EXCEEDANCE_THRESHOLD
 
 MIN_BASELINE_SECONDS = 600.0
 MIN_METRIC_POINTS = 4
 MIN_LOG_SAMPLE_FOR_REGRESS = 15
 MIN_TRACE_SAMPLE_FOR_REGRESS = 15
-_MIN_JSD_DOCS = 10
+_MIN_JSD_DOCS = 30
+
+# RE2 healthy-window calibrated thresholds (n=270, zero leakage from RE3/ORCA2/Nezha).
+# Source: experiments/evaluation/m35_evidence_gate_calibration_v1/results.json
+# Note: fractional log_err_rate_delta in [-1, 1] was NOT calibrated from parquet (err/s units).
+BALANCED_EXCEEDANCE_THRESHOLD = 0.533333
+BALANCED_JSD_THRESHOLD = 0.599186
+BALANCED_TRACE_P95_RATIO_THRESHOLD = 2.346892
+BALANCED_TRACE_ERR_DELTA_THRESHOLD = 0.05
+
+STRICT_EXCEEDANCE_THRESHOLD = 0.4625
+STRICT_JSD_THRESHOLD = 0.234113
+STRICT_TRACE_P95_RATIO_THRESHOLD = 1.643122
+STRICT_TRACE_ERR_DELTA_THRESHOLD = 0.05
 
 _VAR_RE = re.compile(
     r"\b[0-9a-f]{8}-[0-9a-f-]{27}\b|\b0x[0-9a-f]+\b|\b\d+(?:\.\d+)?\b",
@@ -203,15 +215,49 @@ def compare_snapshots(
     before: TelemetrySnapshot,
     after: TelemetrySnapshot,
     *,
+    mode: Literal["balanced", "strict"] = "balanced",
+    min_signals: int | None = None,
     strict_baseline: bool = False,
-    exceedance_threshold: float = HEALTHY_EXCEEDANCE_THRESHOLD,
+    exceedance_threshold: float | None = None,
     min_baseline_s: float = MIN_BASELINE_SECONDS,
-    trace_p95_ratio_threshold: float = 1.5,
+    trace_p95_ratio_threshold: float | None = None,
     log_err_delta_threshold: float = 0.05,
-    trace_err_delta_threshold: float = 0.05,
-    jsd_threshold: float = 0.25,
+    trace_err_delta_threshold: float | None = None,
+    jsd_threshold: float | None = None,
 ) -> DiffReport:
     """Compare baseline (``before``) vs target (``after``) telemetry snapshots."""
+    if mode == "strict":
+        exc_thr = (
+            STRICT_EXCEEDANCE_THRESHOLD if exceedance_threshold is None else exceedance_threshold
+        )
+        jsd_thr = STRICT_JSD_THRESHOLD if jsd_threshold is None else jsd_threshold
+        tr_ratio_thr = (
+            STRICT_TRACE_P95_RATIO_THRESHOLD
+            if trace_p95_ratio_threshold is None
+            else trace_p95_ratio_threshold
+        )
+        tr_err_thr = (
+            STRICT_TRACE_ERR_DELTA_THRESHOLD
+            if trace_err_delta_threshold is None
+            else trace_err_delta_threshold
+        )
+        req_signals = 2 if min_signals is None else max(1, min_signals)
+    else:
+        exc_thr = (
+            BALANCED_EXCEEDANCE_THRESHOLD if exceedance_threshold is None else exceedance_threshold
+        )
+        jsd_thr = BALANCED_JSD_THRESHOLD if jsd_threshold is None else jsd_threshold
+        tr_ratio_thr = (
+            BALANCED_TRACE_P95_RATIO_THRESHOLD
+            if trace_p95_ratio_threshold is None
+            else trace_p95_ratio_threshold
+        )
+        tr_err_thr = (
+            BALANCED_TRACE_ERR_DELTA_THRESHOLD
+            if trace_err_delta_threshold is None
+            else trace_err_delta_threshold
+        )
+        req_signals = 1 if min_signals is None else max(1, min_signals)
     all_services = sorted(set(before.services()) | set(after.services()))
     mods = sorted(set(before.modalities()) | set(after.modalities()))
     refs = sorted(set(before.source_refs) | set(after.source_refs))
@@ -349,8 +395,8 @@ def compare_snapshots(
         is_hard_silent = hard_silent_svc == svc
 
         reasons: list[str] = []
-        if exc_rate > exceedance_threshold:
-            reasons.append(f"metric_exceedance:{exc_rate:.3f}>{exceedance_threshold:.3f}")
+        if exc_rate > exc_thr:
+            reasons.append(f"metric_exceedance:{exc_rate:.3f}>{exc_thr:.3f}")
             best_m = max(md, key=lambda d: d.exceedance_rate)
             evidence.append(
                 _ev(
@@ -370,8 +416,8 @@ def compare_snapshots(
                     f"(delta={le_d:+.3f}, n_before={len(bl)}, n_after={len(al)})",
                 )
             )
-        if len(al) >= _MIN_JSD_DOCS and len(bl) >= _MIN_JSD_DOCS and jsd >= jsd_threshold:
-            reasons.append(f"log_template_shift_jsd:{jsd:.3f}>={jsd_threshold:.3f}")
+        if len(al) >= _MIN_JSD_DOCS and len(bl) >= _MIN_JSD_DOCS and jsd >= jsd_thr:
+            reasons.append(f"log_template_shift_jsd:{jsd:.3f}>={jsd_thr:.3f}")
             evidence.append(
                 _ev(
                     svc,
@@ -383,9 +429,9 @@ def compare_snapshots(
             len(asp) >= MIN_TRACE_SAMPLE_FOR_REGRESS
             and len(bsp) >= MIN_TRACE_SAMPLE_FOR_REGRESS
             and p95_r is not None
-            and p95_r >= trace_p95_ratio_threshold
+            and p95_r >= tr_ratio_thr
         ):
-            reasons.append(f"trace_p95_ratio:{p95_r:.2f}x>={trace_p95_ratio_threshold:.2f}x")
+            reasons.append(f"trace_p95_ratio:{p95_r:.2f}x>={tr_ratio_thr:.2f}x")
             assert p95_b is not None and p95_a is not None
             evidence.append(
                 _ev(
@@ -394,8 +440,8 @@ def compare_snapshots(
                     f"trace p95 {p95_b:.2f}ms -> {p95_a:.2f}ms ({p95_r:.2f}x)",
                 )
             )
-        if len(asp) >= MIN_TRACE_SAMPLE_FOR_REGRESS and te_d >= trace_err_delta_threshold:
-            reasons.append(f"trace_error_rate_delta:{te_d:.3f}>={trace_err_delta_threshold:.3f}")
+        if len(asp) >= MIN_TRACE_SAMPLE_FOR_REGRESS and te_d >= tr_err_thr:
+            reasons.append(f"trace_error_rate_delta:{te_d:.3f}>={tr_err_thr:.3f}")
             evidence.append(
                 _ev(
                     svc,
@@ -494,19 +540,22 @@ def compare_snapshots(
     top_l = max(facts, key=lambda f: max(f.log_err_delta, f.log_template_jsd))
     top_t = max(facts, key=lambda f: f.trace_p95_ratio or 0.0)
     if (
-        top_m.metric_exceedance_rate > exceedance_threshold
+        top_m.metric_exceedance_rate > exc_thr
         and max(top_l.log_err_delta, top_l.log_template_jsd)
-        >= max(log_err_delta_threshold, jsd_threshold)
+        >= max(log_err_delta_threshold, jsd_thr)
         and top_m.service != top_l.service
     ):
         disagreements.append(f"metrics_point_to={top_m.service} vs logs_point_to={top_l.service}")
     if (
-        top_m.metric_exceedance_rate > exceedance_threshold
-        and (top_t.trace_p95_ratio or 0.0) >= trace_p95_ratio_threshold
+        top_m.metric_exceedance_rate > exc_thr
+        and (top_t.trace_p95_ratio or 0.0) >= tr_ratio_thr
         and top_m.service != top_t.service
     ):
         disagreements.append(f"metrics_point_to={top_m.service} vs traces_point_to={top_t.service}")
 
+    for f in facts:
+        if f.reasons and not f.hard_silent and len(f.reasons) < req_signals:
+            f.regressed = False
     regressed = [f for f in facts if f.regressed]
     if not sufficient_data:
         verdict: Literal["PASS", "REGRESS", "WAIT"] = "WAIT"

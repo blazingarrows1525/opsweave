@@ -67,6 +67,35 @@ def symptoms_from_diff(diff: DiffReport) -> list[str]:
     else:
         tokens.add("sig_metric_mild")
 
+    # Dominant metric families (cpu/mem/load/latency/error/disk/network/workload)
+    fam_map = (
+        ("cpu", "sig_metric_cpu"),
+        ("mem", "sig_metric_mem"),
+        ("memory", "sig_metric_mem"),
+        ("load", "sig_metric_load"),
+        ("disk", "sig_metric_disk"),
+        ("socket", "sig_metric_socket"),
+        ("network", "sig_metric_network"),
+        ("loss", "sig_metric_network"),
+        ("latency", "sig_metric_latency"),
+        ("duration", "sig_metric_latency"),
+        ("error", "sig_metric_error"),
+        ("workload", "sig_metric_workload"),
+        ("request", "sig_metric_workload"),
+    )
+    fam_peaks: dict[str, float] = {}
+    for svc in diff.services:
+        for md in svc.metrics:
+            if md.max_robust_z < 2.5 and md.exceedance_rate < 0.2:
+                continue
+            mlow = md.metric.lower()
+            for kw, tok in fam_map:
+                if kw in mlow:
+                    fam_peaks[tok] = max(fam_peaks.get(tok, 0.0), md.max_robust_z)
+                    break
+    for tok, _val in sorted(fam_peaks.items(), key=lambda kv: -kv[1])[:2]:
+        tokens.add(tok)
+
     if "logs" in diff.modalities_present:
         jsd = max(s.log_template_jsd for s in diff.services)
         err_d = max(s.log_err_delta for s in diff.services)
