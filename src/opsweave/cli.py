@@ -12,6 +12,11 @@ from pathlib import Path
 
 from opsweave.agents.workflow import build_investigation_graph
 from opsweave.api.attribution import render_investigation_markdown
+from opsweave.calibrate.local import (
+    calibrate_from_healthy_pairs,
+    load_calibration,
+    save_calibration,
+)
 from opsweave.connectors.clients import fetch_live_snapshot, parse_timestamp_s
 from opsweave.connectors.config import load_connector_config
 from opsweave.connectors.loaders import load_snapshot_from_files, split_snapshot_at
@@ -20,6 +25,11 @@ from opsweave.doctor.auditor import audit_snapshot, render_doctor_markdown
 from opsweave.ingestion.generic.adapter import build_signal_input_from_files
 from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
 from opsweave.mcp.server import serve_stdio
+from opsweave.memory.store import (
+    find_similar_incidents,
+    save_memory_record,
+    symptoms_from_diff,
+)
 from opsweave.retrieval.hybrid import build_runbook_index
 from opsweave.retrieval.postmortems import ingest_postmortem_markdown
 from opsweave.verify.checker import render_verify_markdown, verify_draft_against_snapshots
@@ -217,7 +227,15 @@ def _cmd_diff(args: argparse.Namespace) -> int:
 
     before, after = _load_cli_pair(args)
     assert isinstance(before, TelemetrySnapshot) and isinstance(after, TelemetrySnapshot)
-    rep = compare_snapshots(before, after, strict_baseline=bool(args.strict_baseline))
+    cal = load_calibration(Path(args.calibration)) if args.calibration else None
+    rep = compare_snapshots(
+        before,
+        after,
+        strict_baseline=bool(args.strict_baseline),
+        exceedance_threshold=cal.exceedance_threshold if cal else 0.41203703703703703,
+        log_err_delta_threshold=cal.log_err_delta_threshold if cal else 0.05,
+        trace_p95_ratio_threshold=cal.trace_p95_ratio_threshold if cal else 1.5,
+    )
     rendered = (
         json.dumps(rep.model_dump(), indent=2) + "\n"
         if args.format == "json"
@@ -300,6 +318,53 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     return rep.exit_code
 
 
+def _cmd_remember(args: argparse.Namespace) -> int:
+    from opsweave.connectors.snapshot import TelemetrySnapshot
+
+    before, after = _load_cli_pair(args)
+    assert isinstance(before, TelemetrySnapshot) and isinstance(after, TelemetrySnapshot)
+    rep = compare_snapshots(before, after)
+    syms = symptoms_from_diff(rep)
+    rec = save_memory_record(
+        Path(args.memory_dir),
+        incident_id=args.incident_id,
+        symptoms=syms,
+        summary=args.summary,
+        fault_label=args.fault_label,
+        fix_ref=args.fix_ref,
+        service_role=args.service_role,
+    )
+    print(json.dumps(rec.model_dump(), indent=2))
+    return 0
+
+
+def _cmd_similar(args: argparse.Namespace) -> int:
+    from opsweave.connectors.snapshot import TelemetrySnapshot
+
+    before, after = _load_cli_pair(args)
+    assert isinstance(before, TelemetrySnapshot) and isinstance(after, TelemetrySnapshot)
+    syms = symptoms_from_diff(compare_snapshots(before, after))
+    rep = find_similar_incidents(Path(args.memory_dir), syms, top_k=int(args.top_k))
+    print(json.dumps(rep.model_dump(), indent=2))
+    return 0
+
+
+def _cmd_calibrate(args: argparse.Namespace) -> int:
+    pairs = []
+    for raw_path in args.healthy_metrics:
+        snap = load_snapshot_from_files(system_id=args.system_id, metrics_path=Path(raw_path))
+        b, a, _ = split_snapshot_at(snap)
+        pairs.append((b, a))
+    bundle = calibrate_from_healthy_pairs(
+        pairs,
+        alpha=float(args.alpha),
+        dataset_source=",".join(Path(p).name for p in args.healthy_metrics),
+    )
+    save_calibration(bundle, Path(args.out))
+    print(json.dumps(bundle.model_dump(), indent=2))
+    return 0
+
+
 def _cmd_connect_check(args: argparse.Namespace) -> int:
     cfg = load_connector_config(
         config_path=Path(args.config) if args.config else None,
@@ -373,6 +438,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     _add_snapshot_args(p_diff)
     p_diff.add_argument("--strict-baseline", action="store_true")
+    p_diff.add_argument("--calibration", default=None)
     p_diff.add_argument("--format", choices=("markdown", "json"), default="markdown")
     p_diff.add_argument("--out", default=None)
 
@@ -405,6 +471,35 @@ def main(argv: list[str] | None = None) -> None:
     p_doc.add_argument("--end", default=None)
     p_doc.add_argument("--format", choices=("markdown", "json"), default="markdown")
     p_doc.add_argument("--out", default=None)
+
+    p_rem = sub.add_parser(
+        "remember",
+        help="Save a redacted Markdown symptom fingerprint of an incident (zero vector DB).",
+    )
+    p_rem.add_argument("--incident-id", required=True)
+    p_rem.add_argument("--summary", required=True)
+    p_rem.add_argument("--fault-label", default="")
+    p_rem.add_argument("--fix-ref", default="")
+    p_rem.add_argument("--service-role", default="")
+    p_rem.add_argument("--memory-dir", default="incidents")
+    _add_snapshot_args(p_rem)
+
+    p_sim = sub.add_parser(
+        "similar",
+        help="Find past incidents matching by multimodal symptom signature.",
+    )
+    p_sim.add_argument("--memory-dir", default="incidents")
+    p_sim.add_argument("--top-k", type=int, default=5)
+    _add_snapshot_args(p_sim)
+
+    p_cal = sub.add_parser(
+        "calibrate",
+        help="Fit zero-torch healthy noise-floor thresholds from your own healthy windows.",
+    )
+    p_cal.add_argument("--healthy-metrics", nargs="+", required=True)
+    p_cal.add_argument("--system-id", default="app")
+    p_cal.add_argument("--alpha", type=float, default=0.05)
+    p_cal.add_argument("--out", default=".opsweave/calibration.json")
 
     p_cc = sub.add_parser(
         "connect-check",
@@ -513,6 +608,12 @@ def main(argv: list[str] | None = None) -> None:
         )
         raise SystemExit(0)
 
+    if args.command == "remember":
+        sys.exit(_cmd_remember(args))
+    if args.command == "similar":
+        sys.exit(_cmd_similar(args))
+    if args.command == "calibrate":
+        sys.exit(_cmd_calibrate(args))
     if args.command == "doctor":
         sys.exit(_cmd_doctor(args))
     if args.command == "verify":

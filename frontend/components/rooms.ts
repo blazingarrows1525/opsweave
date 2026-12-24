@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-/** The nine pages of the app, in the order of the sidebar. Shared by the landing page and the app shell. */
+/** The ten pages of the app, in the order of the sidebar. Shared by the landing page and the app shell. */
 export interface Room {
   href: string;
   title: string;
@@ -12,6 +12,7 @@ export interface Room {
 
 export const ROOMS: Room[] = [
   { href: "/command", title: "Command Centre", line: "See what is going on and what to look at first.", photo: "discover" },
+  { href: "/workbench", title: "Evidence Gate", line: "Check a draft report against telemetry, diff a rollout, or copy CLI and MCP commands.", photo: "noirlab-mixed" },
   { href: "/topology", title: "Service Topology", line: "Walk around the services of an incident and open the ones that failed.", photo: "fibre-spin" },
   { href: "/telemetry", title: "Telemetry Explorer", line: "Compare what the metrics, logs and traces of one incident show.", photo: "noirlab-blue" },
   { href: "/incidents", title: "Incident Explorer", line: "Browse recorded incidents from the RCAEval benchmark.", photo: "noirlab-drives" },

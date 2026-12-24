@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 const ROUTES = [
   "/",
   "/command",
+  "/workbench",
   "/incidents",
   "/investigations/demo-quickstart_csv",
   "/topology",
@@ -85,7 +86,7 @@ test("the menu leads to every page on this screen size", async ({ page, isMobile
   if (isMobile) await page.getByRole("button", { name: "Open the menu" }).click();
   const nav = page.getByRole("navigation", { name: "Primary" });
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole("link")).toHaveCount(9);
+  await expect(nav.getByRole("link")).toHaveCount(10);
   expect(await seriousAxeIssues(page)).toEqual([]);
   await nav.getByRole("link", { name: "Settings" }).click();
   await expect(page).toHaveURL(/\/settings$/);
@@ -234,5 +235,18 @@ test("every experiment in the Evaluation Studio opens to its numbers", async ({ 
     await expect(drawer).not.toContainText(/undefined|NaN|Infinity|could not be loaded/);
   }
   expect(await sidewaysOverflow(page), "an open table makes the page scroll sideways").toBeLessThanOrEqual(1);
+  expect(await seriousAxeIssues(page)).toEqual([]);
+});
+
+test("Evidence Gate checks a draft report interactively", async ({ page }) => {
+  await page.goto("/workbench", { waitUntil: "networkidle" });
+  const main = page.locator("main");
+  await expect(main).toContainText("BLOCKED");
+  await expect(main).toContainText("NUMERIC_CONTRADICTION");
+  await expect(main).toContainText("CAUSAL_OVERCLAIM");
+  await main.getByRole("button", { name: "Diff a rollout" }).click();
+  await expect(main).toContainText("REGRESS");
+  await main.getByRole("button", { name: "CLI and MCP" }).click();
+  await expect(main).toContainText("opsweave_verify_report");
   expect(await seriousAxeIssues(page)).toEqual([]);
 });

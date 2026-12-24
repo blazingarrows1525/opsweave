@@ -110,6 +110,9 @@ function Arrival() {
           <Link href="/command" className={css.key}>
             Open the app
           </Link>
+          <Link href="/workbench" className={css.quiet}>
+            Try the Evidence Gate
+          </Link>
           <a
             href="#symptom"
             className={css.quiet}
