@@ -15,10 +15,15 @@ test.beforeEach(({ isMobile }) => {
   test.setTimeout(120_000);
 });
 
-/** Errors and shader warnings, but not the browser's remarks about how slow all this is. */
+/**
+ * Errors and shader warnings, but not the browser's remarks about how slow all this is. About one
+ * run in ten also reports a "blit feedback loop". The scenes never copy between framebuffers (counted:
+ * 0 calls in a run with the error), the browser does when it smooths the edges of the canvas.
+ */
+const NOT_OURS = /GPU stall|swiftshader|was preloaded|glBlitFramebuffer: Blit feedback loop/i;
 function collectProblems(page: Page): string[] {
   const problems: string[] = [];
-  page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/GPU stall|swiftshader|was preloaded/i.test(m.text()) && problems.push(m.text()));
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && !NOT_OURS.test(m.text()) && problems.push(m.text()));
   page.on("pageerror", (e) => problems.push(e.message));
   return problems;
 }

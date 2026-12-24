@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { Mark } from "@/components/mark";
 import { ROOMS, type Room } from "@/components/rooms";
 import { RackMotion } from "./motion";
@@ -82,44 +82,47 @@ export function Rack({ current, collapsed = false, tools, children, onPeek, onGo
         {tools}
         <nav aria-label="Primary" className={css.nav}>
           <ul ref={list} className={css.blades}>
-            {ROOMS.map((room) => {
+            {ROOMS.map((room, i) => {
               const on = room.href === href;
               const peek = (e: React.SyntheticEvent<HTMLElement>) => onPeek?.(on ? null : room, e.currentTarget.getBoundingClientRect());
               return (
-                <li key={room.href} className={css.slot} data-href={room.href} data-on={on || undefined}>
-                  <Link
-                    href={room.href}
-                    prefetch={false} // a page loads when you reach for its blade, not all nine at once
-                    className={css.blade}
-                    aria-current={on ? "page" : undefined}
-                    onClick={() => {
-                      onPeek?.(null);
-                      onGo?.();
-                    }}
-                    onPointerEnter={(e) => {
-                      router.prefetch(room.href);
-                      if (e.pointerType !== "touch") peek(e);
-                    }}
-                    onFocus={(e) => {
-                      router.prefetch(room.href);
-                      if (e.currentTarget.matches(":focus-visible")) peek(e);
-                    }}
-                    onBlur={() => onPeek?.(null)}
-                  >
-                    <span className={css.body}>
-                      <i className={css.top} />
-                      <i className={css.bottom} />
-                      <i className={css.left} />
-                      <i className={css.right} />
-                      <span className={css.front}>
-                        <img src={`/photos/${room.photo}-card.webp`} alt="" loading="lazy" width={640} height={420} />
-                        <span className={css.name}>{room.title}</span>
-                        <i className={css.led} />
-                        <i className={css.port} />
+                <Fragment key={room.href}>
+                  {room.tests && !ROOMS[i - 1].tests && <li className={css.part}>How it was tested</li>}
+                  <li className={css.slot} data-href={room.href} data-on={on || undefined}>
+                    <Link
+                      href={room.href}
+                      prefetch={false} // a page loads when you reach for its blade, not all of them at once
+                      className={css.blade}
+                      aria-current={on ? "page" : undefined}
+                      onClick={() => {
+                        onPeek?.(null);
+                        onGo?.();
+                      }}
+                      onPointerEnter={(e) => {
+                        router.prefetch(room.href);
+                        if (e.pointerType !== "touch") peek(e);
+                      }}
+                      onFocus={(e) => {
+                        router.prefetch(room.href);
+                        if (e.currentTarget.matches(":focus-visible")) peek(e);
+                      }}
+                      onBlur={() => onPeek?.(null)}
+                    >
+                      <span className={css.body}>
+                        <i className={css.top} />
+                        <i className={css.bottom} />
+                        <i className={css.left} />
+                        <i className={css.right} />
+                        <span className={css.front}>
+                          <img src={`/photos/${room.photo}-card.webp`} alt="" loading="lazy" width={640} height={420} />
+                          <span className={css.name}>{room.title}</span>
+                          <i className={css.led} />
+                          <i className={css.port} />
+                        </span>
                       </span>
-                    </span>
-                  </Link>
-                </li>
+                    </Link>
+                  </li>
+                </Fragment>
               );
             })}
           </ul>

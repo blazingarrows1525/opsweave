@@ -13,6 +13,16 @@ All notable releases of **OpsWeave** are documented here.
 - **Git-native symptom memory (`opsweave remember` / `similar`) & zero-`torch` local self-calibration (`opsweave calibrate`):** plain Markdown + YAML frontmatter incident fingerprints matched by IDF-weighted Jaccard symptom overlap (ignoring service names per `E7c`), plus conformal finite-sample healthy-window threshold calibration usable via `opsweave diff --calibration` (`feat/m34-reshape-memory-calibrate-ui`).
 - **Read-only API parity & `/workbench` UI:** additive `POST /api/v1/diff`, `POST /api/v1/verify`, and `POST /api/v1/doctor` endpoints (`docs/api/openapi.json` now `27` paths), plus the interactive **`/workbench` (Evidence Gate)** frontend route and architecture doc `docs/architecture/evidence_gate_reshape.md`.
 
+### Added — Evidence Gate page (M36)
+- **`/workbench` shows what the real code says.** Its five tools (check a draft, compare a release, health check, past incidents, use it yourself) read results that `scripts/export_workbench_demo.py` works out with the product's own code, instead of numbers typed into the page. With a connected backend the recordings, or a JSON file of your own, go to `POST /api/v1/verify`, `/diff` and `/doctor`.
+- **Drafts are checked while you type**, with the doubtful words marked in the text. The checker in the browser is held to `opsweave.verify.checker` by `150` drafts (`frontend/tests/e2e/verify.spec.ts`).
+- **Balanced or strict:** `POST /api/v1/diff` takes an optional `mode` (`balanced` by default) and repeats it in its answer. Until now only the command line had the strict setting. No threshold changed.
+- **The Evaluation Studio and the Model Laboratory show `exp_m35_evidence_gate_calibration_v1`,** including what did not work: looking up past incidents finds the same kind of fault first in `18.9%` of cases, where a random pick would in `16.7%`, and among the first three in `30.0%`, where three random picks would in `42.3%`.
+- The menu lists the daily tools first and the test records under "How it was tested".
+
+### Fixed
+- The Evaluation Studio said that a search for similar incidents by service name "never" finds the same fault. That test leaves such incidents out, so it could not. The page now gives the random baseline instead (`36.3%` against `45.6%` for symptoms, `phase7_8_eval_v1`).
+
 ## [0.6.0] — 2026-12-25
 
 > Backend and frontend share this version.
