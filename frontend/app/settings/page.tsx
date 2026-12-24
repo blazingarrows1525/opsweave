@@ -2,19 +2,22 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, ShieldCheck, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AtmosphereBanner, SpotlightCard } from "@/components/motion-ui";
 import { apiFetch, getSessionConfig, isStaticSnapshotMode, setSessionConfig } from "@/lib/api";
 import type { SystemStatus } from "@/types/api";
 
 export default function SettingsPage() {
   const qc = useQueryClient();
-  const initial = getSessionConfig();
-  const [baseUrl, setBaseUrl] = useState(initial.baseUrl);
+  const [baseUrl, setBaseUrl] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [msg, setMsg] = useState("");
   const [olderDays, setOlderDays] = useState(30);
-  const staticMode = isStaticSnapshotMode();
+  const [staticMode, setStaticMode] = useState(false);
+  useEffect(() => {
+    setBaseUrl(getSessionConfig().baseUrl);
+    setStaticMode(isStaticSnapshotMode());
+  }, []);
 
   const statusQ = useQuery({
     queryKey: ["system-status"],
