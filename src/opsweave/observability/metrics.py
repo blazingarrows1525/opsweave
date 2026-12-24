@@ -1,7 +1,7 @@
 """Prometheus metrics for the OpsWeave API and investigation workflow (Section 16.1).
 
-Labels are limited to route templates, methods, statuses and node names, so incident IDs,
-service names and other telemetry content never become label values.
+Labels are limited to route templates, methods, statuses, outcomes, reasons and node names,
+so incident IDs, service names and other telemetry content never become label values.
 """
 
 from __future__ import annotations
@@ -53,6 +53,23 @@ class AppMetrics:
         self.pending_reviews = Gauge(
             "opsweave_pending_reviews",
             "Investigations paused for analyst review.",
+            registry=self.registry,
+        )
+        self.postmortem_ingests = Counter(
+            "opsweave_postmortem_ingests_total",
+            "Postmortem ingestion attempts by outcome (indexed or quarantined).",
+            ["outcome"],
+            registry=self.registry,
+        )
+        self.advisory_disagreements = Counter(
+            "opsweave_advisory_disagreements_total",
+            "Completed investigations emitting an ADR-0012 advisory disagreement warning.",
+            registry=self.registry,
+        )
+        self.webhook_rejections = Counter(
+            "opsweave_webhook_rejections_total",
+            "Alertmanager webhook requests rejected by HMAC signature verification.",
+            ["reason"],
             registry=self.registry,
         )
 
