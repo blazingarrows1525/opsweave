@@ -36,4 +36,53 @@ Also note: if `min_top_score` is explicitly passed by an API caller, it is respe
 
 ## Results
 
-_Pending evaluation._
+Output JSON: `experiments/evaluation/m23_upload_scorer_v1/results.json` (protocol fixed at commit `2628ddb`). Gate thresholds remained strictly unchanged (`min_top_score`: `0.590887` core / `0.35` formula, `quiet_calibrated_min_top_score`: `0.746517`).
+
+### External accuracy (`OpenRCA 2.0`, `n=437`, zero-shot)
+
+| Scorer | Acc@1 [95% CI] | Acc@3 | MRR |
+|---|---:|---:|---:|
+| `generic_unsupervised_multimodal_v1` | `0.3593` [0.3157, 0.4053] | `0.5789` | `0.5022` |
+| `m5_core_no_torch_v3` | **`0.5263`** [0.4795, 0.5727] | `0.6476` | `0.6165` |
+
+Paired difference: `+0.1670` [0.1236, 0.2105] (`92` newly right, `19` newly wrong).
+
+### `RCAEval` sanity (`m5_core_no_torch_v3`, zero `torch`)
+
+| Set | n | Acc@1 [95% CI] | Acc@3 | MRR |
+|---|---:|---:|---:|---:|
+| `RE2` 5-fold event-grouped OOF | 270 | `0.9296` [0.8927, 0.9545] | `0.9889` | `0.9576` |
+| `RE3` zero-shot | 90 | **`0.6778`** [0.5757, 0.7653] | `0.9667` | `0.8165` |
+
+Dropping the `torch` listwise neural component hurts `RE3` zero-shot sharply (`0.8222` in `M5E_v3` -> `0.6778` in `m5_core_no_torch_v3`).
+
+### Healthy-window false-alarm rates (unchanged thresholds)
+
+| Evaluation | n | `generic_unsupervised_multimodal_v1` | `m5_core_no_torch_v3` |
+|---|---:|---:|---:|
+| `RE2` healthy (6-min base, M21) | 270 | — | `10/270` (`0.0370` [0.0202, 0.0668]) |
+| `RE3` healthy (6-min base, M21) | 90 | — | `4/90` (`0.0444` [0.0174, 0.1088]) |
+| `OpenRCA 2.0` healthy (2.5-min base) | 437 | `345/437` (`0.7895`, M21) | `26/437` (`0.0595` [0.0409, 0.0857]) |
+| **`RCAEval` healthy, 10-min base (all)** | **360** | **`14/360` (`0.0389` [0.0233, 0.0642])** | — |
+| `RCAEval` healthy, 10-min base (paired) | 60 | `0/60` (`0.0000` [0.0000, 0.0602]) | `0/60` (`0.0000` [0.0000, 0.0602]) |
+
+Per-suite `10-min`-baseline false alarms for `generic_unsupervised_multimodal_v1`: `RE2-OB` `0/90`, `RE2-SS` `2/90`, `RE2-TT` `8/90`, `RE3-OB` `0/30`, `RE3-SS` `0/30`, `RE3-TT` `4/30`.
+`m5_core_no_torch_v3` gate coverage / `Acc@1|answered`: `RE2` `0.8519` / `0.9913`, `RE3` `0.5111` / `0.6739`, `OpenRCA 2.0` `0.5950` / `0.6231`.
+Per-upload extraction time for `m5_core_no_torch_v3`: median `4.981 s`, max `38.582 s`.
+Tiny `examples/quickstart_incident` sanity check (formula): top candidate `shop:payment`, score `1.0`, `score_is_probability=False`.
+
+### Adoption decision
+
+| Rule | Result | Detail |
+|---|---|---|
+| 1. OpenRCA 2.0 beats formula (CI excludes 0) | **PASS** | `+0.1670` [0.1236, 0.2105] |
+| 2. 10-min healthy FA strictly lower (`<= 0.10`) & `orca_healthy <= 0.15` | **FAIL** | Tied at `0/60` vs `0/60` on the paired subset (`orca_healthy` `0.0595` passed) |
+| 3. `RE2 >= 0.85`, `RE3 >= 0.75`, healthy FA `<= 0.06` | **FAIL** | `RE2` `0.9296`, `RE3` `0.6778` (`< 0.75`); healthy FA passed (`0.0370`, `0.0444`) |
+
+**Keep `generic_unsupervised_multimodal_v1` as the default lean-core upload scorer** — justified for now because: (1) on real `10-min`-baseline healthy recordings its false-alarm rate is `3.89%` (`14/360`, `0/60` paired), showing that the `78.95%` rate on OpenRCA 2.0 was heavily driven by short `2.5-min` baselines rather than solely the formula; (2) dropping `torch` degrades `RE3` zero-shot from `0.8222` to `0.6778`; and (3) Drain3 + full feature extraction adds `5–39 s` per upload. Caveat: short-baseline uploads (`< 10 min`) still face high false-alarm risk under the formula; a future opt-in trained upload mode (with `torch` or a non-neural ranker validated on `RE3`) plus a baseline-length warning is warranted.
+
+## Commands
+
+```powershell
+.\.venv\Scripts\python.exe scripts\evaluate_m23_upload_scorer.py
+```
