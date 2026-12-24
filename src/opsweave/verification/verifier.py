@@ -22,6 +22,20 @@ HEALTHY_EXCEEDANCE_THRESHOLD = 0.41203703703703703
 # Matches pooled RE2+RE3 (n=323) to 4 decimals and cuts RE3 zero-shot FA 12.2% -> 4.4%.
 QUIET_CALIBRATED_MIN_TOP_SCORE = 0.746517
 
+# Model-aware global min_top_score companion for M5C_tri_blend_oof_v2_jsd_min10 (ADR-0013).
+# Used strictly AS A DUAL GATE alongside QUIET_CALIBRATED_MIN_TOP_SCORE=0.746517 (Rule A):
+#   PL_RE2=1.11% (3/270), PL_RE3=3.33% (3/90), RE2 Acc@1|ans=0.9832, RE3 Acc@1|ans=0.9167.
+# Do NOT replace QUIET_CALIBRATED_MIN_TOP_SCORE with 0.4693 (raises PL_RE3 to 13.33%).
+TRI_BLEND_MIN_TOP_SCORE = 0.4693
+
+
+def recommended_min_top_score_for_model(model_id: str | None) -> float:
+    """Return global ``min_top_score`` calibrated for ``model_id`` under the dual gate."""
+    if model_id and model_id.startswith("M5C_tri_blend_oof_v2"):
+        return TRI_BLEND_MIN_TOP_SCORE
+    return 0.35
+
+
 # Standalone numbers only: skips digits inside names such as "db-cluster-99" or "p95".
 _NUMBER = re.compile(r"(?<![\w.\-])-?\d+(?:\.\d+)?")
 
