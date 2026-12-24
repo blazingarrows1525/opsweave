@@ -93,3 +93,43 @@ def add_silence_features(
         out[cols[1]] = e_arr
         out[cols[2]] = z_arr
     return out
+
+
+MIN_DEAD_NORM_SPANS = 50.0
+MIN_DEAD_PEER_SURVIVAL = 0.25
+MIN_DEAD_EXPECTED_SPANS = 20.0
+MAX_DEAD_ALIVE_RATIO = 0.02
+
+
+def detect_hard_silent_service(
+    service_ids: list[str],
+    norm_spans: np.ndarray,
+    fault_spans: np.ndarray,
+    *,
+    min_norm_spans: float = MIN_DEAD_NORM_SPANS,
+    min_peer_survival: float = MIN_DEAD_PEER_SURVIVAL,
+    min_expected_spans: float = MIN_DEAD_EXPECTED_SPANS,
+    max_alive_ratio: float = MAX_DEAD_ALIVE_RATIO,
+    min_active_norm: float = float(MIN_SILENCE_NORM_COUNT),
+) -> str | None:
+    """Return the unique service that suffered a >=98% span disappearance while peers stayed alive.
+
+    Returns ``None`` if peers collapsed (``r_med < min_peer_survival``), fewer than 2 active
+    services exist, or 0 / >=2 services match (Milestone 25).
+    """
+    n = np.maximum(0.0, np.nan_to_num(np.asarray(norm_spans, dtype="float64"), nan=0.0))
+    f = np.maximum(0.0, np.nan_to_num(np.asarray(fault_spans, dtype="float64"), nan=0.0))
+    active = n >= min_active_norm
+    if int(active.sum()) < 2:
+        return None
+    r_med = float(np.median(f[active] / n[active]))
+    if r_med < min_peer_survival:
+        return None
+    expected = n * r_med
+    silent = (
+        (n >= min_norm_spans) & (expected >= min_expected_spans) & (f <= max_alive_ratio * expected)
+    )
+    hits = np.flatnonzero(silent)
+    if len(hits) != 1:
+        return None
+    return str(service_ids[int(hits[0])])

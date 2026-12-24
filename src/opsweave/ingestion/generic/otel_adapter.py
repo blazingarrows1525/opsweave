@@ -30,6 +30,7 @@ def parse_prometheus_query_range(
     alert_time: float | None = None,
     system_id: str = "otel",
     exceedance: dict[str, tuple[int, int]] | None = None,
+    meta: dict[str, float] | None = None,
 ) -> dict[str, tuple[float, float]]:
     """Parse Prometheus HTTP ``/api/v1/query_range`` JSON into per-service (CUSUM, EWMA).
 
@@ -56,6 +57,10 @@ def parse_prometheus_query_range(
         ts_arr, v_arr = ts_arr[order], v_arr[order]
         base_len = int(np.sum(ts_arr < alert_time)) if alert_time is not None else len(v_arr) // 2
         c_max, e_max = _service_cusum(v_arr, base_len)
+        if meta is not None and base_len >= 2:
+            span = max(0.0, float(ts_arr[base_len - 1] - ts_arr[0]))
+            prev = meta.get("baseline_duration_s")
+            meta["baseline_duration_s"] = span if prev is None else max(prev, span)
         if exceedance is not None:
             merge_exceedance(exceedance, svc_id, v_arr, base_len)
         prev_c, prev_e = out.get(svc_id, (0.0, 0.0))
@@ -186,9 +191,14 @@ def build_signal_input_from_otlp(
 ) -> dict[str, Any]:
     """Combine Prometheus query_range JSON + OTLP resourceSpans + resourceLogs."""
     exceedance: dict[str, tuple[int, int]] = {}
+    prom_meta: dict[str, float] = {}
     sm = (
         parse_prometheus_query_range(
-            prom_path, alert_time=alert_time, system_id=system_id, exceedance=exceedance
+            prom_path,
+            alert_time=alert_time,
+            system_id=system_id,
+            exceedance=exceedance,
+            meta=prom_meta,
         )
         if prom_path and prom_path.exists()
         else {}
@@ -231,6 +241,7 @@ def build_signal_input_from_otlp(
         "available_modalities": mods,
         "ranked_candidates": ranked,
         "incident_exceedance": max_exceedance(exceedance),
+        "baseline_duration_s": prom_meta.get("baseline_duration_s"),
         "metrics": {
             "available": bool(sm),
             "top_services": [

@@ -11,6 +11,7 @@ from opsweave.common.silence import (
     TRACE_SILENCE_COLS,
     add_silence_features,
     compute_silence_arrays,
+    detect_hard_silent_service,
 )
 from opsweave.fusion.multimodal_runner import _feature_groups
 from opsweave.logs.analyzer import analyze_case_logs
@@ -95,3 +96,16 @@ def test_analyzers_emit_silence_columns() -> None:
         all_candidate_service_ids=["t:a", "t:b"],
     )
     assert set(TRACE_SILENCE_COLS) <= set(tres.service_features.columns)
+
+
+def test_detect_hard_silent_service_requires_unique_alive_peers() -> None:
+    svcs = ["a", "b", "c", "d"]
+    norm = np.array([200, 200, 200, 20], dtype="float64")
+    # Service b disappears completely while peers stay at 80%
+    assert detect_hard_silent_service(svcs, norm, np.array([160, 0, 160, 16])) == "b"
+    # Two services disappear -> cascading outage, return None
+    assert detect_hard_silent_service(svcs, norm, np.array([0, 0, 160, 16])) is None
+    # Cluster collapses (r_med < 0.25) -> return None
+    assert detect_hard_silent_service(svcs, norm, np.array([10, 0, 10, 0])) is None
+    # Low-baseline service vanishes -> ignored (norm < 50)
+    assert detect_hard_silent_service(svcs, norm, np.array([180, 180, 180, 0])) is None
