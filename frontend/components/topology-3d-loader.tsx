@@ -27,6 +27,7 @@ export function Topology3DLoader(props: {
   presetSeq?: number;
   showLabels?: boolean;
   selectedService?: string | null;
+  replayProgress?: number;
   onSelectService?: (serviceId: string | null) => void;
   ariaLabel?: string;
 }) {

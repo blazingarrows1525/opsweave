@@ -176,6 +176,7 @@ export function Topology3D({
   presetSeq = 0,
   showLabels = true,
   selectedService = null,
+  replayProgress = 1,
   onSelectService,
   ariaLabel = "Interactive 3D microservice call topology (non-causal)",
 }: {
@@ -187,6 +188,7 @@ export function Topology3D({
   presetSeq?: number;
   showLabels?: boolean;
   selectedService?: string | null;
+  replayProgress?: number;
   onSelectService?: (serviceId: string | null) => void;
   ariaLabel?: string;
 }) {
@@ -197,8 +199,10 @@ export function Topology3D({
   const layout = useMemo(() => buildLayout(edges, candidates), [edges, candidates]);
   const selectedRef = useRef<string | null>(selectedService);
   const autoRotateRef = useRef<boolean>(autoRotate);
+  const replayRef = useRef<number>(replayProgress);
   selectedRef.current = selectedService;
   autoRotateRef.current = autoRotate;
+  replayRef.current = replayProgress;
 
   // Respond to camera preset changes smoothly
   useEffect(() => {
@@ -278,6 +282,44 @@ export function Topology3D({
     scene.add(rimLight);
 
     const disposables: Array<{ dispose: () => void }> = [];
+
+    // Holographic floor plane beneath the Data tier for strong spatial depth
+    const floorGeo = new THREE.PlaneGeometry(24, 24, 48, 48);
+    const floorMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uHeat: { value: 0.6 } },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uHeat;
+        varying vec2 vUv;
+        void main() {
+          vec2 g = vUv * 20.0;
+          vec2 grid = abs(fract(g - 0.5) - 0.5);
+          float lx = 1.0 - smoothstep(0.0, 0.045, grid.x);
+          float ly = 1.0 - smoothstep(0.0, 0.045, grid.y);
+          float line = max(lx, ly);
+          float dist = length(vUv - 0.5) * 2.0;
+          float fade = smoothstep(1.0, 0.15, dist);
+          float ring = exp(-pow(dist - fract(uTime * 0.28), 2.0) * 32.0);
+          vec3 col = mix(vec3(0.18, 0.72, 1.0), vec3(0.98, 0.44, 0.52), ring * uHeat * 0.7);
+          gl_FragColor = vec4(col, (line * 0.28 + ring * 0.24) * fade);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -3.45;
+    scene.add(floor);
+    disposables.push(floorGeo, floorMat);
 
     // Tier reference orbital rings (Edge / Core / Data)
     [
@@ -531,6 +573,10 @@ export function Topology3D({
     const animate = () => {
       raf = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
+      const rp = Math.max(0, Math.min(1, replayRef.current));
+      const heat = Math.max(0, Math.min(1, (rp - 0.2) / 0.65));
+      floorMat.uniforms.uTime.value = t;
+      floorMat.uniforms.uHeat.value = heat;
       controls.autoRotate = autoRotateRef.current && !reducedMotion;
 
       // Smooth camera preset transition
@@ -560,18 +606,18 @@ export function Topology3D({
         entry.core.rotation.y = t * 0.45;
         entry.halo.rotation.z = t * 0.7;
         entry.mat.emissiveIntensity =
-          sel === id ? 1.35 : id === topSvc ? 0.8 + Math.sin(t * 3.2) * 0.25 : 0.42;
+          sel === id ? 1.45 : id === topSvc ? 0.35 + heat * (0.95 + Math.sin(t * (2.2 + heat * 2.5)) * 0.35) : 0.42;
       });
 
       if (!reducedMotion) {
         for (const p of pulses) {
-          const u = (t * p.speed + p.offset) % 1;
+          const u = (t * p.speed * (0.45 + heat * 0.95) + p.offset) % 1;
           p.curve.getPointAt(u, p.mesh.position);
         }
         for (const br of blastRings) {
-          const ph = (t * 0.55 + br.phase) % 1;
-          br.mesh.scale.setScalar(1 + ph * 2.1);
-          (br.mesh.material as THREE.MeshBasicMaterial).opacity = (1 - ph) * 0.65;
+          const ph = (t * (0.4 + heat * 0.45) + br.phase) % 1;
+          br.mesh.scale.setScalar(1 + ph * (1.2 + heat * 1.4));
+          (br.mesh.material as THREE.MeshBasicMaterial).opacity = (1 - ph) * (0.12 + heat * 0.68);
         }
       } else {
         for (const p of pulses) {
