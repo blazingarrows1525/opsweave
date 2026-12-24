@@ -3,75 +3,68 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  BookOpen,
   Cpu,
+  Layers,
   Network,
   Radar,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import { HeroScene3DLoader } from "@/components/hero-scene-3d-loader";
 import {
   AnimatedCounter,
+  PhotoStage3D,
   RevealBlock,
   SignalLink,
-  SpotlightCard,
+  Tilt3DCard,
 } from "@/components/motion-ui";
-import { Topology3DLoader } from "@/components/topology-3d-loader";
 import { StateBanner, StatusBadge } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
-import type {
-  DependencyEdge,
-  InvestigationSummary,
-  RankedCandidate,
-  SystemStatus,
-} from "@/types/api";
+import type { InvestigationSummary, SystemStatus } from "@/types/api";
 
-const PREVIEW_EDGES: DependencyEdge[] = [
-  { caller_service_id: "shop:frontend", callee_service_id: "shop:checkout", edge_semantics: "observed_call", normal_call_count: 180, faulty_call_count: 192, source_ref: "preview" },
-  { caller_service_id: "shop:frontend", callee_service_id: "shop:catalog", edge_semantics: "observed_call", normal_call_count: 420, faulty_call_count: 410, source_ref: "preview" },
-  { caller_service_id: "shop:checkout", callee_service_id: "shop:payment", edge_semantics: "observed_call", normal_call_count: 140, faulty_call_count: 158, source_ref: "preview" },
-  { caller_service_id: "shop:checkout", callee_service_id: "shop:cart", edge_semantics: "observed_call", normal_call_count: 165, faulty_call_count: 170, source_ref: "preview" },
-  { caller_service_id: "shop:cart", callee_service_id: "shop:redis", edge_semantics: "observed_call", normal_call_count: 310, faulty_call_count: 298, source_ref: "preview" },
-  { caller_service_id: "shop:payment", callee_service_id: "shop:postgres", edge_semantics: "observed_call", normal_call_count: 138, faulty_call_count: 151, source_ref: "preview" },
-];
-const PREVIEW_CANDIDATES: RankedCandidate[] = [
-  { rank: 1, service_id: "shop:payment", score: 0.96, score_is_probability: true, model_id: "preview" },
-  { rank: 2, service_id: "shop:checkout", score: 0.61, score_is_probability: true, model_id: "preview" },
-  { rank: 3, service_id: "shop:frontend", score: 0.28, score_is_probability: true, model_id: "preview" },
-];
-
-const PILLARS = [
+const PIPELINE_STAGES = [
   {
-    href: "/topology",
-    title: "Spatial 3D Trace Graph",
-    kicker: "OBSERVED CALLS · IS_CAUSAL = FALSE",
-    body: "Stratified 3D WebGL call graph with ego-network isolation, animated request pulses, and self-time latency separation.",
-    image: "/images/cern-server-aisle.jpg",
-    alt: "Rows of server racks inside a large research datacenter hall",
-    icon: Network,
-  },
-  {
+    step: "01",
+    name: "Multimodal Ingest",
+    metric: "49.65M logs · 110.71M spans",
+    summary:
+      "Drain3 in-memory template mining (min_count=10 sparse-JSD masking, logs_v1.2.0), CUSUM/EWMA metric drift, and trace self-execution time subtraction isolating callees from stalled callers.",
     href: "/telemetry",
-    title: "Multimodal & Sparse-JSD Gate",
-    kicker: "ADR-0010 · ADR-0011 · ADR-0012",
-    body: "49.65M Drain3 logs, 110.71M spans, and calibrated abstention that cuts healthy false alarms to 0.56%–4.4%.",
-    image: "/images/fiber-optic.jpg",
-    alt: "Illuminated fiber optic strand glowing crimson against dark obsidian",
-    icon: Cpu,
+    accent: "text-sky-300 border-sky-400/35",
   },
   {
-    href: "/knowledge",
-    title: "Evidence-Gated RAG & Postmortems",
-    kicker: "HYBRID BM25 + TF-IDF + RRF",
-    body: "Redact-on-ingest postmortems with whole-document prompt-injection quarantine and strict line-level citations.",
-    image: "/images/ornl-summit.jpg",
-    alt: "Summit supercomputer cabinets with dark blue and emerald indicator lights",
-    icon: BookOpen,
+    step: "02",
+    name: "M5C v2 Fusion",
+    metric: "Acc@1 89.72% · RE3-TT 96.67%",
+    summary:
+      "Strictly leak-free 5-fold event-grouped RE2 OOF + zero-shot RE2→RE3 tri-blend combining LightGBM, Platt-calibrated Logistic Regression, and PyTorch CrossModalGatedMLP.",
+    href: "/models",
+    accent: "text-emerald-300 border-emerald-400/35",
+  },
+  {
+    step: "03",
+    name: "Claim Verifier & RAG",
+    metric: "15/15 fake caught · 3/3 quarantined",
+    summary:
+      "Every generated observation must resolve to exact incident evidence hashes and numerical summaries. Postmortems redact secrets before persistence and quarantine prompt-injection documents whole.",
+    href: "/evidence",
+    accent: "text-amber-300 border-amber-400/35",
+  },
+  {
+    step: "04",
+    name: "Healthy-Window Gate",
+    metric: "0.56% unsup FA · 4.4% RE2→RE3",
+    summary:
+      "ADR-0010/0011 absolute exceedance & quiet-calibrated probability gates stop OpsWeave from fabricating root causes on healthy telemetry, while ADR-0012 warns (never abstains) on cross-modality disagreement.",
+    href: "/evaluation",
+    accent: "text-violet-300 border-violet-400/35",
   },
 ];
 
 export default function CommandCentrePage() {
+  const [activeStage, setActiveStage] = useState(0);
   const statusQ = useQuery({
     queryKey: ["system-status"],
     queryFn: () => apiFetch<SystemStatus>("/api/v1/system/status"),
@@ -83,106 +76,94 @@ export default function CommandCentrePage() {
         "/api/v1/investigations?limit=10",
       ),
   });
-  const leadInvId = invQ.data?.items[0]?.investigation_id ?? "";
-  const heroTopoQ = useQuery({
-    queryKey: ["hero-topology", leadInvId],
-    queryFn: () =>
-      apiFetch<{ is_causal: boolean; edges: DependencyEdge[]; ranked_candidates: RankedCandidate[] }>(
-        `/api/v1/investigations/${leadInvId}/topology`,
-      ),
-    enabled: Boolean(leadInvId),
-  });
-
   const st = statusQ.data;
-  const hasLiveTopo = (heroTopoQ.data?.edges?.length ?? 0) > 0;
-  const heroEdges = hasLiveTopo ? heroTopoQ.data!.edges : PREVIEW_EDGES;
-  const heroCands = hasLiveTopo ? heroTopoQ.data!.ranked_candidates : PREVIEW_CANDIDATES;
+  const stage = PIPELINE_STAGES[activeStage];
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-8">
+      {/* FULL-BLEED 3D GEODESIC NEURAL OBSERVATORY HERO */}
       <RevealBlock>
-        <section className="relative overflow-hidden rounded-2xl border border-sky-400/20 ops-glass min-h-[430px] grid lg:grid-cols-12">
+        <section className="relative overflow-hidden rounded-3xl border border-sky-400/25 ops-glass min-h-[540px] lg:min-h-[580px] flex items-center">
+          {/* Deep architectural photo wash + radial obsidian vignette */}
           <img
             src="/images/ornl-summit.jpg"
-            alt="Oak Ridge Summit supercomputer rack aisle dark backdrop"
+            alt="Oak Ridge Summit supercomputer rack aisle"
             className="absolute inset-0 h-full w-full object-cover opacity-[0.14] brightness-75 contrast-125 saturate-150 pointer-events-none select-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#050810] via-[#060d1c]/88 to-[#050810]/55 pointer-events-none" />
-          <div className="absolute inset-0 ops-grid-backdrop opacity-50 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#03060d] via-[#03060d]/82 to-[#03060d]/25 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#03060d] via-transparent to-[#03060d]/45 pointer-events-none" />
 
-          <div className="relative z-10 lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-500/10 px-3 py-1 font-mono text-[11px] text-sky-200">
-                <Radar className="h-3.5 w-3.5 text-sky-300" />
-                <span>COMMAND CENTRE · 9/9 RCAEVAL SUITES · 735 CASES</span>
-              </div>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.08] text-ops-text">
-                Evidence-gated <span className="text-sky-300">spatial root-cause</span> intelligence.
-              </h1>
-              <p className="text-sm sm:text-[15px] text-ops-muted leading-relaxed max-w-xl">
-                Interactive 3D microservice call topology fused with calibrated multimodal ML,
-                hybrid runbook &amp; postmortem RAG, and claim-level verification — refusing to
-                hallucinate when telemetry is healthy or ambiguous.
-              </p>
+          {/* FULL-VIEWPORT LIVE 3D THREE.JS GEODESIC CORE & ORBITAL CONSTELLATION */}
+          <HeroScene3DLoader />
+
+          {/* HUD Corner Markers */}
+          <span aria-hidden="true" className="absolute top-4 left-4 h-5 w-5 border-t-2 border-l-2 border-sky-400/55 pointer-events-none" />
+          <span aria-hidden="true" className="absolute top-4 right-4 h-5 w-5 border-t-2 border-r-2 border-sky-400/55 pointer-events-none" />
+          <span aria-hidden="true" className="absolute bottom-4 left-4 h-5 w-5 border-b-2 border-l-2 border-sky-400/55 pointer-events-none" />
+          <span aria-hidden="true" className="absolute bottom-4 right-4 h-5 w-5 border-b-2 border-r-2 border-sky-400/55 pointer-events-none" />
+
+          {/* Foreground Confident Typography & Fingertip-Ripple Actions */}
+          <div className="relative z-10 max-w-2xl p-7 sm:p-10 lg:p-14 space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/40 bg-sky-500/12 backdrop-blur-md px-3.5 py-1 font-mono text-[11px] text-sky-200 shadow-[0_0_24px_-6px_rgba(56,189,248,0.55)]">
+              <Radar className="h-3.5 w-3.5 text-sky-300 animate-pulse" />
+              <span>SPATIAL COMMAND CENTRE · 9/9 RCAEVAL SUITES · 735 CASES</span>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-3">
-                <SignalLink href="/topology" variant="primary">
-                  <Network className="h-4 w-4" />
-                  Launch 3D Topology
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </SignalLink>
-                <SignalLink href="/incidents" variant="ghost">
-                  Explore Incidents
-                </SignalLink>
-                <SignalLink href="/evaluation" variant="ghost">
-                  Benchmarks
-                </SignalLink>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] text-ops-muted">
-                <span className="inline-flex items-center gap-1 rounded border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-200">
-                  <ShieldCheck className="h-3 w-3" /> M5C Acc@1: 89.72% (v2)
-                </span>
-                <span className="rounded border border-sky-400/30 bg-sky-500/10 px-2 py-0.5 text-sky-200">
-                  RE2→RE3 FA: 4.4%
-                </span>
-                <span className="rounded border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 text-amber-200">
-                  is_causal = false
-                </span>
-              </div>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-tight leading-[1.03] text-ops-text">
+              See failures in{" "}
+              <span className="bg-gradient-to-r from-cyan-200 via-sky-400 to-indigo-300 bg-clip-text text-transparent">
+                three dimensions.
+              </span>
+            </h1>
+
+            <p className="text-sm sm:text-base text-slate-300/90 leading-relaxed max-w-xl">
+              An evidence-gated 3D root-cause observatory fusing real distributed traces, Drain3 log
+              templates, calibrated multimodal ML, and strict abstention — refusing to hallucinate
+              when systems are healthy.
+            </p>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <SignalLink href="/topology" variant="primary">
+                <Network className="h-4 w-4" />
+                Enter 3D Topology
+                <ArrowRight className="h-4 w-4" />
+              </SignalLink>
+              <SignalLink href="/incidents" variant="ghost">
+                <Layers className="h-4 w-4 text-sky-300" />
+                Explore 735 Incidents
+              </SignalLink>
+              <SignalLink href="/evaluation" variant="ghost">
+                Benchmarks
+              </SignalLink>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-2 font-mono text-[10.5px]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-3 py-1 text-emerald-200 backdrop-blur">
+                <ShieldCheck className="h-3.5 w-3.5" /> M5C v2 Acc@1: 89.72%
+              </span>
+              <span className="rounded-full border border-sky-400/35 bg-sky-500/12 px-3 py-1 text-sky-200 backdrop-blur">
+                RE2→RE3 FA: 4.4%
+              </span>
+              <span className="rounded-full border border-amber-400/35 bg-amber-500/12 px-3 py-1 text-amber-200 backdrop-blur">
+                is_causal = false
+              </span>
             </div>
           </div>
 
-          <div className="relative z-10 lg:col-span-6 p-3 sm:p-5 flex flex-col justify-center">
-            <div className="rounded-xl border border-sky-400/20 bg-[#050810]/70 overflow-hidden shadow-[inset_0_0_48px_rgba(56,189,248,0.08)]">
-              <div className="flex items-center justify-between px-3.5 py-2 border-b border-ops-border/70 font-mono text-[10px]">
-                <span className="inline-flex items-center gap-1.5 text-sky-200">
-                  <Sparkles className="h-3 w-3 text-sky-300" />
-                  {hasLiveTopo ? `LIVE TRACE · ${leadInvId}` : "PREVIEW CONSTELLATION (NON-CAUSAL)"}
-                </span>
-                <Link href="/topology" className="text-sky-300 hover:text-sky-200 hover:underline">
-                  Full interactive →
-                </Link>
-              </div>
-              <Topology3DLoader
-                edges={heroEdges}
-                candidates={heroCands}
-                height={330}
-                autoRotate
-                showLabels={false}
-                ariaLabel="Live 3D microservice constellation preview (non-causal)"
-              />
-            </div>
-            <p className="mt-2 px-1 text-[10.5px] font-mono text-ops-muted text-right">
-              Drag to orbit · Scroll to zoom · Correlation is not causal certainty
-            </p>
+          {/* Floating Bottom-Right Live Telemetry HUD Pill */}
+          <div className="hidden lg:flex absolute bottom-6 right-7 z-10 items-center gap-3 rounded-xl border border-sky-300/30 bg-[#03060d]/78 backdrop-blur-xl px-4 py-2.5 font-mono text-[11px] shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
+            <Sparkles className="h-3.5 w-3.5 text-sky-300" />
+            <span className="text-ops-muted">RANKER:</span>
+            <span className="text-sky-200">
+              {st?.prod_ranker_version ?? "M5C_tri_blend_oof_v2_jsd_min10"}
+            </span>
           </div>
         </section>
       </RevealBlock>
 
       <StateBanner loading={statusQ.isLoading} error={statusQ.error} />
 
+      {/* 3D TILT ANIMATED KPI DECK */}
       {st && (
         <RevealBlock delay={0.08}>
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
@@ -190,7 +171,7 @@ export default function CommandCentrePage() {
               { label: "Indexed Incidents", num: st.incidents_indexed, accent: "text-sky-300" },
               { label: "Investigations", num: st.investigations_stored, accent: "text-ops-text" },
               { label: "Runbook Chunks", num: st.runbook_chunks, accent: "text-emerald-300" },
-              { label: "Postmortem Chunks", num: st.postmortem_chunks ?? 0, accent: "text-amber-300" },
+              { label: "Postmortems", num: st.postmortem_chunks ?? 0, accent: "text-amber-300" },
               { label: "Experiments", num: st.experiments_available, accent: "text-violet-300" },
               {
                 label: "Remote LLM",
@@ -198,95 +179,153 @@ export default function CommandCentrePage() {
                 accent: st.remote_llm_enabled ? "text-amber-300" : "text-emerald-300",
               },
             ].map((k) => (
-              <SpotlightCard key={k.label} className="p-4">
-                <p className="text-[10.5px] font-mono text-ops-muted uppercase tracking-wider truncate">
+              <Tilt3DCard key={k.label} maxTilt={10} className="p-4">
+                <p className="text-[10px] font-mono text-ops-muted uppercase tracking-wider truncate">
                   {k.label}
                 </p>
-                <p className={`text-2xl font-display font-semibold mt-1.5 ${k.accent}`}>
+                <p
+                  style={{ transform: "translateZ(18px)" }}
+                  className={`text-2xl font-display font-semibold mt-1.5 ${k.accent}`}
+                >
                   {"num" in k && typeof k.num === "number" ? (
                     <AnimatedCounter value={k.num} />
                   ) : (
                     k.text
                   )}
                 </p>
-              </SpotlightCard>
+              </Tilt3DCard>
             ))}
           </div>
         </RevealBlock>
       )}
 
-      {st && (
-        <RevealBlock delay={0.12}>
-          <div className="ops-glass rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
-              <span className="text-ops-muted">Active ranker:</span>
-              <span className="text-sky-200">{st.prod_ranker_version ?? "unsupervised_multimodal_blend_v2_jsd_min10"}</span>
+      {/* REAL PHOTOGRAPHY 3D FLOATING GLASS PLATES (4 vivid Wikimedia CC photos w/ scan beams) */}
+      <RevealBlock delay={0.14}>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-sky-300">
+                Interactive Spatial Modules
+              </p>
+              <h2 className="font-display text-2xl font-semibold tracking-tight mt-0.5">
+                Engineered for real distributed systems
+              </h2>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-[10.5px]">
-              <span className="rounded border border-ops-border bg-ops-panelAlt px-2 py-0.5 text-ops-muted">
-                historical={st.historical_chunks}
-              </span>
-              <span className="rounded border border-ops-border bg-ops-panelAlt px-2 py-0.5 text-ops-muted">
-                auth={st.auth_mode}
-              </span>
-              <span className="rounded border border-ops-border bg-ops-panelAlt px-2 py-0.5 text-ops-muted">
-                role={st.role}
-              </span>
-            </div>
+            <span className="font-mono text-[11px] text-ops-muted">
+              Hover any card for 3D tilt &amp; depth parallax
+            </span>
           </div>
-        </RevealBlock>
-      )}
-
-      <RevealBlock delay={0.16}>
-        <div className="grid md:grid-cols-3 gap-4">
-          {PILLARS.map((p) => {
-            const Icon = p.icon;
-            return (
-              <Link key={p.href} href={p.href} className="group block focus:outline-none">
-                <SpotlightCard className="h-full overflow-hidden flex flex-col">
-                  <div className="relative h-36 overflow-hidden border-b border-ops-border/70">
-                    <img
-                      src={p.image}
-                      alt={p.alt}
-                      className="h-full w-full object-cover brightness-75 contrast-110 transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b1120] via-[#0b1120]/40 to-transparent" />
-                    <div className="absolute top-3 left-3 h-8 w-8 rounded-lg border border-sky-400/35 bg-[#050810]/80 backdrop-blur flex items-center justify-center">
-                      <Icon className="h-4 w-4 text-sky-300" />
-                    </div>
-                  </div>
-                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <p className="font-mono text-[10px] tracking-[0.16em] text-sky-300/90 mb-1">
-                        {p.kicker}
-                      </p>
-                      <h2 className="font-display text-base font-semibold text-ops-text group-hover:text-sky-200 transition-colors">
-                        {p.title}
-                      </h2>
-                      <p className="text-xs text-ops-muted mt-1.5 leading-relaxed">{p.body}</p>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-mono text-sky-300 group-hover:translate-x-0.5 transition-transform">
-                      Open workspace <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </SpotlightCard>
-              </Link>
-            );
-          })}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <PhotoStage3D
+              href="/topology"
+              imageSrc="/images/ibm-bluegene.jpg"
+              imageAlt="IBM Blue Gene/P supercomputer racks with electric blue vertical accents"
+              kicker="3D TRACE OBSERVATORY"
+              metricBadge="IS_CAUSAL = FALSE"
+              title="Spatial Call Graph"
+              body="Orbit stratified WebGL services, scrub incident propagation timelines, and isolate ego-networks."
+              ctaLabel="Open 3D graph"
+            />
+            <PhotoStage3D
+              href="/incidents"
+              imageSrc="/images/cern-server-aisle.jpg"
+              imageAlt="CERN research datacenter server rack corridor"
+              kicker="9/9 BENCHMARK SUITES"
+              metricBadge="735 CASES"
+              title="Incident & BYO Upload"
+              body="Replay Online Boutique, Sock Shop, and Train Ticket faults or upload your own CSV/OTLP telemetry."
+              ctaLabel="Explore cases"
+            />
+            <PhotoStage3D
+              href="/telemetry"
+              imageSrc="/images/fiber-optic.jpg"
+              imageAlt="Illuminated optical fiber glowing against dark obsidian"
+              kicker="SPARSE-JSD GATE v2"
+              metricBadge="0.56% UNSUP FA"
+              title="Multimodal Alignment"
+              body="Align metric CUSUM, Drain3 template divergence, and trace self-time with LangGraph latency."
+              ctaLabel="View telemetry"
+            />
+            <PhotoStage3D
+              href="/knowledge"
+              imageSrc="/images/ornl-summit.jpg"
+              imageAlt="Oak Ridge Summit supercomputer cabinets"
+              kicker="HYBRID RAG + SECURITY"
+              metricBadge="51 CHUNKS"
+              title="Postmortem Vault"
+              body="Redact-on-ingest postmortems with whole-document prompt-injection quarantine and line provenance."
+              ctaLabel="Search vault"
+            />
+          </div>
         </div>
       </RevealBlock>
 
-      <RevealBlock delay={0.2}>
+      {/* INTERACTIVE 3D INVESTIGATION PIPELINE EXPLORER */}
+      <RevealBlock delay={0.18}>
+        <section className="space-y-4">
+          <div>
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-sky-300">
+              How OpsWeave Decides
+            </p>
+            <h2 className="font-display text-2xl font-semibold tracking-tight mt-0.5">
+              Four evidence-gated stages
+            </h2>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {PIPELINE_STAGES.map((s, idx) => {
+              const selected = idx === activeStage;
+              return (
+                <button
+                  key={s.step}
+                  type="button"
+                  onClick={() => setActiveStage(idx)}
+                  className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-2xl"
+                >
+                  <Tilt3DCard
+                    maxTilt={7}
+                    className={`p-4 h-full transition-colors ${
+                      selected ? "border-sky-300/60 bg-sky-500/10" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className={`font-mono text-xs font-semibold rounded-md border px-2 py-0.5 ${s.accent}`}>
+                        STAGE {s.step}
+                      </span>
+                      <Cpu className={`h-3.5 w-3.5 ${selected ? "text-sky-300" : "text-ops-muted"}`} />
+                    </div>
+                    <h3 className="font-display text-base font-semibold text-ops-text">{s.name}</h3>
+                    <p className="font-mono text-[10.5px] text-sky-200/90 mt-1">{s.metric}</p>
+                  </Tilt3DCard>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="ops-glass rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-sky-400/25">
+            <div className="space-y-1 max-w-3xl">
+              <p className="font-mono text-[11px] text-sky-300">
+                ACTIVE STAGE {stage.step} · {stage.name.toUpperCase()}
+              </p>
+              <p className="text-sm text-ops-text leading-relaxed">{stage.summary}</p>
+            </div>
+            <SignalLink href={stage.href} variant="ghost" className="shrink-0">
+              Inspect stage <ArrowRight className="h-3.5 w-3.5" />
+            </SignalLink>
+          </div>
+        </section>
+      </RevealBlock>
+
+      {/* RECENT INVESTIGATIONS CONSOLE */}
+      <RevealBlock delay={0.22}>
         <section className="ops-glass rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-ops-border/70 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-base font-semibold">Recent Investigations</h2>
+              <h2 className="font-display text-lg font-semibold">Recent Investigations</h2>
               <p className="text-xs text-ops-muted">
                 Persisted LangGraph reports with verified evidence provenance.
               </p>
             </div>
-            <span className="text-xs text-ops-muted font-mono rounded-full border border-ops-border bg-ops-panel px-2.5 py-0.5">
+            <span className="text-xs text-sky-200 font-mono rounded-full border border-sky-400/35 bg-sky-500/10 px-3 py-0.5">
               {invQ.data ? `${invQ.data.total} total` : "—"}
             </span>
           </div>
@@ -318,7 +357,7 @@ export default function CommandCentrePage() {
                       return (
                         <tr
                           key={inv.investigation_id}
-                          className="hover:bg-sky-400/[0.04] transition-colors"
+                          className="hover:bg-sky-400/[0.06] transition-colors"
                         >
                           <td className="py-3 pr-4 font-mono text-xs">
                             <Link

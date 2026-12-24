@@ -74,3 +74,17 @@ test("3D topology mode toggle and Knowledge postmortem filter work cleanly", asy
   await page.getByRole("button", { name: "Postmortems" }).click();
   await expect(page.locator("main")).toContainText(/PM-/);
 });
+
+test("3D incident replay scrubber and Cmd+K command palette respond cleanly", async ({ page }) => {
+  await page.goto("/topology", { waitUntil: "networkidle" });
+  const slider = page.getByLabel("Incident replay progress");
+  await expect(slider).toBeVisible();
+  await slider.fill("35");
+  await expect(page.locator("main")).toContainText("Pre-Injection Drift");
+
+  await page.keyboard.press("Control+k");
+  const dlg = page.getByRole("dialog", { name: /command palette/i });
+  await expect(dlg).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dlg).toBeHidden();
+});

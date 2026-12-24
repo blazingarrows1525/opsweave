@@ -17,4 +17,8 @@ All photographs in this directory are bundled locally for offline reliability (z
    - Author: Hustvedt
    - License: CC BY-SA 3.0
 
+4. **`ibm-bluegene.jpg`**
+   - Source: [File:IBM Blue Gene P supercomputer.jpg](https://commons.wikimedia.org/wiki/File:IBM_Blue_Gene_P_supercomputer.jpg)
+   - License: CC BY-SA 2.0 (Wikimedia Commons)
+
 Visual treatments (dark obsidian grading, vignettes, overlays) are applied solely in CSS for legibility and WCAG AA contrast.
