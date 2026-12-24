@@ -299,7 +299,7 @@ def test_mcp_stdio_round_trip(tmp_path: Path) -> None:
     assert replies[5]["error"]["code"] == -32601
 
 
-def test_cli_diff_on_quickstart_bundle(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_diff_on_quickstart_bundle(tmp_path: Path) -> None:
     snap = load_snapshot_from_files(
         system_id="shop",
         metrics_path=Path("examples/quickstart_incident/metrics.csv"),
@@ -335,11 +335,25 @@ def test_cli_diff_on_quickstart_bundle(tmp_path: Path, capsys: pytest.CaptureFix
     data = json.loads(out_json.read_text(encoding="utf-8"))
     assert data["verdict"] == "REGRESS"
     assert data["is_causal"] is False
-    _ = capsys.readouterr()
 
-    with pytest.raises(SystemExit) as st_exc:
-        cli_main(["status"])
-    assert st_exc.value.code == 0
-    status = json.loads(capsys.readouterr().out)
-    assert status["opsweave_version"] == "0.6.0"
-    assert status["prod_bundle"] == "m5_prod_v4"
+
+def test_cli_status_names_the_newest_bundle_on_disk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def status() -> dict[str, object]:
+        with pytest.raises(SystemExit) as exc:
+            cli_main(["status"])
+        assert exc.value.code == 0
+        report: dict[str, object] = json.loads(capsys.readouterr().out)
+        return report
+
+    # model weights are not in Git, so a fresh checkout has none
+    monkeypatch.chdir(tmp_path)
+    assert status()["opsweave_version"] == "0.6.0"
+    assert status()["prod_bundle"] is None
+
+    for version in ("v3", "v4"):
+        bundle = tmp_path / "artifacts" / f"m5_prod_{version}"
+        bundle.mkdir(parents=True)
+        (bundle / "manifest.json").write_text("{}", encoding="utf-8")
+    assert status()["prod_bundle"] == "m5_prod_v4"
