@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { EChartsBox } from "@/components/echarts-box";
-import { PageHeader, StateBanner } from "@/components/ui";
+import { AtmosphereBanner } from "@/components/motion-ui";
+import { StateBanner } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
 
 interface E7Stats {
@@ -106,6 +107,49 @@ export default function EvaluationStudioPage() {
     queryKey: ["dense-rag-eval"],
     queryFn: () => apiFetch<{ embedding_model: string; vector_dim: number; device: string; runbook_v3_comparison: Record<string, { recall_at_1: number; recall_at_3: number; mrr: number; paraphrase_recall_at_1: number; unanswerable_empty_rate: number }>; E7c_historical_signature_comparison: Record<string, { same_fault_hit_at_1: number; same_fault_hit_at_3: number }> }>("/api/v1/models/exp_dense_qdrant_minilm_rag_v1/metrics"),
   });
+  const m13V2Q = useQuery({
+    queryKey: ["m13-v2-eval"],
+    queryFn: () =>
+      apiFetch<{
+        deltas_v2_minus_v1: Record<string, { acc_at_1: number; acc_at_3: number; mrr: number; ece_10bin: number }>;
+        v1_baseline: {
+          overall_served_metrics: Record<string, { acc_at_1: number; mrr: number }>;
+          re3_zero_shot_metrics: Record<string, { acc_at_1: number }>;
+          healthy_window_gates: {
+            unsupervised_blend_adr0010_360: { rate: number; supported: number; n: number };
+            e6_lgbm_adr0011_re2_to_re3_90: { rate: number; supported: number; n: number };
+          };
+        };
+        v2_challenger: {
+          overall_served_metrics: Record<string, { acc_at_1: number; mrr: number }>;
+          re3_zero_shot_metrics: Record<string, { acc_at_1: number }>;
+          healthy_window_gates: {
+            unsupervised_blend_adr0010_360: { rate: number; supported: number; n: number };
+            e6_lgbm_adr0011_re2_to_re3_90: { rate: number; supported: number; n: number };
+          };
+        };
+      }>("/api/v1/models/exp_m5_prod_oof_serving_bundle_v2/metrics"),
+  });
+  const jsdAblQ = useQuery({
+    queryKey: ["jsd-ablation-eval"],
+    queryFn: () =>
+      apiFetch<{
+        by_suite: Record<string, Array<{ min_count_per_window: number; placebo_saturated_rate: number; auroc_healthy_vs_faulty: number }>>;
+      }>("/api/v1/models/exp_sparse_jsd_ablation_v1/metrics"),
+  });
+  const contraQ = useQuery({
+    queryKey: ["contra-cal-eval"],
+    queryFn: () =>
+      apiFetch<{
+        calibrated_grid: Array<{
+          quiet_quantile: string;
+          min_relative_margin: number;
+          placebo_re2_270: { disagreement_rate: number; disagreement_count: number; n: number };
+          placebo_re3_zero_shot_90: { disagreement_rate: number; disagreement_count: number; n: number };
+          faulty_all_360: { disagreement_rate: number; disagreement_count: number; n: number; gt_among_disagreeing_leaders: number };
+        }>;
+      }>("/api/v1/models/exp_contradiction_calibration_v1/metrics"),
+  });
   const oofQ = useQuery({
     queryKey: ["m5-prod-oof-eval"],
     queryFn: () =>
@@ -195,7 +239,10 @@ export default function EvaluationStudioPage() {
 
   return (
     <div className="max-w-7xl mx-auto">
-      <PageHeader
+      <AtmosphereBanner
+        imageSrc="/images/fiber-optic.jpg"
+        imageAlt="Illuminated optical fiber glowing against obsidian"
+        kicker="CALIBRATED BENCHMARKS · 9/9 SUITES · M1–M13"
         title="Evaluation Studio"
         subtitle="Measured ablations: verifier catch rates (E8 vs E9), E7 anomaly-signature retrieval, M5A modality gating, and E10 cross-system transfer."
       />
@@ -733,6 +780,133 @@ export default function EvaluationStudioPage() {
                     <td className="py-2 text-right">{s.ci95.map((v) => (v * 100).toFixed(1)).join("–")}%</td>
                   </tr>
                 ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {m13V2Q.data && (
+        <div className="ops-glass rounded-2xl p-5 space-y-4">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-sky-300 mb-1">
+              Milestone 13 · ADR-0012
+            </p>
+            <h2 className="font-display text-base font-semibold">
+              Sparse-JSD v2 Challenger vs v1 Baseline (360 Faulty + 360 Placebo)
+            </h2>
+            <p className="text-xs text-ops-muted mt-0.5">
+              Masking log_template_jsd when either window has &lt; 10 lines boosts zero-shot RE3 accuracy and halves unsupervised healthy false alarms.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs font-mono">
+              <thead className="text-ops-muted border-b border-ops-border">
+                <tr>
+                  <th className="py-2 pr-4 text-left">Metric / Model</th>
+                  <th className="py-2 pr-4 text-right">v1 (min=0)</th>
+                  <th className="py-2 pr-4 text-right">v2 (min=10)</th>
+                  <th className="py-2 text-right">Delta</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ops-border/50">
+                <tr>
+                  <td className="py-2 pr-4 text-sky-300">M5C_tri_blend Acc@1 (360)</td>
+                  <td className="py-2 pr-4 text-right">{m13V2Q.data.v1_baseline.overall_served_metrics.M5C_tri_blend.acc_at_1.toFixed(4)}</td>
+                  <td className="py-2 pr-4 text-right text-emerald-300">{m13V2Q.data.v2_challenger.overall_served_metrics.M5C_tri_blend.acc_at_1.toFixed(4)}</td>
+                  <td className="py-2 text-right text-emerald-300">+{m13V2Q.data.deltas_v2_minus_v1.M5C_tri_blend.acc_at_1.toFixed(4)}</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 text-sky-300">M5C RE3 Zero-Shot Acc@1 (90)</td>
+                  <td className="py-2 pr-4 text-right">{m13V2Q.data.v1_baseline.re3_zero_shot_metrics.M5C_tri_blend.acc_at_1.toFixed(4)}</td>
+                  <td className="py-2 pr-4 text-right text-emerald-300">{m13V2Q.data.v2_challenger.re3_zero_shot_metrics.M5C_tri_blend.acc_at_1.toFixed(4)}</td>
+                  <td className="py-2 text-right text-emerald-300">+{(m13V2Q.data.v2_challenger.re3_zero_shot_metrics.M5C_tri_blend.acc_at_1 - m13V2Q.data.v1_baseline.re3_zero_shot_metrics.M5C_tri_blend.acc_at_1).toFixed(4)}</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 text-sky-300">Unsupervised Blend Acc@1 (360)</td>
+                  <td className="py-2 pr-4 text-right">{m13V2Q.data.v1_baseline.overall_served_metrics.unsupervised_blend.acc_at_1.toFixed(4)}</td>
+                  <td className="py-2 pr-4 text-right text-emerald-300">{m13V2Q.data.v2_challenger.overall_served_metrics.unsupervised_blend.acc_at_1.toFixed(4)}</td>
+                  <td className="py-2 text-right text-emerald-300">+{m13V2Q.data.deltas_v2_minus_v1.unsupervised_blend.acc_at_1.toFixed(4)}</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 text-sky-300">Unsupervised Healthy FA (ADR-0010, 360)</td>
+                  <td className="py-2 pr-4 text-right">{(m13V2Q.data.v1_baseline.healthy_window_gates.unsupervised_blend_adr0010_360.rate * 100).toFixed(2)}% ({m13V2Q.data.v1_baseline.healthy_window_gates.unsupervised_blend_adr0010_360.supported}/360)</td>
+                  <td className="py-2 pr-4 text-right text-emerald-300">{(m13V2Q.data.v2_challenger.healthy_window_gates.unsupervised_blend_adr0010_360.rate * 100).toFixed(2)}% ({m13V2Q.data.v2_challenger.healthy_window_gates.unsupervised_blend_adr0010_360.supported}/360)</td>
+                  <td className="py-2 text-right text-emerald-300">halved</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 text-sky-300">E6_lgbm RE2→RE3 FA (ADR-0011, 90)</td>
+                  <td className="py-2 pr-4 text-right">{(m13V2Q.data.v1_baseline.healthy_window_gates.e6_lgbm_adr0011_re2_to_re3_90.rate * 100).toFixed(2)}% ({m13V2Q.data.v1_baseline.healthy_window_gates.e6_lgbm_adr0011_re2_to_re3_90.supported}/90)</td>
+                  <td className="py-2 pr-4 text-right">{(m13V2Q.data.v2_challenger.healthy_window_gates.e6_lgbm_adr0011_re2_to_re3_90.rate * 100).toFixed(2)}% ({m13V2Q.data.v2_challenger.healthy_window_gates.e6_lgbm_adr0011_re2_to_re3_90.supported}/90)</td>
+                  <td className="py-2 text-right text-ops-muted">0.00%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+      {jsdAblQ.data && (
+        <div className="ops-glass rounded-2xl p-5 space-y-3">
+          <h2 className="font-display text-base font-semibold">
+            Sparse-Log JSD Healthy-vs-Faulty AUROC (min_count=0 vs min_count=10)
+          </h2>
+          <EChartsBox
+            height={260}
+            option={{
+              backgroundColor: "transparent",
+              tooltip: { trigger: "axis" },
+              legend: { data: ["min_count=0 (v1)", "min_count=10 (v2)"], textStyle: { color: "#95a8c4" } },
+              grid: { left: 48, right: 20, top: 36, bottom: 32 },
+              xAxis: {
+                type: "category",
+                data: Object.keys(jsdAblQ.data.by_suite),
+                axisLabel: { color: "#95a8c4" },
+              },
+              yAxis: { type: "value", min: 0.35, max: 1.05, axisLabel: { color: "#95a8c4" } },
+              series: [
+                {
+                  name: "min_count=0 (v1)",
+                  type: "bar",
+                  data: Object.values(jsdAblQ.data.by_suite).map((rows) => rows.find((r) => r.min_count_per_window === 0)?.auroc_healthy_vs_faulty ?? 0),
+                  itemStyle: { color: "#64748b", borderRadius: [4, 4, 0, 0] },
+                },
+                {
+                  name: "min_count=10 (v2)",
+                  type: "bar",
+                  data: Object.values(jsdAblQ.data.by_suite).map((rows) => rows.find((r) => r.min_count_per_window === 10)?.auroc_healthy_vs_faulty ?? 0),
+                  itemStyle: { color: "#38bdf8", borderRadius: [4, 4, 0, 0] },
+                },
+              ],
+            }}
+          />
+        </div>
+      )}
+      {contraQ.data && (
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 space-y-2 overflow-x-auto">
+          <h2 className="font-display text-base font-semibold">
+            Cross-Modality Disagreement Calibration (Why Abstention Was Falsified)
+          </h2>
+          <p className="text-xs text-ops-muted">
+            Fitted on RE2 quiet placebo windows (n=245). Even at q99 + 20% margin, 21/29 (72.4%) disagreeing real faults contain the true root cause among the disagreeing leaders — so OpsWeave warns instead of abstaining.
+          </p>
+          <table className="w-full text-xs font-mono">
+            <thead className="text-ops-muted border-b border-ops-border">
+              <tr>
+                <th className="py-2 pr-4 text-left">Quantile / Margin</th>
+                <th className="py-2 pr-4 text-right">RE2 Placebo (270)</th>
+                <th className="py-2 pr-4 text-right">RE3 Placebo (90)</th>
+                <th className="py-2 pr-4 text-right">Real Faults (360)</th>
+                <th className="py-2 text-right">GT in Leaders</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ops-border/50">
+              {contraQ.data.calibrated_grid.map((row) => (
+                <tr key={`${row.quiet_quantile}-${row.min_relative_margin}`}>
+                  <td className="py-2 pr-4 text-sky-300">{row.quiet_quantile} / gap≥{row.min_relative_margin}</td>
+                  <td className="py-2 pr-4 text-right">{(row.placebo_re2_270.disagreement_rate * 100).toFixed(1)}% ({row.placebo_re2_270.disagreement_count})</td>
+                  <td className="py-2 pr-4 text-right">{(row.placebo_re3_zero_shot_90.disagreement_rate * 100).toFixed(1)}% ({row.placebo_re3_zero_shot_90.disagreement_count})</td>
+                  <td className="py-2 pr-4 text-right">{(row.faulty_all_360.disagreement_rate * 100).toFixed(1)}% ({row.faulty_all_360.disagreement_count})</td>
+                  <td className="py-2 text-right text-amber-300">{row.faulty_all_360.gt_among_disagreeing_leaders}/{row.faulty_all_360.disagreement_count}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

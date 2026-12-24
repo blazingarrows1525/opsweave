@@ -10,6 +10,15 @@
       "sha256": "C237954CA6269D95EE37F87A9EE57637B24F2F298A522B69B887455CF97DA218"
     },
     {
+      "model_id": "exp_contradiction_calibration_v1",
+      "path": "experiments/evaluation/contradiction_calibration_v1/results.json",
+      "generated_at_utc": "2026-12-24T07:58:57.530727Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 720,
+      "runtime_seconds": null,
+      "sha256": "7ACD751E81448405B51EFAF636E45B14D9E74D22E43ED90A66E3DD4D5F1B5ACC"
+    },
+    {
       "model_id": "exp_e12_offline_multimodal_no_fault_v1",
       "path": "experiments/evaluation/e12_offline_multimodal_no_fault_v1/results.json",
       "generated_at_utc": "2026-12-23T16:55:43.198835Z",
@@ -62,6 +71,15 @@
       "incident_count": 360,
       "runtime_seconds": 124.27,
       "sha256": "211AB3C791A91FB5EB73236B03891F3B7CFC0912CBBE31FA1F35085BF3B48EE0"
+    },
+    {
+      "model_id": "exp_m5_prod_oof_serving_bundle_v2",
+      "path": "experiments/fusion/m5_prod_oof_v2/results.json",
+      "generated_at_utc": "2026-12-24T07:58:37.398791Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": null,
+      "sha256": "090312C452CD14638F91997F0EB2AB7F99691151E03F53CECF2349C2FF599542"
     },
     {
       "model_id": "exp_m5a_modality_gated_ensemble_v1",
@@ -242,6 +260,15 @@
       "incident_count": 90,
       "runtime_seconds": 27.264,
       "sha256": "52FA39CE0C903784706AD81C0CE7F5BBCBB1759C13CBD5C9B423F3672FF24EAA"
+    },
+    {
+      "model_id": "exp_postmortem_rag_v1",
+      "path": "experiments/retrieval/postmortem_rag_v1/results.json",
+      "generated_at_utc": "2026-12-24T07:57:40.939504Z",
+      "dataset": "docs/runbooks + docs/postmortems (benchmark_rcaeval derived)",
+      "incident_count": 4,
+      "runtime_seconds": null,
+      "sha256": "EE666444A45223413A81D879DD3979BC8B6506721C9F6E2915031E1CA1E8CF9C"
     }
   ]
 }

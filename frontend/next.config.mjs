@@ -9,5 +9,7 @@ const nextConfig = {
   outputFileTracingRoot: __dirname,
   reactStrictMode: true,
   poweredByHeader: false,
+  transpilePackages: ["three"],
+  images: { unoptimized: true },
 };
 export default nextConfig;
