@@ -120,7 +120,7 @@ class OpsWeaveBackendService:
     def _load_prod_ranker_bundle(self) -> None:
         pref = os.getenv("OPSWEAVE_MODEL_BUNDLE", "auto").strip()
         if pref == "auto":
-            candidates: tuple[str, ...] = ("m5_prod_v2", "m5_prod_v1")
+            candidates: tuple[str, ...] = ("m5_prod_v3", "m5_prod_v2", "m5_prod_v1")
         elif "/" in pref or "\\" in pref or ".." in pref:
             candidates = ()
         else:
