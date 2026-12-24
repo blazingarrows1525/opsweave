@@ -137,6 +137,25 @@ def test_only_the_liveness_probe_escapes_the_rate_limit(
         assert c.get("/metrics", headers={"X-API-Key": "guess"}).status_code == 429
 
 
+def test_a_web_page_can_read_why_it_was_refused(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Browsers hide an answer without CORS headers: the page only learns that something failed."""
+    monkeypatch.setenv("OPSWEAVE_CORS_ORIGINS", "http://ui.test")
+    monkeypatch.setenv("OPSWEAVE_RATE_LIMIT_RPM", "1")
+    monkeypatch.setenv("OPSWEAVE_MAX_BODY_BYTES", "1000")
+    page = {"Origin": "http://ui.test"}
+    with TestClient(_app(repo)) as c:
+        preflight = {**page, "Access-Control-Request-Method": "POST"}
+        asked = [c.options("/api/v1/incidents", headers=preflight).status_code for _ in range(3)]
+        assert asked == [200, 200, 200]  # they do not count towards the limit
+        too_large = c.post("/api/v1/incidents", content=b"x" * 2000, headers=page | ANALYST)
+        too_many = c.get("/api/v1/incidents", headers=page | VIEWER)
+    assert [too_large.status_code, too_many.status_code] == [413, 429]
+    for refusal in (too_large, too_many):
+        assert refusal.headers["access-control-allow-origin"] == "http://ui.test"
+
+
 def test_error_envelopes_hide_input_and_internals(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

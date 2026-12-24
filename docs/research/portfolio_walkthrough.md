@@ -28,7 +28,7 @@ Traces (110.71M) ───► Composite-key self-latency +     │   + Non-Causa
   FastAPI v1 (16 OpenAPI paths, SQLite + Alembic, RBAC, SSE, 429 RL)
                                     │
                                     ▼
-  Next.js 16 / React 19 / ECharts / React Flow Command Centre (10 routes)
+  Next.js 16 / React 19 / Three.js start page + Command Centre (10 routes)
 ```
 
 ## 2. Headline Verified Numbers

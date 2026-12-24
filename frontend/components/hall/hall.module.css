@@ -1,0 +1,66 @@
+.hall {
+  position: relative;
+  isolation: isolate;
+  background: #05070d;
+  color: #fff6e6;
+}
+
+.stage {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  z-index: 0;
+  overflow: hidden;
+  background: #05070d;
+}
+
+.poster,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.poster {
+  object-fit: cover;
+}
+
+.canvas {
+  display: block;
+  opacity: 0;
+}
+
+.hall[data-hall="live"] .canvas {
+  opacity: 1;
+}
+
+.hall[data-hall="live"] .poster {
+  visibility: hidden;
+}
+
+/* A layer of page elements that stand inside the hall */
+.hall[data-hall="live"] .space {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hall[data-hall="live"] .cam {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.hall[data-hall="live"] .slab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}

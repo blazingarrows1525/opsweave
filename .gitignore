@@ -30,6 +30,8 @@ data/processed/*
 # Quarantine may contain malformed source rows
 data/quarantine/*
 !data/quarantine/.gitkeep
+# Postmortems added while OpsWeave runs
+data/runtime_postmortems/
 
 # Model artefacts & checkpoints
 artifacts/*

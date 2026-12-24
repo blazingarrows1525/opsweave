@@ -2,6 +2,30 @@
 
 All notable releases of **OpsWeave** are documented here.
 
+## [Unreleased]
+
+### Added
+- **3D start page at `/`:** a walk through a machine hall built from real data-centre photographs. Scrolling leads from the alert to the faulty rack, its evidence, the abstention gate (real pipeline runs, exported by `scripts/export_landing_facts.py`) and a wall of `360` drives, one per recorded benchmark incident (`326` right first time, `34` red). The Command Centre moved from `/` to `/command`.
+- **3D sidebar:** a server rack whose blades slide out, light up and show a photograph of the page on hover or focus. A patch cable is plugged into the current page.
+- **Machine room** on `/command`, `/topology` and every report: each service is a cabinet lit from inside by its metrics, logs and traces findings. Cabinets open to their evidence, and the analysis can be replayed step by step. It replaces the 3D topology of `0.4.0` and the Optical Signal Loom of `0.5.0`.
+- **3D on every page:** headers made of a wall of drives cut from a photograph, plates, keys and drawers with real depth, and a search dialog with photographs (`Ctrl+K`).
+- **Still versions of everything 3D** for reduced motion, missing WebGL 2 and software rendering. `?3d=off` and `?3d=on` force either one.
+- The chosen incident is part of the address on `/topology`, `/telemetry` and `/evidence` (`?investigation=<id>`).
+- Telemetry uploads take files, chosen or dropped, besides pasted text.
+- Metrics tables with a `service` column (one row per time and service), in the CLI, the API and the upload form.
+
+### Changed
+- Evaluation Studio is ordered by five questions, with every experiment behind a drawer.
+- Findings no stronger than in `95` of `100` healthy periods (logs `0.2238`, traces `0.3777`, `exp_contradiction_calibration_v1`) no longer count as standing out.
+- All `69` ranker inputs, claims and findings have plain names. The exact wording that was checked stays below them.
+- Removed `echarts` and `framer-motion`. Charts are plain, accessible HTML.
+
+### Fixed
+- Uploaded metrics with a `service` column were read as services named `cpu` and `latency`, and the example in the upload form had that shape. Both table layouts are read now, and text that is no table is refused with HTTP `400`.
+- Web pages can read why the API refused a request that was too large (`413`) or one too many (`429`). Without CORS headers on those answers, a dropped file over 1 MB only showed "Failed to fetch". CORS preflights no longer count towards the rate limit.
+- `data/runtime_postmortems/` is ignored by git, as `docs/postmortems/README.md` says.
+- The browser tests run the public demo as it is deployed, without build settings and under a non-local address. The live test also covers uploads with an analyst key on a read-only backend.
+
 ## [0.5.0] — 2026-12-24
 
 ### Added

@@ -1,0 +1,43 @@
+.wall {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--wall);
+  overflow: hidden;
+  background: #030406;
+}
+
+.wall :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wall img {
+  object-fit: cover;
+}
+
+.wall canvas {
+  opacity: 0;
+}
+
+.wall[data-live] canvas {
+  opacity: 1;
+}
+
+/* words stand on the left and at the bottom; the wall runs into the page there */
+.wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #07080b, rgb(7 8 11 / 0) 42%),
+    linear-gradient(90deg, rgb(7 8 11 / 0.9), rgb(7 8 11 / 0.62) 38%, rgb(7 8 11 / 0) 78%);
+}
+
+/* on a phone the words need the whole width, so the photograph shines above them instead of beside */
+@media (max-width: 860px) {
+  .wall::after {
+    background: linear-gradient(0deg, #07080b, rgb(7 8 11 / 0.84) 44%, rgb(7 8 11 / 0.6) 66%, rgb(7 8 11 / 0) 96%);
+  }
+}

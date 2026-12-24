@@ -4,7 +4,13 @@
 
 OpsWeave is an evidence-gated, reproducible root-cause investigation platform for distributed microservice systems. Evaluated across **all `9 / 9` RCAEval suites (`735 / 735` real failure cases, `49.65M` Drain3 log lines, `110.71M` trace spans, `7,154` non-causal call edges)**, it pairs calibrated classical/ML ensembles (`M5A`) and an RTX 3060 GPU `CrossModalGatedMLP` (`M5B`, `<50 MiB` VRAM) with hybrid RAG, claim-level verification, a bounded 19-node LangGraph workflow, FastAPI v1, and a Next.js 16 Command Centre UI.
 
-> **Project status:** [`v0.5.0`](https://github.com/blazingarrows1525/opsweave/releases/latest) (`106 passed, 1 skipped` pytest, `79` strict mypy files, `24` OpenAPI paths, `96` SBOM components, `36` tracked experiments, `51` RAG chunks; **all 5 CI jobs green** — `quality`, `frontend` w/ 3D Playwright+axe, `postgres-migrations` on PostgreSQL 17, `live-e2e` FastAPI+Next 16, and `deploy-checks` Helm+Docker+Trivy), with **`M5E_knn_gated_oof_v3_jsd_min10`** (`90.56%` Acc@1, `0.9444` `LOFO`, `0.8222` `RE3` zero-shot) and the **Optical Signal Loom 3D Observatory** live at [opsweave-one.vercel.app](https://opsweave-one.vercel.app). Phases `0–6` meet their gates; `7–12` are partial per the [specification audit](docs/experiment_reports/milestone_10_spec_audit_and_healthy_window_gate.md). Live local Docker Compose & OpenTelemetry Demo (`E12`) remain `NOT_MEASURED`. Reports: [milestone_16](docs/experiment_reports/milestone_16_quad_blend_lofo_and_rag_floor.md) | [milestone_18](docs/experiment_reports/milestone_18_dense_postmortems_gat_placebo_and_shift_gating.md) | [milestone_19](docs/experiment_reports/milestone_19_schema_knn_shift_gating_and_dual_gate_audit.md) | [milestone_20](docs/experiment_reports/milestone_20_m5_prod_v3_knn_gated_bundle.md) | [paper_draft.md](docs/research/paper_draft.md).
+> **Project status:** [`v0.5.0`](https://github.com/blazingarrows1525/opsweave/releases/latest) (`112 passed, 1 skipped` pytest, `79` strict mypy files, `24` OpenAPI paths, `96` SBOM components, `36` tracked experiments, `51` RAG chunks; **all 5 CI jobs green** — `quality`, `frontend` w/ 3D Playwright+axe, `postgres-migrations` on PostgreSQL 17, `live-e2e` FastAPI+Next 16, and `deploy-checks` Helm+Docker+Trivy), with **`M5E_knn_gated_oof_v3_jsd_min10`** (`90.56%` Acc@1, `0.9444` `LOFO`, `0.8222` `RE3` zero-shot) and a **3D machine-room frontend** live at [opsweave-one.vercel.app](https://opsweave-one.vercel.app). Phases `0–6` meet their gates; `7–12` are partial per the [specification audit](docs/experiment_reports/milestone_10_spec_audit_and_healthy_window_gate.md). Live local Docker Compose & OpenTelemetry Demo (`E12`) remain `NOT_MEASURED`. Reports: [milestone_16](docs/experiment_reports/milestone_16_quad_blend_lofo_and_rag_floor.md) | [milestone_18](docs/experiment_reports/milestone_18_dense_postmortems_gat_placebo_and_shift_gating.md) | [milestone_19](docs/experiment_reports/milestone_19_schema_knn_shift_gating_and_dual_gate_audit.md) | [milestone_20](docs/experiment_reports/milestone_20_m5_prod_v3_knn_gated_bundle.md) | [paper_draft.md](docs/research/paper_draft.md).
+
+[![Start page: walk into a machine hall where something just broke](docs/images/start-page.jpg)](https://opsweave-one.vercel.app)
+
+[![Command Centre: every service is a cabinet that opens to its evidence](docs/images/machine-room.jpg)](https://opsweave-one.vercel.app/command)
+
+The halls, cabinets and headers are built from real, openly licensed data-centre photographs ([credits](frontend/public/photos/ATTRIBUTION.md)). How it works: [docs/architecture/frontend.md](docs/architecture/frontend.md).
 
 ## Headline Verified Results (`phamquiluan/RCAEval @ 8b6c06a7`, `735 / 735` Cases)
 
@@ -54,6 +60,8 @@ npm run dev
 # Standalone production build:
 # npm run build && node .next/standalone/server.js
 ```
+
+The start page is at `/`, the app at `/command`. Add `?3d=off` to an address for the still version, or `?3d=on` to force 3D.
 
 ## Optional GPU `M5B` Benchmark (`RTX 3060` / `cu126`)
 

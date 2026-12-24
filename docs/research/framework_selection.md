@@ -30,7 +30,7 @@
 | Phase 6 | `networkx` | 3.7 | BSD-3-Clause | Observed directed call graph (`is_causal=False`) |
 | Phase 8 | `langgraph` / `langgraph-checkpoint-sqlite` / `langchain-core` | 1.3.6 / 3.2.0 / 1.9.6 | MIT | 19-node bounded checkpointed investigation graph (pulls transitive `langsmith==0.18.2`; tracing disabled by default via unset `LANGCHAIN_TRACING_V2`) |
 | Phase 9 | `fastapi` / `uvicorn` / `sqlalchemy` / `alembic` / `httpx` | 0.168.4 / 0.58.0 / 2.1.10 / 1.20.1 / 0.29.0 | MIT / BSD | Modular monolith API, SQLite persistence + migration `0001_initial_schema`, RBAC, SSE, tests |
-| Phase 10 | `next` / `react` / `echarts` / `@xyflow/react` / `@tanstack/react-query` | 15.5.31 / 19.x / 5.6.x / 12.4.x / 5.66.x | MIT / Apache-2.0 | Read-only Command Centre UI (`frontend/package-lock.json`) |
+| Phase 10 | `next` / `react` / `three` / `@xyflow/react` / `@tanstack/react-query` | 16.5.x / 19.x / 0.188.x / 13.1.x / 5.x | MIT | 3D start page and read-only Command Centre UI (`frontend/package-lock.json`) |
 
 | Phase 7 (optional local) | `qdrant-client==1.21.0` / `sentence-transformers==6.3.0` | 1.21.0 / 6.3.0 | Apache-2.0 | Embedded zero-Docker Qdrant + `all-MiniLM-L6-v2` (`384`-dim CUDA); kept outside core `uv.lock` |
 | Phase 5 (B, optional local) | `torch==2.14.1+cu126` | 2.14.1+cu126 | BSD-3-Clause | Installed via `uv pip install` locally for RTX 3060 `M5B` GPU benchmark (`<50 MiB` peak allocated VRAM); kept outside core `uv.lock` so CPU CI stays fast |
