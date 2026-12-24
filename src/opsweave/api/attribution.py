@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +26,20 @@ class NativeTreeShapExplainer:
         self._load(repo_root)
 
     def _load(self, repo_root: Path) -> None:
+        pref = os.getenv("OPSWEAVE_MODEL_BUNDLE", "auto").strip()
+        if pref == "auto":
+            names: tuple[str, ...] = ("m5_prod_v2", "m5_prod_v1")
+        elif "/" in pref or "\\" in pref or ".." in pref:
+            names = ()
+        else:
+            names = (pref,)
         bundle_dir = repo_root / "artifacts" / "m5_prod_v1"
+        for nm in names:
+            cand = repo_root / "artifacts" / nm
+            if (cand / "manifest.json").exists():
+                bundle_dir = cand
+                self._bundle_name = cand.name
+                break
         lgb_p = bundle_dir / "pooled_re2_lgbm.joblib"
         man_p = bundle_dir / "manifest.json"
         if not (lgb_p.exists() and man_p.exists()):

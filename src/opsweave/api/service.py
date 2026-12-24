@@ -32,6 +32,10 @@ from opsweave.observability.metrics import AppMetrics
 from opsweave.persistence.models import AuditLogRow, FeedbackRow, IncidentRow, InvestigationRow
 from opsweave.retrieval.historical import build_historical_incident_chunks
 from opsweave.retrieval.hybrid import HybridKnowledgeIndex, build_runbook_index
+from opsweave.retrieval.postmortems import (
+    build_postmortem_index,
+    ingest_postmortem_markdown,
+)
 
 REVIEW_PENDING = "REQUIRES_HUMAN_REVIEW"
 
@@ -59,6 +63,15 @@ class OpsWeaveBackendService:
         self.runbooks_dir = repo_root / "docs" / "runbooks"
         self.runbook_index: HybridKnowledgeIndex | None = (
             build_runbook_index(self.runbooks_dir) if self.runbooks_dir.exists() else None
+        )
+        self.postmortems_dir = repo_root / "docs" / "postmortems"
+        env_pm = os.getenv("OPSWEAVE_POSTMORTEMS_DIR")
+        self.uploaded_postmortems_dir = (
+            Path(env_pm) if env_pm else repo_root / "data" / "runtime_postmortems"
+        )
+        self._postmortem_lock = threading.Lock()
+        self._postmortem_index: HybridKnowledgeIndex | None = build_postmortem_index(
+            [self.postmortems_dir, self.uploaded_postmortems_dir]
         )
         self._multimodal_df: pd.DataFrame | None = None
         self._edges_df: pd.DataFrame | None = None
@@ -100,17 +113,26 @@ class OpsWeaveBackendService:
         return report
 
     def _load_prod_ranker_bundle(self) -> None:
-        bundle_dir = self.repo_root / "artifacts" / "m5_prod_v1"
-        oof_p = bundle_dir / "oof_predictions.parquet"
-        man_p = bundle_dir / "manifest.json"
-        if not (oof_p.exists() and man_p.exists()):
-            return
-        try:
-            self._oof_scores = pd.read_parquet(oof_p)
-            self._prod_model_manifest = json.loads(man_p.read_text(encoding="utf-8"))
-        except Exception:
-            self._oof_scores = None
-            self._prod_model_manifest = None
+        pref = os.getenv("OPSWEAVE_MODEL_BUNDLE", "auto").strip()
+        if pref == "auto":
+            candidates: tuple[str, ...] = ("m5_prod_v2", "m5_prod_v1")
+        elif "/" in pref or "\\" in pref or ".." in pref:
+            candidates = ()
+        else:
+            candidates = (pref,)
+        for name in candidates:
+            bundle_dir = self.repo_root / "artifacts" / name
+            oof_p = bundle_dir / "oof_predictions.parquet"
+            man_p = bundle_dir / "manifest.json"
+            if not (oof_p.exists() and man_p.exists()):
+                continue
+            try:
+                self._oof_scores = pd.read_parquet(oof_p)
+                self._prod_model_manifest = json.loads(man_p.read_text(encoding="utf-8"))
+                return
+            except Exception:
+                self._oof_scores = None
+                self._prod_model_manifest = None
 
     def _ensure_dense_runbook_index(self) -> Any:
         if self._dense_runbook_index is not None:
@@ -453,6 +475,9 @@ class OpsWeaveBackendService:
                             return _case_signal_input(
                                 inc_id, merged, edges, "prob_calibrated", model_ver
                             )
+                if {"log_template_jsd", "log_norm_count", "log_fault_count"} <= set(g_copy.columns):
+                    ok_jsd = (g_copy["log_norm_count"] >= 10) & (g_copy["log_fault_count"] >= 10)
+                    g_copy["log_template_jsd"] = g_copy["log_template_jsd"].where(ok_jsd, 0.0)
                 cmax = max(float(g_copy["cusum_max"].max()), 1e-6)
                 jmax = (
                     max(float(g_copy["log_template_jsd"].max()), 1e-6)
@@ -478,7 +503,11 @@ class OpsWeaveBackendService:
                     0.50 * (g_copy["cusum_max"] / cmax) + 0.25 * l_term + 0.25 * t_term
                 )
                 return _case_signal_input(
-                    inc_id, g_copy, edges, "blend_score", "unsupervised_multimodal_blend_v1"
+                    inc_id,
+                    g_copy,
+                    edges,
+                    "blend_score",
+                    "unsupervised_multimodal_blend_v2_jsd_min10",
                 )
 
         re1_map = {
@@ -1012,14 +1041,72 @@ class OpsWeaveBackendService:
             fused = fuse_rrf(lex_hits, dense_hits, top_k=top_k)
             return [it.model_dump(mode="json") for it in fused]
 
-        results: list[dict[str, Any]] = []
+        buckets: list[list[dict[str, Any]]] = []
         if source_type in (None, "runbook_chunk") and self.runbook_index is not None:
-            for item in self.runbook_index.search(query, top_k=top_k, method=method):
-                results.append(item.model_dump(mode="json"))
+            rb_hits = [
+                item.model_dump(mode="json")
+                for item in self.runbook_index.search(query, top_k=top_k, method=method)
+            ]
+            if rb_hits:
+                buckets.append(rb_hits)
+        if source_type in (None, "postmortem"):
+            with self._postmortem_lock:
+                pm_idx = self._postmortem_index
+            if pm_idx is not None:
+                pm_hits = [
+                    item.model_dump(mode="json")
+                    for item in pm_idx.search(
+                        query, top_k=top_k, method=method, source_type="postmortem"
+                    )
+                ]
+                if pm_hits:
+                    buckets.append(pm_hits)
         if source_type in (None, "historical_incident") and self._historical_index is not None:
-            for item in self._historical_index.search(query, top_k=top_k, method=method):
-                results.append(item.model_dump(mode="json"))
-        return results[:top_k]
+            hist_hits = [
+                item.model_dump(mode="json")
+                for item in self._historical_index.search(query, top_k=top_k, method=method)
+            ]
+            if hist_hits:
+                buckets.append(hist_hits)
+        if len(buckets) == 1:
+            return buckets[0][:top_k]
+        # Round-robin across corpora so runbooks cannot silently truncate postmortems.
+        merged: list[dict[str, Any]] = []
+        for idx in range(top_k):
+            for bucket in buckets:
+                if idx < len(bucket):
+                    merged.append(bucket[idx])
+                    if len(merged) >= top_k:
+                        return merged
+        return merged
+
+    def ingest_postmortem(self, *, doc_id: str, markdown: str) -> dict[str, Any]:
+        with self._postmortem_lock:
+            _, receipt = ingest_postmortem_markdown(
+                doc_id=doc_id,
+                markdown=markdown,
+                target_dir=self.uploaded_postmortems_dir,
+            )
+            self._postmortem_index = build_postmortem_index(
+                [self.postmortems_dir, self.uploaded_postmortems_dir]
+            )
+            pm_total = self._postmortem_index.chunk_count
+        return {
+            "doc_id": receipt.doc_id,
+            "integrity_sha256": receipt.integrity_sha256,
+            "total_chunks": receipt.total_chunks,
+            "indexed_chunks": receipt.indexed_chunks,
+            "quarantined_chunks": receipt.quarantined_chunks,
+            "redactions_applied": receipt.redactions_applied,
+            "trust_level": receipt.trust_level,
+            "origin": receipt.origin,
+            "postmortem_chunks_total": pm_total,
+            "status": (
+                "quarantined"
+                if receipt.indexed_chunks == 0 and receipt.quarantined_chunks > 0
+                else "indexed"
+            ),
+        }
 
     def system_status(self) -> dict[str, Any]:
         with self.session_factory() as db:
@@ -1038,12 +1125,15 @@ class OpsWeaveBackendService:
             "historical_chunks": (
                 self._historical_index.chunk_count if self._historical_index else 0
             ),
+            "postmortem_chunks": (
+                self._postmortem_index.chunk_count if self._postmortem_index else 0
+            ),
             "multimodal_features_loaded": self._multimodal_df is not None,
             "prod_ranker_loaded": self._oof_scores is not None,
             "prod_ranker_version": (
                 str(self._prod_model_manifest.get("model_version", "M5C_tri_blend_oof_v1"))
                 if self._prod_model_manifest is not None
-                else "unsupervised_multimodal_blend_v1"
+                else "unsupervised_multimodal_blend_v2_jsd_min10"
             ),
             "dense_qdrant_loaded": self._dense_runbook_index is not None,
             "experiments_available": len(self.list_models_and_experiments()),

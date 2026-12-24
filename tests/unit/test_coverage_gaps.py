@@ -329,7 +329,7 @@ def test_fastapi_error_envelopes_rate_limit_and_oof_bundle_loading(
 
     st = client.get("/api/v1/system/status", headers=vh)
     assert st.status_code == 200
-    assert st.json()["prod_ranker_version"] == "unsupervised_multimodal_blend_v1"
+    assert st.json()["prod_ranker_version"] == "unsupervised_multimodal_blend_v2_jsd_min10"
     assert st.json()["prod_ranker_loaded"] is False
     assert st.json()["remote_llm_enabled"] is False
 

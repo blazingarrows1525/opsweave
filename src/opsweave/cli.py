@@ -14,6 +14,7 @@ from opsweave.api.attribution import render_investigation_markdown
 from opsweave.ingestion.generic.adapter import build_signal_input_from_files
 from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
 from opsweave.retrieval.hybrid import build_runbook_index
+from opsweave.retrieval.postmortems import ingest_postmortem_markdown
 
 
 def _bundled_demo_dir(sub: str) -> Path:
@@ -78,7 +79,10 @@ def _cmd_status() -> int:
         pkg: importlib.util.find_spec(pkg) is not None
         for pkg in ("torch", "qdrant_client", "sentence_transformers", "lightgbm")
     }
-    prod_bundle = (Path("artifacts/m5_prod_v1/manifest.json")).exists()
+    prod_bundle = (
+        Path("artifacts/m5_prod_v2/manifest.json").exists()
+        or Path("artifacts/m5_prod_v1/manifest.json").exists()
+    )
     print(
         json.dumps(
             {
@@ -136,6 +140,18 @@ def main(argv: list[str] | None = None) -> None:
     p_ot.add_argument("--out", default=None)
 
     sub.add_parser("status", help="Show installed optional extras and local artifact readiness.")
+
+    p_pm = sub.add_parser(
+        "ingest-postmortem",
+        help="Redact, injection-screen, and store a Markdown postmortem for Hybrid RAG.",
+    )
+    p_pm.add_argument("path", help="Path to Markdown postmortem file.")
+    p_pm.add_argument("--doc-id", default=None, help="Override document identifier.")
+    p_pm.add_argument(
+        "--out-dir",
+        default="data/runtime_postmortems",
+        help="Destination directory for redacted postmortem storage.",
+    )
 
     p_srv = sub.add_parser("serve", help="Run FastAPI v1 read-only server.")
     p_srv.add_argument("--host", default="127.0.0.1")
@@ -202,6 +218,32 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(0)
     if args.command == "status":
         sys.exit(_cmd_status())
+    if args.command == "ingest-postmortem":
+        src = Path(args.path)
+        doc_id = args.doc_id or src.stem
+        _, receipt = ingest_postmortem_markdown(
+            doc_id=doc_id,
+            markdown=src.read_text(encoding="utf-8"),
+            target_dir=Path(args.out_dir),
+        )
+        print(
+            json.dumps(
+                {
+                    "doc_id": receipt.doc_id,
+                    "stored_path": receipt.stored_path,
+                    "integrity_sha256": receipt.integrity_sha256,
+                    "total_chunks": receipt.total_chunks,
+                    "indexed_chunks": receipt.indexed_chunks,
+                    "quarantined_chunks": receipt.quarantined_chunks,
+                    "redactions_applied": receipt.redactions_applied,
+                    "trust_level": receipt.trust_level,
+                    "origin": receipt.origin,
+                },
+                indent=2,
+            )
+        )
+        raise SystemExit(0)
+
     if args.command == "serve":
         sys.exit(_cmd_serve(args.host, args.port))
 
