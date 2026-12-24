@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "opsweave"
-version = "0.5.0"
+version = "0.6.0"
 description = "Evidence-gated multimodal AI incident intelligence and root-cause investigation platform"
 readme = "README.md"
 license = { file = "LICENSE" }
