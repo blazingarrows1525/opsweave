@@ -1,0 +1,274 @@
+{
+  "experiment_id": "exp_sparse_jsd_ablation_v1",
+  "generated_at_utc": "2026-12-24T07:02:24.974866Z",
+  "dataset_name": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+  "incident_count": 720,
+  "pooled": [
+    {
+      "min_count_per_window": 0,
+      "placebo_n": 360,
+      "faulty_n": 360,
+      "placebo_saturated_rate": 0.2167,
+      "placebo_p95": 1.0,
+      "faulty_median": 0.4177,
+      "auroc_healthy_vs_faulty": 0.6123
+    },
+    {
+      "min_count_per_window": 5,
+      "placebo_n": 360,
+      "faulty_n": 360,
+      "placebo_saturated_rate": 0.0056,
+      "placebo_p95": 0.5734,
+      "faulty_median": 0.2009,
+      "auroc_healthy_vs_faulty": 0.5997
+    },
+    {
+      "min_count_per_window": 10,
+      "placebo_n": 360,
+      "faulty_n": 360,
+      "placebo_saturated_rate": 0.0,
+      "placebo_p95": 0.2325,
+      "faulty_median": 0.2003,
+      "auroc_healthy_vs_faulty": 0.673
+    },
+    {
+      "min_count_per_window": 20,
+      "placebo_n": 360,
+      "faulty_n": 360,
+      "placebo_saturated_rate": 0.0,
+      "placebo_p95": 0.2254,
+      "faulty_median": 0.1077,
+      "auroc_healthy_vs_faulty": 0.6038
+    }
+  ],
+  "by_suite": {
+    "RE2-OB": [
+      {
+        "min_count_per_window": 0,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.0049,
+        "faulty_median": 0.0015,
+        "auroc_healthy_vs_faulty": 0.4544
+      },
+      {
+        "min_count_per_window": 5,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.0049,
+        "faulty_median": 0.0015,
+        "auroc_healthy_vs_faulty": 0.4477
+      },
+      {
+        "min_count_per_window": 10,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.0049,
+        "faulty_median": 0.0015,
+        "auroc_healthy_vs_faulty": 0.4477
+      },
+      {
+        "min_count_per_window": 20,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.0049,
+        "faulty_median": 0.0014,
+        "auroc_healthy_vs_faulty": 0.4389
+      }
+    ],
+    "RE2-SS": [
+      {
+        "min_count_per_window": 0,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.3556,
+        "placebo_p95": 1.0,
+        "faulty_median": 1.0,
+        "auroc_healthy_vs_faulty": 0.6749
+      },
+      {
+        "min_count_per_window": 5,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.3983,
+        "faulty_median": 0.0853,
+        "auroc_healthy_vs_faulty": 0.6744
+      },
+      {
+        "min_count_per_window": 10,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.2664,
+        "faulty_median": 0.0817,
+        "auroc_healthy_vs_faulty": 0.7873
+      },
+      {
+        "min_count_per_window": 20,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.2585,
+        "faulty_median": 0.0335,
+        "auroc_healthy_vs_faulty": 0.5448
+      }
+    ],
+    "RE2-TT": [
+      {
+        "min_count_per_window": 0,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.1889,
+        "placebo_p95": 1.0,
+        "faulty_median": 0.3388,
+        "auroc_healthy_vs_faulty": 0.6304
+      },
+      {
+        "min_count_per_window": 5,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0111,
+        "placebo_p95": 0.6342,
+        "faulty_median": 0.2124,
+        "auroc_healthy_vs_faulty": 0.522
+      },
+      {
+        "min_count_per_window": 10,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.2318,
+        "faulty_median": 0.2108,
+        "auroc_healthy_vs_faulty": 0.7416
+      },
+      {
+        "min_count_per_window": 20,
+        "placebo_n": 90,
+        "faulty_n": 90,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.2318,
+        "faulty_median": 0.2011,
+        "auroc_healthy_vs_faulty": 0.5802
+      }
+    ],
+    "RE3-OB": [
+      {
+        "min_count_per_window": 0,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.0187,
+        "faulty_median": 0.4807,
+        "auroc_healthy_vs_faulty": 1.0
+      },
+      {
+        "min_count_per_window": 5,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.0187,
+        "faulty_median": 0.4574,
+        "auroc_healthy_vs_faulty": 1.0
+      },
+      {
+        "min_count_per_window": 10,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.0187,
+        "faulty_median": 0.4574,
+        "auroc_healthy_vs_faulty": 1.0
+      },
+      {
+        "min_count_per_window": 20,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.0187,
+        "faulty_median": 0.4574,
+        "auroc_healthy_vs_faulty": 1.0
+      }
+    ],
+    "RE3-SS": [
+      {
+        "min_count_per_window": 0,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.2667,
+        "placebo_p95": 1.0,
+        "faulty_median": 0.9538,
+        "auroc_healthy_vs_faulty": 0.6494
+      },
+      {
+        "min_count_per_window": 5,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0333,
+        "placebo_p95": 0.7264,
+        "faulty_median": 0.5056,
+        "auroc_healthy_vs_faulty": 0.6456
+      },
+      {
+        "min_count_per_window": 10,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.1989,
+        "faulty_median": 0.5056,
+        "auroc_healthy_vs_faulty": 0.9167
+      },
+      {
+        "min_count_per_window": 20,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.1989,
+        "faulty_median": 0.4598,
+        "auroc_healthy_vs_faulty": 0.7956
+      }
+    ],
+    "RE3-TT": [
+      {
+        "min_count_per_window": 0,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.7,
+        "placebo_p95": 1.0,
+        "faulty_median": 1.0,
+        "auroc_healthy_vs_faulty": 0.5922
+      },
+      {
+        "min_count_per_window": 5,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.4907,
+        "faulty_median": 0.2788,
+        "auroc_healthy_vs_faulty": 0.7644
+      },
+      {
+        "min_count_per_window": 10,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.3233,
+        "faulty_median": 0.2788,
+        "auroc_healthy_vs_faulty": 0.9167
+      },
+      {
+        "min_count_per_window": 20,
+        "placebo_n": 30,
+        "faulty_n": 30,
+        "placebo_saturated_rate": 0.0,
+        "placebo_p95": 0.2301,
+        "faulty_median": 0.207,
+        "auroc_healthy_vs_faulty": 0.6933
+      }
+    ]
+  }
+}

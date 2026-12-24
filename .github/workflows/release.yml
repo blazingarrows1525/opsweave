@@ -18,7 +18,18 @@ jobs:
       - run: uv python install 3.12
       - run: uv sync --locked
       - run: uv build
+      - name: Smoke-test standalone wheel outside repo CWD
+        run: |
+          uv venv /tmp/opsweave-wheel-test --python 3.12
+          uv pip install --python /tmp/opsweave-wheel-test/bin/python dist/*.whl
+          (cd /tmp && /tmp/opsweave-wheel-test/bin/opsweave status && /tmp/opsweave-wheel-test/bin/opsweave demo --format markdown > /dev/null)
       - run: uv run --no-sync python scripts/generate_sbom.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-artifacts
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
       - uses: softprops/action-gh-release@v3
         with:
           files: |
@@ -26,3 +37,19 @@ jobs:
             dist/*.tar.gz
             docs/security/sbom.cdx.json
           generate_release_notes: true
+
+  publish-pypi:
+    needs: build-release
+    if: vars.PYPI_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/opsweave
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-artifacts
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
