@@ -21,10 +21,11 @@ from opsweave.common.redaction import (
     normalise_log_for_mining,
     redact_sensitive_text,
 )
+from opsweave.common.silence import compute_silence_arrays
 from opsweave.ingestion.rcaeval.aliases import resolve_canonical_service_id
 from opsweave.schemas.multimodal import LogTemplate
 
-LOG_FEATURE_VERSION = "logs_v1.2.0"
+LOG_FEATURE_VERSION = "logs_v1.3.0"
 MIN_JSD_WINDOW_COUNT = 10
 
 _ERROR_KEYWORD_RE = re.compile(
@@ -124,6 +125,9 @@ def analyze_case_logs(
                 "log_unique_unseen_templates": 0.0,
                 "log_template_jsd": 0.0,
                 "log_entropy_delta": 0.0,
+                "log_peer_drop_frac": 0.0,
+                "log_excess_drop_log": 0.0,
+                "log_drop_z": 0.0,
             }
             for svc in sorted(cands_seed)
         ]
@@ -339,10 +343,24 @@ def analyze_case_logs(
         prompt_injection_hits=prompt_inj_total,
         redaction_count=redaction_total,
         templates=templates,
-        service_features=pd.DataFrame(rows),
+        service_features=_attach_log_silence(pd.DataFrame(rows)),
         scores_by_detector={
             "M2a_log_error_burst": err_scores,
             "M2b_log_template_jsd": jsd_scores,
         },
         evidence_refs_by_service=evidence_refs,
     )
+
+
+def _attach_log_silence(df: pd.DataFrame) -> pd.DataFrame:
+    if df.empty:
+        return df
+    p_drop, e_drop, z_drop = compute_silence_arrays(
+        df["log_norm_count"].to_numpy(dtype="float64"),
+        df["log_fault_count"].to_numpy(dtype="float64"),
+    )
+    out = df.copy()
+    out["log_peer_drop_frac"] = p_drop
+    out["log_excess_drop_log"] = e_drop
+    out["log_drop_z"] = z_drop
+    return out
