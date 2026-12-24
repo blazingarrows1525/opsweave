@@ -27,6 +27,19 @@ cabinets without a canvas in the machine room. A lost graphics context falls bac
 Add `?3d=off` or `?3d=on` to an address to force either version, for example to compare them or in
 tests.
 
+## The Evidence Gate page
+
+`/workbench` shows made-up recordings with real results. `scripts/export_workbench_demo.py` builds the
+recordings and runs the product's own code on them. Run it again after a change to `diff`, `verify`,
+`doctor`, `memory` or their thresholds: `tests/unit/test_m36_workbench_demo.py` fails until then.
+
+- In the demo the page shows those results. Only drafts are checked in the browser (`lib/verify.ts`),
+  since visitors write their own. `tests/e2e/verify.spec.ts` compares that checker with the Python one,
+  so change both together.
+- With a backend, `useAnswer()` in `lib/workbench.ts` sends the recording there. Errors are shown, and
+  the demo's results never stand in for a missing answer.
+- `components/ledger.tsx` is the table to sort, filter and open. In a narrow space its rows become cards.
+
 ## Rules worth keeping
 
 - A scene is loaded with `import()`, draws only while it is on screen, and is disposed on leaving.

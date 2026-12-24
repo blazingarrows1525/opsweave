@@ -15,7 +15,7 @@ interface Ablation {
   ablations?: { event_grouped?: Record<string, Overall | undefined> };
 }
 
-/** What became of the versions that were tested to answer in OpsWeave. */
+/** What became of the versions and settings that were tested for use in OpsWeave. */
 const OUTCOME: Record<string, "In use" | "Replaced" | "Not in use"> = {
   exp_m5_prod_oof_serving_bundle_v4: "In use",
   exp_m5_prod_oof_serving_bundle_v3: "Replaced",
@@ -26,6 +26,7 @@ const OUTCOME: Record<string, "In use" | "Replaced" | "Not in use"> = {
   exp_m25_hard_silence_v1: "Not in use",
   exp_m26_invariant_lambdarank_v1: "Not in use",
   exp_m27_lambdarank_factorial_v1: "Not in use",
+  exp_m35_evidence_gate_calibration_v1: "In use",
 };
 
 const INPUTS = [

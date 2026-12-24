@@ -5,6 +5,7 @@ import { Bars, Curve, MARK } from "@/components/charts";
 import { DataTable, Drawer, PageHead, Plate, Readouts, StateBanner } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
 import { percent, words } from "@/lib/format";
+import { CALIBRATION, POLICY, TESTED_ON, useWorkbench, type Calibration } from "@/lib/workbench";
 import uploads from "@/public/demo/upload_facts.json";
 
 // ---------------------------------------------------------------- shapes of the results files
@@ -226,6 +227,8 @@ function Question({ title, note, children }: { title: string; note: string; chil
 
 const SERVED = "exp_m28_decoupled_gate_v1";
 const CHECKS = "phase7_8_eval_v1";
+/** Three random picks: of the 87 incidents that were left to search, 12 had the same fault. */
+const RANDOM_TOP_3 = 1 - (75 * 74 * 73) / (87 * 86 * 85);
 
 function Headline({ now: { acc, gates }, fakes }: { now: { acc: Accuracy; gates: Gates }; fakes: Checks["E8_with_verifier_hallucination_probe"] }) {
   const own = right(acc.re2) + right(acc.re3);
@@ -254,11 +257,12 @@ export function View() {
   const checks = useResults<Checks>(CHECKS);
   const now = served.data?.models.m28_decoupled_primary;
   const fakes = checks.data?.E8_with_verifier_hallucination_probe;
+  const random = useWorkbench().data?.memory.measured;
 
   return (
     <>
       <PageHead title="Evaluation Studio">
-        How often OpsWeave is right, and how often it stays silent when it should. Measured on 735 recorded failures from the benchmark it learned from, and on 538 from two others.
+        The record of how OpsWeave was tested: how often it is right, and how often it stays silent when it should. Measured on 735 recorded failures from the benchmark it learned from, and on 538 from two others.
       </PageHead>
       <StateBanner loading={served.isLoading || checks.isLoading} error={served.error || checks.error} />
       <div className="space-y-8">
@@ -702,6 +706,91 @@ export function View() {
           </Result>
         </Question>
 
+        <Question title="Do the everyday checks hold up?" note="The Evidence Gate compares releases, checks drafts and looks up past incidents. Its limits were set on healthy recordings from one part of the benchmark and then tried on the others.">
+          <Result<Calibration>
+            id={CALIBRATION}
+            title="Comparing a system before and after"
+            finding={({ diff_gate_comparison: { [POLICY.before]: a, [POLICY.balanced]: b, [POLICY.strict]: c } }) =>
+              `With the new limits, false alarms fell from ${percent(a.results.re3_healthy.rate)} to ${percent(b.results.re3_healthy.rate)} on healthy recordings that were not used to set them. With only 2.5 minutes of baseline they are still at ${percent(b.results.orca_healthy.rate)}, or ${percent(c.results.orca_healthy.rate)} with the strict setting.`
+            }
+          >
+            {({ diff_gate_comparison: d }) => {
+              const settings = [
+                { name: "First version", color: MARK.rest, results: d[POLICY.before].results },
+                { name: "Balanced, in use", color: MARK.main, results: d[POLICY.balanced].results },
+                { name: "Strict, in use", color: MARK.against, results: d[POLICY.strict].results },
+              ];
+              const bars = (pick: (t: (typeof TESTED_ON)[number]) => keyof (typeof settings)[number]["results"] | null) =>
+                TESTED_ON.flatMap((t) => {
+                  const key = pick(t);
+                  return key ? [{ name: t.name, note: `${settings[0].results[key].n} recordings, ${t.note}`, values: settings.map((s) => s.results[key].rate) }] : [];
+                });
+              return (
+                <div className="space-y-7">
+                  <div>
+                    <h3 className="mb-3 font-semibold text-ops-lamp">Healthy systems called regressed (lower is better)</h3>
+                    <Bars label="False alarms with each setting" max={1} format={(v) => percent(v)} series={settings} rows={bars((t) => t.healthy)} />
+                  </div>
+                  <div>
+                    <h3 className="mb-3 font-semibold text-ops-lamp">Faults noticed (higher is better)</h3>
+                    <Bars label="Faults noticed with each setting" max={1} format={(v) => percent(v)} series={settings} rows={bars((t) => t.fault)} />
+                  </div>
+                  <p className="max-w-[78ch] text-[0.93rem] leading-relaxed text-ops-muted">
+                    Fewer false alarms have a price: of code faults, balanced notices {percent(d[POLICY.balanced].results.re3_fault.rate)} where the first version noticed{" "}
+                    {percent(d[POLICY.before].results.re3_fault.rate)}. The limit for errors in logs could not be set from these recordings and is a rule of thumb.
+                  </p>
+                </div>
+              );
+            }}
+          </Result>
+          <Result<Calibration>
+            id={CALIBRATION}
+            title="Checking drafts"
+            finding={({ verify_adversarial_suite: v }) =>
+              `Caught ${percent(v.exaggerated_catch_rate, 0)} of numbers that were far too high and ${percent(v.causal_overclaim_catch_rate, 0)} of claimed causes in ${v.n_incidents} drafts each. The drafts were written from a template, not by people.`
+            }
+          >
+            {({ verify_adversarial_suite: v }) => (
+              <DataTable
+                label="Drafts checked against recordings"
+                head={["Kind of draft", "Drafts", "Should be stopped", "Stopped"]}
+                text={[2]}
+                rows={[
+                  ["Correct and worded with care", v.n_incidents, "no", v.truthful_false_block_rate],
+                  ["With a number more than three times too high", v.n_incidents, "yes", v.exaggerated_catch_rate],
+                  ["Naming a cause as if it were proven", v.n_incidents, "yes", v.causal_overclaim_catch_rate],
+                  ["Overlooking a service that went silent", v.n_hard_silent_cases, "yes", v.silent_blind_spot_catch_rate],
+                ].map(([name, n, wanted, stopped]) => ({ key: String(name), cells: [name, n, wanted, percent(Number(stopped))] }))}
+              />
+            )}
+          </Result>
+          <Result<Calibration>
+            id={CALIBRATION}
+            title="Looking up past incidents that looked alike"
+            finding={({ memory_symptom_retrieval: { re2_loso_same_fault: m } }) =>
+              `No better than chance so far: the first match had the same kind of fault in ${percent(m.same_fault_hit_at_1)} of ${m.n} incidents${random ? `, and a random one would in ${percent(random.random_at_1)}` : ""}.`
+            }
+          >
+            {({ memory_symptom_retrieval: { re2_loso_same_fault: m } }) =>
+              random && (
+                <Bars
+                  label="How often a past incident with the same fault was found"
+                  max={1}
+                  format={(v) => percent(v)}
+                  series={[
+                    { name: "Search by symptoms", color: MARK.main },
+                    { name: "Picking at random", color: MARK.rest },
+                  ]}
+                  rows={[
+                    { name: "First match", values: [m.same_fault_hit_at_1, random.random_at_1] },
+                    { name: "One of the first three", values: [m.same_fault_hit_at_3, random.random_at_3] },
+                  ]}
+                />
+              )
+            }
+          </Result>
+        </Question>
+
         <Question title="What was tried and is not in use?" note="The rules for taking over were written down before each test. Each of these versions broke at least one of them or was only run for comparison. None of them is in use.">
           <Result<{ orca_breakdown: Record<"pod_failure" | "non_pod_failure", { m5e_v3: Tested; s1: Tested }>; accuracy: { orca: { m5e_v3: Tested; s1: Tested } }; trigger_stats: { orca_healthy: { triggers: number; n: number } } }>
             id="exp_m25_hard_silence_v1"
@@ -878,20 +967,23 @@ export function View() {
           <Result<Checks>
             id={CHECKS}
             title="Similar incidents from the past"
-            finding={(d) => `Describing the symptoms finds an incident with the same kind of fault among the top 3 in ${percent(d.E7c_anomaly_signature_only_logo.same_fault_hit_at_3)} of cases. Searching by service name alone never does.`}
+            finding={(d) => `Describing the symptoms finds an incident with the same kind of fault among the top 3 in ${percent(d.E7c_anomaly_signature_only_logo.same_fault_hit_at_3)} of cases. Three random picks would in ${percent(RANDOM_TOP_3)}.`}
           >
             {(d) => (
-              <DataTable
-                label="Searching for similar incidents"
-                head={["Searched by", "Same fault first", "Same fault in the top 3", "Same service in the top 3"]}
-                rows={(
-                  [
-                    ["Service name", d.E7a_service_only_logo],
-                    ["Symptoms and strongest metric", d.E7b_anomaly_signature_plus_top_metric_logo],
-                    ["Symptoms only", d.E7c_anomaly_signature_only_logo],
-                  ] as const
-                ).map(([name, r]) => ({ key: name, cells: [name, percent(r.same_fault_hit_at_1), percent(r.same_fault_hit_at_3), share(r.same_service_hit_at_3)] }))}
-              />
+              <>
+                <DataTable
+                  label="Searching for similar incidents"
+                  head={["Searched by", "Same fault first", "Same fault in the top 3", "Same service in the top 3"]}
+                  rows={(
+                    [
+                      ["Service name", d.E7a_service_only_logo],
+                      ["Symptoms and strongest metric", d.E7b_anomaly_signature_plus_top_metric_logo],
+                      ["Symptoms only", d.E7c_anomaly_signature_only_logo],
+                    ] as const
+                  ).map(([name, r]) => ({ key: name, cells: [name, percent(r.same_fault_hit_at_1), percent(r.same_fault_hit_at_3), share(r.same_service_hit_at_3)] }))}
+                />
+                <p className="mt-3 max-w-[80ch] text-[0.93rem] leading-relaxed text-ops-muted">Incidents with the same fault in the same service were left out, so a search by service name cannot find the fault here.</p>
+              </>
             )}
           </Result>
         </Question>
