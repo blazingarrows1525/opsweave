@@ -14,10 +14,11 @@ from datetime import UTC, datetime
 import numpy as np
 import pandas as pd
 
+from opsweave.common.silence import compute_silence_arrays
 from opsweave.ingestion.rcaeval.aliases import resolve_canonical_service_id
 from opsweave.schemas.multimodal import TraceEdgeSummary
 
-TRACE_FEATURE_VERSION = "traces_v1.1.0"
+TRACE_FEATURE_VERSION = "traces_v1.2.0"
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,9 @@ def analyze_case_traces(
                 "trace_error_rate_delta": 0.0,
                 "trace_leaf_error_ratio": 0.0,
                 "trace_slowest_span_share": 0.0,
+                "trace_peer_drop_frac": 0.0,
+                "trace_excess_drop_log": 0.0,
+                "trace_drop_z": 0.0,
             }
             for svc in sorted(cands_seed)
         ]
@@ -303,10 +307,24 @@ def analyze_case_traces(
         null_status_spans=null_status_count,
         missing_parent_span_count=missing_parent_count,
         observed_edges=edges,
-        service_features=pd.DataFrame(rows),
+        service_features=_attach_trace_silence(pd.DataFrame(rows)),
         scores_by_detector={
             "M3a_trace_self_p95": self_p95_scores,
             "M3b_trace_leaf_error": leaf_err_scores,
         },
         evidence_refs_by_service=evidence_refs,
     )
+
+
+def _attach_trace_silence(df: pd.DataFrame) -> pd.DataFrame:
+    if df.empty:
+        return df
+    p_drop, e_drop, z_drop = compute_silence_arrays(
+        df["trace_norm_spans"].to_numpy(dtype="float64"),
+        df["trace_fault_spans"].to_numpy(dtype="float64"),
+    )
+    out = df.copy()
+    out["trace_peer_drop_frac"] = p_drop
+    out["trace_excess_drop_log"] = e_drop
+    out["trace_drop_z"] = z_drop
+    return out

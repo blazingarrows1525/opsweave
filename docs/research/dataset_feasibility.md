@@ -65,3 +65,11 @@
 - **Repository:** `https://github.com/logpai/loghub` (pushed `2026-12-21`).
 - **Licence:** Custom academic/research licence (`NOASSERTION` on GitHub): free for research/academic work with repo URL reference and ISSRE 2023 citation (Zhu et al., 2023); sub-datasets may carry distinct upstream terms.
 - **Status:** Deferred (`NOT_DOWNLOADED`). Not microservice multimodal root-cause ground truth.
+
+## 4. OpenRCA 2.0 (External Test)
+
+- **Source:** `https://huggingface.co/datasets/anon-ops/ops-lite` at `581eba39d0bfd2d397eded6cd7cbe3303255521a`, Apache-2.0, `6,372` files, `2,872,907,615` bytes, all matching their published hashes. The publisher's account is anonymous.
+- **Content:** `455` fault injections on Train Ticket, Hotel Reservation and the OpenTelemetry Demo with metrics, logs and traces. `437` have one root service.
+- **Use:** external test of the ranker, see `docs/experiment_reports/milestone_21_openrca2_external_test.md`.
+- **Considered and not used:** NURSE (CC BY-NC 4.0), AnoMod (CC BY 4.0).
+- **Second external test — Nezha (FSE 2023):** `https://github.com/IntelligentDDS/Nezha` at `d8140101fdb4e7dfb60d3ef9f64706f382b68470`, MIT, `1,172` files (`3,038,162,628` bytes), Git blob SHA-1 verified (`data/manifests/nezha_manifest.json`). `101` faults (`56` OB, `45` TT); see `docs/experiment_reports/milestone_24_nezha_external_test.md`.

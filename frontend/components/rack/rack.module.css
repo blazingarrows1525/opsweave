@@ -130,6 +130,25 @@
   max-height: 68px;
 }
 
+/* the strip between two parts of the rack */
+.part {
+  flex: none;
+  padding: 7px 2px 1px;
+  color: #a9adb6;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.stage[data-collapsed] .part {
+  height: 1px;
+  margin: 5px 0;
+  padding: 0;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.2);
+  color: transparent;
+}
+
 /* the link itself never moves, so the blade can slide away from under the pointer without flicker */
 .blade {
   position: absolute;

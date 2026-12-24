@@ -211,6 +211,16 @@ def build_investigation_graph(
             warnings.append("no_telemetry_modalities_available")
         if dq.get("missing_value_ratio", 0.0) and float(dq["missing_value_ratio"]) > 0.25:
             warnings.append(f"high_missing_ratio:{dq['missing_value_ratio']}")
+        raw_base_s = (state.get("signal_summary_input") or {}).get("baseline_duration_s")
+        if (
+            isinstance(raw_base_s, (int, float))
+            and not isinstance(raw_base_s, bool)
+            and float(raw_base_s) < 600.0
+        ):
+            warnings.append(
+                f"short_baseline_warning:baseline_s={round(float(raw_base_s), 1)}"
+                "<600.0:upload_false_alarms_elevated_below_10m"
+            )
         return {
             "data_quality_report": dq,
             "warnings": warnings,
@@ -561,6 +571,12 @@ def build_investigation_graph(
             min_modalities=int(policy.get("min_modalities", 1)),
             incident_exceedance=exceedance,
             score_is_calibrated=calibrated,
+            confidence_candidates=(state.get("signal_summary_input") or {}).get(
+                "confidence_candidates"
+            ),
+            min_confidence_score=(state.get("signal_summary_input") or {}).get(
+                "min_confidence_score"
+            ),
         )
         return {
             "sufficiency_decision": decision.model_dump(mode="json"),

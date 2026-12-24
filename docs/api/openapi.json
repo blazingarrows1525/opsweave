@@ -3,7 +3,7 @@
   "info": {
     "title": "OpsWeave API",
     "description": "Evidence-gated multimodal incident intelligence API (read-only).",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -1864,6 +1864,228 @@
           }
         }
       }
+    },
+    "/api/v1/diff": {
+      "post": {
+        "summary": "Diff Windows",
+        "operationId": "diff_windows_api_v1_diff_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiffWindowRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Diff Windows Api V1 Diff Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/verify": {
+      "post": {
+        "summary": "Verify Draft",
+        "operationId": "verify_draft_api_v1_verify_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Verify Draft Api V1 Verify Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor": {
+      "post": {
+        "summary": "Doctor Audit",
+        "operationId": "doctor_audit_api_v1_doctor_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorAuditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Doctor Audit Api V1 Doctor Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1960,6 +2182,48 @@
         },
         "type": "object",
         "title": "AlertmanagerWebhookPayload"
+      },
+      "DiffWindowRequest": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/TelemetrySnapshot"
+          },
+          "after": {
+            "$ref": "#/components/schemas/TelemetrySnapshot"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "strict"
+            ],
+            "title": "Mode",
+            "default": "balanced"
+          },
+          "strict_baseline": {
+            "type": "boolean",
+            "title": "Strict Baseline",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "DiffWindowRequest"
+      },
+      "DoctorAuditRequest": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/TelemetrySnapshot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot"
+        ],
+        "title": "DoctorAuditRequest"
       },
       "FeedbackCreateRequest": {
         "properties": {
@@ -2138,6 +2402,40 @@
         "type": "object",
         "title": "InvestigationCreateRequest"
       },
+      "LogEvent": {
+        "properties": {
+          "time_s": {
+            "type": "number",
+            "title": "Time S"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level",
+            "default": ""
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": ""
+          },
+          "source_ref": {
+            "type": "string",
+            "title": "Source Ref",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_s",
+          "service"
+        ],
+        "title": "LogEvent",
+        "description": "One redacted log line."
+      },
       "PaginatedResponse": {
         "properties": {
           "items": {
@@ -2241,6 +2539,55 @@
           "decision"
         ],
         "title": "ReviewDecisionRequest"
+      },
+      "SpanEvent": {
+        "properties": {
+          "time_s": {
+            "type": "number",
+            "title": "Time S"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "duration_ms": {
+            "type": "number",
+            "title": "Duration Ms"
+          },
+          "is_error": {
+            "type": "boolean",
+            "title": "Is Error",
+            "default": false
+          },
+          "has_status_code": {
+            "type": "boolean",
+            "title": "Has Status Code",
+            "default": true
+          },
+          "span_id": {
+            "type": "string",
+            "title": "Span Id",
+            "default": ""
+          },
+          "parent_span_id": {
+            "type": "string",
+            "title": "Parent Span Id",
+            "default": ""
+          },
+          "source_ref": {
+            "type": "string",
+            "title": "Source Ref",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_s",
+          "service",
+          "duration_ms"
+        ],
+        "title": "SpanEvent",
+        "description": "One normalized trace span."
       },
       "TelemetryInvestigationRequest": {
         "properties": {
@@ -2408,6 +2755,86 @@
         ],
         "title": "TelemetryInvestigationRequest"
       },
+      "TelemetrySnapshot": {
+        "properties": {
+          "system_id": {
+            "type": "string",
+            "title": "System Id",
+            "default": "app"
+          },
+          "source_kind": {
+            "type": "string",
+            "enum": [
+              "file",
+              "live",
+              "mixed"
+            ],
+            "title": "Source Kind",
+            "default": "file"
+          },
+          "source_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Refs"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/LogEvent"
+            },
+            "type": "array",
+            "title": "Logs"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/SpanEvent"
+            },
+            "type": "array",
+            "title": "Spans"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "redactions_applied": {
+            "type": "integer",
+            "title": "Redactions Applied",
+            "default": 0
+          },
+          "malformed_rows_skipped": {
+            "type": "integer",
+            "title": "Malformed Rows Skipped",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "TelemetrySnapshot",
+        "description": "Windowed metrics, logs, and traces from files or live read-only endpoints."
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -2447,6 +2874,29 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerifyDraftRequest": {
+        "properties": {
+          "draft": {
+            "type": "string",
+            "maxLength": 50000,
+            "minLength": 1,
+            "title": "Draft"
+          },
+          "before": {
+            "$ref": "#/components/schemas/TelemetrySnapshot"
+          },
+          "after": {
+            "$ref": "#/components/schemas/TelemetrySnapshot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft",
+          "before",
+          "after"
+        ],
+        "title": "VerifyDraftRequest"
       }
     }
   }

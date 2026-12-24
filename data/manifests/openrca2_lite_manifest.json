@@ -1,0 +1,8 @@
+{
+  "source": "https://huggingface.co/datasets/anon-ops/ops-lite",
+  "revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+  "licence": "Apache-2.0",
+  "file_count": 6372,
+  "total_bytes": 2872907615,
+  "tree_sha256": "97e6ab601791ba65df1de816944bb111fec34ac0f29b215fc9b0b67394283680"
+}

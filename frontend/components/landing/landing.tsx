@@ -24,6 +24,8 @@ export interface LandingFacts {
   /** One row per benchmark case: suite, service, fault, 1 if the first guess was right, first guess. */
   cases: { suites: string[]; right: number; total: number; rows: [number, string, string, number, string][] };
   falseAlarms: { blamed: number; windows: number };
+  /** First guesses on incidents recorded by other teams. */
+  elsewhere: { right: number; total: number };
 }
 
 // ---------------------------------------------------------------- shared pieces
@@ -107,6 +109,9 @@ function Arrival() {
         <div className={css.actions}>
           <Link href="/command" className={css.key}>
             Open the app
+          </Link>
+          <Link href="/workbench" className={css.quiet}>
+            Try the Evidence Gate
           </Link>
           <a
             href="#symptom"
@@ -342,7 +347,7 @@ const resultsPlace = (p: number, _t: number, v: View) =>
   p > 5.1 && p < 6.1 ? facing(ramp(p, 5.36, 5.46) * (1 - ramp(p, 5.84, 5.92)), mix(-0.92, 0, v.tall), mix(1.36, 0.7, v.tall), 31.25) : null;
 const resultsWidth = (v: View) => mix(1.74, 1.36, v.tall);
 
-function Results({ cases, falseAlarms }: { cases: LandingFacts["cases"]; falseAlarms: LandingFacts["falseAlarms"] }) {
+function Results({ cases, falseAlarms, elsewhere }: Pick<LandingFacts, "cases" | "falseAlarms" | "elsewhere">) {
   const { scene } = useHall();
   const label = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -372,6 +377,10 @@ function Results({ cases, falseAlarms }: { cases: LandingFacts["cases"]; falseAl
           <p>
             Each drive in this wall is one incident from the public RCAEval benchmark, scored by a model that had never seen
             it. The {cases.total - cases.right} red ones are the ones it got wrong.
+          </p>
+          <p>
+            On {elsewhere.total} incidents recorded by other teams it was right first time on only {elsewhere.right}. Expect
+            that on a system it doesn&rsquo;t know.
           </p>
           <p>
             On {falseAlarms.windows} healthy windows it blamed a service {falseAlarms.blamed} times.
@@ -529,7 +538,7 @@ export function Landing({ facts }: { facts: LandingFacts }) {
         <Cause run={facts.gate["metrics+logs+traces"]} cpu={facts.evidence.cpu} />
         <Receipts evidence={facts.evidence} />
         <Gate gate={facts.gate} threshold={facts.policy.min_top_score} />
-        <Results cases={facts.cases} falseAlarms={facts.falseAlarms} />
+        <Results cases={facts.cases} falseAlarms={facts.falseAlarms} elsewhere={facts.elsewhere} />
         <Rooms />
       </main>
       <footer className={css.end}>
