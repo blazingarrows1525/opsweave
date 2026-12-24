@@ -13,6 +13,7 @@ All notable releases of **OpsWeave** are documented here.
 - The chosen incident is part of the address on `/topology`, `/telemetry` and `/evidence` (`?investigation=<id>`).
 - Telemetry uploads take files, chosen or dropped, besides pasted text.
 - Metrics tables with a `service` column (one row per time and service), in the CLI, the API and the upload form.
+- **External test on OpenRCA 2.0** (`437` cases, `docs/experiment_reports/milestone_21_openrca2_external_test.md`): the served ranker names the right service first in `49.7%` of cases, against `90.6%` on RCAEval. A ranker retrained on both datasets missed the promotion rules and is not used.
 
 ### Changed
 - Evaluation Studio is ordered by five questions, with every experiment behind a drawer.
