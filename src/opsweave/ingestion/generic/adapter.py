@@ -53,6 +53,34 @@ def _split_service_metric(col: str) -> tuple[str, str]:
     return col.strip(), "value"
 
 
+def _read_metrics(path: Path) -> tuple[pd.DataFrame, str | None]:
+    """Read metrics as one row per time and one ``<service>_<metric>`` column per series.
+
+    Tables with a service column (one row per time and service) are turned into that shape.
+    Returns the table and the name of its time column, if it has one.
+    """
+    table = _read_table(path)
+    time_col = next((c for c in ("time", "timestamp", "ts") if c in table.columns), None)
+    names = [c for c in table.columns if c != time_col]
+    service_col = next((c for c in ("service", "service_name") if c in names), None)
+    if service_col is not None:
+        names.remove(service_col)
+    values = table[names].apply(pd.to_numeric, errors="coerce").dropna(axis=1, how="all")
+    if time_col is None:
+        if values.empty or service_col is not None:
+            msg = (
+                "the metrics are not a table OpsWeave can read; expected a time column and one "
+                "column per metric, named <service>_<metric>, or a service column beside them"
+            )
+            raise ValueError(msg)
+        return values, None
+    if service_col is not None and not values.empty:
+        by_service = values.groupby([table[time_col], table[service_col]]).mean().unstack()
+        by_service.columns = [f"{service}:{metric}" for metric, service in by_service.columns]
+        return by_service.dropna(axis=1, how="all").reset_index(), time_col
+    return values.assign(**{time_col: table[time_col]}), time_col
+
+
 def _split_windows(vals: np.ndarray, baseline_len: int) -> tuple[np.ndarray, np.ndarray]:
     """Split into finite baseline and post-alert samples. A gap stays a gap, never a zero."""
     b_end = max(2, min(baseline_len, len(vals) - 2))
@@ -109,8 +137,7 @@ def build_signal_input_from_files(
     system_id: str = "custom",
 ) -> dict[str, Any]:
     """Convert exported metrics/logs/traces files into OpsWeave workflow signal input."""
-    mdf = _read_table(metrics_path)
-    time_col = next((c for c in ("time", "timestamp", "ts") if c in mdf.columns), None)
+    mdf, time_col = _read_metrics(metrics_path)
     if time_col is not None:
         times = pd.to_numeric(mdf[time_col], errors="coerce").to_numpy(dtype="float64")
         mdf = mdf.assign(_t=times).sort_values("_t").reset_index(drop=True)

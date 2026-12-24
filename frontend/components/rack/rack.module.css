@@ -1,0 +1,434 @@
+/* The main menu as a server rack: real boxes in CSS 3D, seen from the middle of the screen. */
+
+.stage {
+  --deep: 96px;
+  --spring: linear(0, 0.29 7%, 0.76 15%, 1.06 24%, 1.13 31%, 1.08 40%, 0.99 55%, 0.985 64%, 1);
+  height: 100%;
+  padding: 14px 30px 14px 18px;
+  perspective: 900px;
+  perspective-origin: 190% 46%;
+}
+
+.rack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  height: 100%;
+  padding: 0 17px;
+  transform-origin: 0 50%;
+  transform: rotateX(var(--turn-x, 0deg)) rotateY(calc(11deg + var(--turn-y, 0deg)));
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+/* A blade at rest lies in the same plane as the rack, and then rounding decides which of the two a
+   click or a tap reaches. So nothing in the rack takes the pointer except what can be pressed. */
+.rack :is(a, button) {
+  pointer-events: auto;
+}
+
+/* the open cabinet behind the blades: two posts with mounting holes, and darkness */
+.back {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, #30343d, #1d2026 9px, #0a0b0e 10px, transparent 26px),
+    linear-gradient(270deg, #3a3f4a, #23262d 9px, #0a0b0e 10px, transparent 26px),
+    linear-gradient(#0b0c10, #040507);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    inset 0 14px 40px rgb(0 0 0 / 0.9),
+    26px 34px 60px rgb(0 0 0 / 0.55);
+  transform: translateZ(-12px);
+}
+
+.back::before,
+.back::after {
+  content: "";
+  position: absolute;
+  inset: 8px auto 8px 3px;
+  width: 4px;
+  background: repeating-linear-gradient(#030405 0 4px, transparent 4px 15px);
+}
+
+.back::after {
+  inset: 8px 3px 8px auto;
+}
+
+/* ---------- brand plate ---------- */
+
+.plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 58px;
+  margin-top: 9px;
+  border-radius: 3px;
+  background: linear-gradient(#2c3038, #1a1c22 55%, #15171c);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 1px 0 #000;
+}
+
+.brand {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 11px;
+  height: 100%;
+  padding-left: 14px;
+  color: #fff6e6;
+  font-size: 1.22rem;
+  font-weight: 750;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+.socket,
+.port {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #000 42%, #565b66 46% 62%, #22252b 66%);
+}
+
+.socket {
+  margin-right: 13px;
+  background: radial-gradient(circle, #ffd21f 34%, #7d6200 42%, #565b66 48% 64%, #22252b 68%);
+}
+
+/* ---------- blades ---------- */
+
+.nav,
+.blades,
+.slot,
+.blade,
+.body {
+  transform-style: preserve-3d;
+}
+
+.nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: static;
+}
+
+.blades {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+}
+
+.slot {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 38px;
+  max-height: 68px;
+}
+
+/* the link itself never moves, so the blade can slide away from under the pointer without flicker */
+.blade {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+
+.body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform 0.5s var(--spring);
+}
+
+.slot[data-on] .body {
+  transform: translateZ(16px);
+}
+
+.slot:has(+ .slot > .blade:is(:hover, :focus-visible)) .body {
+  transform: translateY(-4px) translateZ(-8px);
+}
+
+.slot:has(> .blade:is(:hover, :focus-visible)) + .slot .body {
+  transform: translateY(4px) translateZ(-8px);
+}
+
+.slot > .blade:is(:hover, :focus-visible) .body {
+  transform: translateX(26px) translateZ(88px) rotateY(-3deg);
+}
+
+/* the open page is plugged in, so its blade only leans out as far as the cable allows */
+.slot[data-on] > .blade:is(:hover, :focus-visible) .body {
+  transform: translateX(8px) translateZ(26px);
+}
+
+.slot > .blade:active .body {
+  transform: translateZ(4px);
+  transition-duration: 0.09s;
+}
+
+.front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-right: 9px;
+  overflow: hidden;
+  border-radius: 3px;
+  color: #c9cbd1;
+  background:
+    radial-gradient(150px circle at var(--mx, -200px) var(--my, 0), rgb(255 246 230 / 0.2), transparent),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 3px),
+    linear-gradient(#2b2e36, #1c1f25 46%, #16181d);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -1px 0 rgb(0 0 0 / 0.6);
+  transition: color 0.2s;
+}
+
+.blade:is(:hover, :focus-visible) .front,
+.slot[data-on] .front {
+  color: #fff6e6;
+}
+
+.blade:focus-visible .front {
+  outline: 3px solid #ffd21f;
+  outline-offset: 2px;
+}
+
+.front img {
+  flex: none;
+  width: 60px;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.72) saturate(0.85);
+  transition:
+    width 0.5s var(--spring),
+    filter 0.25s;
+}
+
+.blade:is(:hover, :focus-visible) img,
+.slot[data-on] img {
+  filter: brightness(1.12);
+}
+
+.blade:is(:hover, :focus-visible) img {
+  width: 72px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.97rem;
+  font-weight: 620;
+  font-stretch: 92%;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.led {
+  flex: none;
+  width: 5px;
+  height: 17px;
+  border-radius: 1px;
+  background: #1683ff;
+  opacity: 0.4;
+  transition: 0.2s;
+}
+
+.blade:is(:hover, :focus-visible) .led {
+  opacity: 1;
+  background: #fff6e6;
+  box-shadow: 0 0 12px #fff6e6;
+}
+
+.slot[data-on] .led {
+  opacity: 1;
+  background: #ffd21f;
+  box-shadow: 0 0 14px #ffd21f;
+  transition-delay: 0.32s;
+}
+
+/* the sides of the box */
+.top,
+.bottom,
+.left,
+.right {
+  position: absolute;
+  display: block;
+  background: linear-gradient(#3b3f49, #0a0b0e);
+}
+
+.top,
+.bottom {
+  inset-inline: 1px;
+  height: var(--deep);
+}
+
+.left,
+.right {
+  inset-block: 1px;
+  width: var(--deep);
+}
+
+.top {
+  top: 0;
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background: linear-gradient(#4b505c, #0d0e12);
+}
+
+.bottom {
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background: linear-gradient(#050608, #17191e);
+}
+
+.left {
+  left: 0;
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg, #2c3038, #08090b);
+}
+
+.right {
+  right: 0;
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+  background:
+    radial-gradient(circle at 76% 50%, #050608 2.5px, transparent 3px),
+    radial-gradient(circle at 46% 50%, #050608 2.5px, transparent 3px),
+    linear-gradient(270deg, #4a4f5b, #121419);
+}
+
+/* ---------- the patch cable ---------- */
+
+.cable {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: translateZ(30px);
+}
+
+.cable path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.cableShade {
+  stroke: rgb(0 0 0 / 0.5);
+  stroke-width: 8;
+  translate: -5px 7px;
+  filter: blur(4px);
+}
+
+.cableBody {
+  stroke: #f3bd00;
+  stroke-width: 5.5;
+}
+
+.cableShine {
+  stroke: #fff0a8;
+  stroke-width: 1.6;
+  translate: 0.8px -1.1px;
+}
+
+.plug {
+  fill: #ffd21f;
+}
+
+.plugShine {
+  fill: #fff3b8;
+}
+
+/* ---------- the unit at the bottom ---------- */
+
+.foot {
+  margin-bottom: 9px;
+  border-radius: 3px;
+  background: linear-gradient(#23262d, #15171c);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+/* ---------- narrow: photographs only ---------- */
+
+.stage[data-collapsed] {
+  padding-inline: 10px 30px;
+}
+
+.stage[data-collapsed] .rack {
+  padding-inline: 14px;
+}
+
+.stage[data-collapsed] :is(.brand span, .name) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.stage[data-collapsed] .plate {
+  height: 72px;
+}
+
+.stage[data-collapsed] .brand {
+  align-items: flex-start;
+  padding: 10px 0 0;
+  justify-content: center;
+}
+
+.stage[data-collapsed] .socket {
+  position: absolute;
+  right: 6px;
+  bottom: 8px;
+  margin: 0;
+}
+
+.stage[data-collapsed] .front {
+  gap: 0;
+  padding: 0;
+}
+
+.stage[data-collapsed] .front img {
+  width: 100%;
+}
+
+.stage[data-collapsed] :is(.led, .port) {
+  position: absolute;
+  right: 6px;
+}
+
+.stage[data-collapsed] .led {
+  right: 26px;
+}
+
+@media (max-height: 640px) {
+  .stage {
+    height: 640px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack {
+    transform: rotateY(11deg);
+  }
+
+  .body,
+  .front img,
+  .led {
+    transition: none;
+  }
+
+  .slot > .blade:is(:hover, :focus-visible) .body,
+  .slot[data-on] .body {
+    transform: translateZ(20px);
+  }
+}

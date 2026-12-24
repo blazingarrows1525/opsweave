@@ -1,106 +1,236 @@
 "use client";
 
-import type { InvestigationStatus } from "@/types/api";
+import { ChevronDown, CircleCheck, CircleHelp, CircleSlash, GitCompareArrows, Search, TriangleAlert, UserRoundCheck } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Depth } from "@/components/depth";
 
-export function StatusBadge({ status }: { status: InvestigationStatus | string }) {
-  const styles: Record<string, string> = {
-    SUPPORTED_HYPOTHESIS: "bg-emerald-500/15 text-emerald-200 border-emerald-400/35",
-    LOW_CONFIDENCE: "bg-amber-500/15 text-amber-200 border-amber-400/35",
-    CONFLICTING_EVIDENCE: "bg-orange-500/15 text-orange-200 border-orange-400/35",
-    INSUFFICIENT_EVIDENCE: "bg-rose-500/15 text-rose-200 border-rose-400/35",
-    DATA_QUALITY_FAILURE: "bg-red-500/20 text-red-200 border-red-400/45",
-    REQUIRES_HUMAN_REVIEW: "bg-purple-500/15 text-purple-200 border-purple-400/35",
-  };
+/** Lets a long name such as `RE2-OB:re2ob_checkoutservice_cpu_1` break after its signs instead of inside a word. */
+const breakable = (name: string) => name.split(/(?<=[:_])/).flatMap((part, i) => (i === 0 ? [part] : [<wbr key={i} />, part]));
+
+/** Title of a page, standing on its photo wall. */
+export function PageHead({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-mono font-medium ${
-        styles[status] || "bg-slate-500/15 text-slate-200 border-slate-400/30"
-      }`}
+    <header className="flex min-h-[calc(var(--wall)-78px)] flex-wrap items-end justify-between gap-x-8 gap-y-5 pb-9">
+      <div className="min-w-0 flex-[1_1_430px]">
+        <h1
+          className={`${title.length > 22 ? "text-[clamp(1.7rem,1.1rem+1.8vw,2.5rem)]" : "text-[clamp(2.1rem,1.2rem+2.6vw,3.5rem)]"} font-[760] leading-[0.98] tracking-[-0.03em] text-ops-lamp [font-stretch:110%] [overflow-wrap:anywhere] [text-shadow:0_2px_24px_rgb(0_0_0/0.8)]`}
+        >
+          {breakable(title)}
+        </h1>
+        <p className="mt-3 max-w-[62ch] text-pretty text-[1.05rem] leading-relaxed text-[#dcdde1] [text-shadow:0_1px_12px_#000]">{children}</p>
+      </div>
+      {action && <div className="shrink-0 pb-1">{action}</div>}
+    </header>
+  );
+}
+
+/** A native dialog that follows `open`. Escape and a click beside it ask for closing through `onClose`. */
+export function Modal({ open, onClose, label, className, children }: { open: boolean; onClose: () => void; label: string; className: string; children: React.ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (open) dialog.current?.showModal();
+    else dialog.current?.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={dialog}
+      className={className}
+      aria-label={label}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onCancel={(e) => {
+        e.preventDefault(); // or the dialog would be shut before `open` knows, and opening it again at once would fail
+        onClose();
+      }}
+      onClose={() => !dialog.current?.open && onClose()}
     >
-      {status}
-    </span>
+      {open && children}
+    </dialog>
   );
 }
 
-export function ClaimKindBadge({ kind }: { kind: string }) {
-  const map: Record<string, { label: string; cls: string }> = {
-    observation: { label: "OBSERVED FACT", cls: "bg-sky-500/15 text-sky-200 border-sky-400/35" },
-    model_prediction: {
-      label: "MODEL PREDICTION",
-      cls: "bg-purple-500/15 text-purple-200 border-purple-400/35",
-    },
-    derived_calculation: {
-      label: "DERIVED CALC",
-      cls: "bg-cyan-500/15 text-cyan-200 border-cyan-400/35",
-    },
-    interpretation: {
-      label: "INTERPRETATION",
-      cls: "bg-amber-500/15 text-amber-200 border-amber-400/35",
-    },
-  };
-  const cfg = map[kind] || {
-    label: kind.toUpperCase(),
-    cls: "bg-slate-500/15 text-slate-200 border-slate-400/30",
-  };
-  return (
-    <span className={`px-2 py-0.5 rounded-md border text-[10px] font-mono ${cfg.cls}`}>
-      {cfg.label}
-    </span>
-  );
-}
-
-export function StateBanner({
-  loading,
-  error,
-  empty,
-  emptyText = "No records found.",
+/** A slab with an optional title row. */
+export function Plate({
+  title,
+  note,
+  action,
+  children,
+  className = "",
 }: {
-  loading?: boolean;
-  error?: unknown;
-  empty?: boolean;
-  emptyText?: string;
+  title?: string;
+  note?: React.ReactNode;
+  action?: React.ReactNode;
+  children?: React.ReactNode;
+  className?: string;
 }) {
+  return (
+    <section className={`plate ${className}`}>
+      {(title || action) && (
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            {title && <h2 className="plate-title">{title}</h2>}
+            {note && <p className="mt-1.5 max-w-[78ch] text-[0.94rem] leading-relaxed text-ops-muted">{note}</p>}
+          </div>
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export interface Readout {
+  label: string;
+  value: React.ReactNode;
+  note?: React.ReactNode;
+}
+
+/** Numbers on blocks that turn towards the pointer. */
+export function Readouts({ items }: { items: Readout[] }) {
+  return (
+    <ul className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr))]">
+      {items.map((it) => (
+        <li key={it.label}>
+          <Depth tilt={11} className="h-full">
+            <div className="tile">
+              <p className="z-1 text-[0.92rem] text-ops-muted">{it.label}</p>
+              <p className="z-2 mt-1 text-[1.85rem] font-[720] leading-tight tracking-[-0.02em] text-ops-lamp [font-stretch:104%] [overflow-wrap:anywhere]">{it.value}</p>
+              {it.note && <p className="z-1 mt-1 text-[0.88rem] leading-snug text-ops-muted">{it.note}</p>}
+            </div>
+          </Depth>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export interface Row {
+  key: string;
+  cells: React.ReactNode[];
+  strong?: boolean;
+}
+
+/** The first column is a name, the others are numbers unless `text` lists their index. */
+export function DataTable({ label, head, rows, text = [] }: { label: string; head: string[]; rows: Row[]; text?: number[] }) {
+  const align = (i: number) => (i === 0 || text.includes(i) ? undefined : "num");
+  return (
+    <div tabIndex={0} role="region" aria-label={label} className="-mx-3 overflow-x-auto rounded">
+      <table className="sheet">
+        <thead>
+          <tr>
+            {head.map((h, i) => (
+              <th key={h} scope="col" className={align(i)}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.key} data-strong={row.strong || undefined}>
+              {row.cells.map((cell, i) => (
+                <td key={i} className={align(i)}>
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** A row that pulls out like a drawer. The closed drawer already says what is in it. */
+export function Drawer({ title, finding, open, children }: { title: string; finding: React.ReactNode; open?: boolean; children: React.ReactNode }) {
+  return (
+    <details className="drawer" open={open}>
+      <summary>
+        <span className="min-w-0">
+          <span className="block font-semibold text-ops-lamp">{title}</span>
+          <span className="mt-0.5 block text-[0.94rem] leading-snug text-ops-muted">{finding}</span>
+        </span>
+        <ChevronDown className="h-5 w-5 shrink-0" aria-hidden="true" />
+      </summary>
+      <div className="p-4 pt-1 sm:px-5">{children}</div>
+    </details>
+  );
+}
+
+export function SearchField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
+  return (
+    <span className="relative block min-w-[min(100%,240px)] flex-1">
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ops-muted" aria-hidden="true" />
+      <input type="search" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="field pl-10" />
+    </span>
+  );
+}
+
+/** One of a few options, as a row of switches. */
+export function Choice<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: ReadonlyArray<{ id: T; name: string }>;
+  value: T;
+  onChange: (id: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="choice">
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={o.id === value} onClick={() => onChange(o.id)}>
+          {o.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const STATUS: Record<string, { name: string; tone: string; icon: typeof CircleCheck }> = {
+  SUPPORTED_HYPOTHESIS: { name: "Supported by evidence", tone: "chip-ok", icon: CircleCheck },
+  LOW_CONFIDENCE: { name: "Low confidence", tone: "chip-warn", icon: CircleHelp },
+  CONFLICTING_EVIDENCE: { name: "Conflicting evidence", tone: "chip-warn", icon: GitCompareArrows },
+  INSUFFICIENT_EVIDENCE: { name: "Not enough evidence", tone: "chip-warn", icon: CircleSlash },
+  DATA_QUALITY_FAILURE: { name: "Data quality failure", tone: "chip-bad", icon: TriangleAlert },
+  REQUIRES_HUMAN_REVIEW: { name: "Waiting for a human", tone: "chip-warn", icon: UserRoundCheck },
+};
+
+export function StatusChip({ status }: { status: string }) {
+  const { name, tone, icon: Icon } = STATUS[status] ?? { name: status, tone: "", icon: CircleHelp };
+  return (
+    <span className={`chip ${tone}`}>
+      <Icon className="h-4 w-4" aria-hidden="true" /> {name}
+    </span>
+  );
+}
+
+const CLAIM_KINDS: Record<string, string> = {
+  observation: "Observed fact",
+  model_prediction: "Model prediction",
+  derived_calculation: "Calculation",
+  interpretation: "Interpretation",
+};
+
+export const claimKind = (kind: string) => CLAIM_KINDS[kind] ?? kind;
+
+export function StateBanner({ loading, error, empty, emptyText = "Nothing here yet." }: { loading?: boolean; error?: unknown; empty?: boolean; emptyText?: string }) {
   if (loading) {
     return (
-      <div className="ops-glass rounded-xl p-6 text-sm text-ops-muted flex items-center gap-3">
-        <span className="h-2.5 w-2.5 rounded-full bg-sky-400 animate-pulse" />
-        <span>Loading live telemetry from OpsWeave backend…</span>
-      </div>
+      <p role="status" className="plate flex items-center gap-3 text-ops-muted">
+        <span className="h-4 w-1.5 animate-pulse rounded-sm bg-[#1683ff]" /> Loading
+      </p>
     );
   }
   if (error) {
     return (
-      <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-6 text-sm text-rose-200 backdrop-blur">
-        Backend request failed: {error instanceof Error ? error.message : String(error)}
-      </div>
+      <p role="alert" className="plate flex items-start gap-3 text-ops-bad">
+        <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+        <span>Could not load this: {error instanceof Error ? error.message : String(error)}</span>
+      </p>
     );
   }
-  if (empty) {
-    return (
-      <div className="ops-glass rounded-xl p-6 text-sm text-ops-muted">{emptyText}</div>
-    );
-  }
+  if (empty) return <p className="plate text-ops-muted">{emptyText}</p>;
   return null;
-}
-
-export function PageHeader({
-  title,
-  subtitle,
-  action,
-}: {
-  title: string;
-  subtitle: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6 pb-4 border-b border-ops-border/60">
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-ops-text">
-          {title}
-        </h1>
-        <p className="text-sm text-ops-muted mt-1">{subtitle}</p>
-      </div>
-      {action && <div className="shrink-0">{action}</div>}
-    </header>
-  );
 }
