@@ -9,7 +9,7 @@ import uuid
 from collections import defaultdict, deque
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -56,6 +56,7 @@ logger = get_logger(__name__)
 class DiffWindowRequest(BaseModel):
     before: TelemetrySnapshot
     after: TelemetrySnapshot
+    mode: Literal["balanced", "strict"] = "balanced"
     strict_baseline: bool = False
 
 
@@ -667,9 +668,11 @@ def create_app(
         principal: AuthPrincipal = Depends(resolve_principal),
     ) -> dict[str, Any]:
         require_role(principal, "viewer")
-        return compare_snapshots(
-            body.before, body.after, strict_baseline=body.strict_baseline
-        ).model_dump()
+        report = compare_snapshots(
+            body.before, body.after, mode=body.mode, strict_baseline=body.strict_baseline
+        )
+        # Echoed so that a client can tell when an older backend ignored the setting.
+        return {**report.model_dump(), "mode": body.mode}
 
     @app.post("/api/v1/verify")
     def verify_draft(

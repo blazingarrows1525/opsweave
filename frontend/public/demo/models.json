@@ -91,6 +91,15 @@
       "sha256": "D8418AC33ECAFE34C1D1618EA86EE92BCC3F37878F4B535DDAB20B620CC53530"
     },
     {
+      "model_id": "exp_m35_evidence_gate_calibration_v1",
+      "path": "experiments/evaluation/m35_evidence_gate_calibration_v1/results.json",
+      "generated_at_utc": "2026-12-24T20:59:37.587520Z",
+      "dataset": "RE2,RE3,ORCA2,NEZHA",
+      "incident_count": 898,
+      "runtime_seconds": null,
+      "sha256": "733A208A4859C6D22F228D48E8395695AD3FB72678D80E0AFA629010B23BAD1B"
+    },
+    {
       "model_id": "exp_m6_conformal_ppr_drift_audit_v1",
       "path": "experiments/evaluation/m6_conformal_ppr_drift_v1/results.json",
       "generated_at_utc": "2026-12-23T09:41:45.574015Z",
