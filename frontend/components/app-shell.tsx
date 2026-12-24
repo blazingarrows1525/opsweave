@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="p-4 border-t border-ops-border text-[11px] text-ops-muted leading-relaxed">
           {staticDemo && (
             <p className="mb-2 inline-block rounded border border-sky-400/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-300">
-              Static Snapshot v0.1.0
+              Static Snapshot v0.2.0
             </p>
           )}
           <p>Read-only investigation assistant. Correlation is not causal certainty.</p>

@@ -17,7 +17,7 @@
       "metadata_json": {
         "synthetic_quickstart": true
       },
-      "created_at_utc": "2026-12-23T15:37:43.766515"
+      "created_at_utc": "2026-12-24T06:57:37.503699"
     },
     {
       "incident_id": "DEMO:payment-cpu-001",
@@ -36,7 +36,7 @@
       "metadata_json": {
         "synthetic_quickstart": true
       },
-      "created_at_utc": "2026-12-23T15:37:43.766515"
+      "created_at_utc": "2026-12-24T06:57:37.503699"
     }
   ],
   "total": 2,
