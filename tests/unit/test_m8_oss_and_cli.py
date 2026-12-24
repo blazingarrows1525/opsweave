@@ -31,6 +31,52 @@ def test_generic_adapter_on_quickstart_incident() -> None:
     assert len(sig["dependency_edges"]) >= 2
 
 
+def test_metrics_with_a_service_column_give_the_same_signals(tmp_path: Path) -> None:
+    wide_path = Path("examples/quickstart_incident/metrics.csv")
+    wide = pd.read_csv(wide_path)
+    long = pd.DataFrame(
+        [
+            {
+                "time": row["time"],
+                "service": svc,
+                "cpu": row[f"{svc}_cpu"],
+                "latency_ms": row.get(f"{svc}_latency_ms"),
+                "host": "node-1",
+            }
+            for _, row in wide.iterrows()
+            for svc in ("payment", "checkout", "frontend", "cart")
+        ]
+    )
+    long_path = tmp_path / "long.csv"
+    long.to_csv(long_path, index=False)
+
+    from_wide, from_long = (
+        build_signal_input_from_files(
+            incident_id="i", metrics_path=p, alert_time=1730000240.0, system_id="shop"
+        )
+        for p in (wide_path, long_path)
+    )
+    assert from_long["ranked_candidates"] == from_wide["ranked_candidates"]
+    assert from_long["incident_exceedance"] == from_wide["incident_exceedance"]
+
+
+@pytest.mark.parametrize("text", ["this is not a table", "service,cpu\npayment,0.9\n"])
+def test_metrics_that_are_no_table_are_refused(tmp_path: Path, text: str) -> None:
+    path = tmp_path / "metrics.csv"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="not a table OpsWeave can read"):
+        build_signal_input_from_files(incident_id="i", metrics_path=path)
+
+
+@pytest.mark.parametrize("text", ["time\n1\n2\n", "time,service,host\n1,payment,node-1\n"])
+def test_export_without_metrics_is_a_missing_signal(tmp_path: Path, text: str) -> None:
+    path = tmp_path / "metrics.csv"
+    path.write_text(text, encoding="utf-8")
+    sig = build_signal_input_from_files(incident_id="i", metrics_path=path)
+    assert sig["available_modalities"] == []
+    assert sig["ranked_candidates"] == []
+
+
 def test_alertmanager_webhook_dedup_and_api(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
