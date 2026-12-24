@@ -250,25 +250,25 @@ export default function EvaluationStudioPage() {
       {p78Q.data && (
         <>
           <div className="grid sm:grid-cols-4 gap-4 mb-6">
-            <div className="rounded-lg border border-ops-border bg-ops-panel p-4">
+            <div className="ops-glass rounded-2xl p-4">
               <p className="text-xs text-ops-muted">E8 Fake-Claim Catch (ON)</p>
               <p className="text-2xl font-mono text-emerald-300 mt-1">
                 {(p78Q.data.E8_with_verifier_hallucination_probe.fake_claim_catch_rate * 100).toFixed(1)}%
               </p>
             </div>
-            <div className="rounded-lg border border-ops-border bg-ops-panel p-4">
+            <div className="ops-glass rounded-2xl p-4">
               <p className="text-xs text-ops-muted">E9 Escape Rate (OFF)</p>
               <p className="text-2xl font-mono text-rose-300 mt-1">
                 {(p78Q.data.E9_without_verifier_hallucination_probe.unsupported_claim_escape_rate * 100).toFixed(1)}%
               </p>
             </div>
-            <div className="rounded-lg border border-ops-border bg-ops-panel p-4">
+            <div className="ops-glass rounded-2xl p-4">
               <p className="text-xs text-ops-muted">Abstention Probes</p>
               <p className="text-2xl font-mono text-ops-accent mt-1">
                 {p78Q.data.abstention_probes.passed} / {p78Q.data.abstention_probes.total}
               </p>
             </div>
-            <div className="rounded-lg border border-ops-border bg-ops-panel p-4">
+            <div className="ops-glass rounded-2xl p-4">
               <p className="text-xs text-ops-muted">Unanswerable Empty Rate</p>
               <p className="text-2xl font-mono text-sky-300 mt-1">
                 {p78Q.data.runbook_retrieval_benchmark?.methods?.rrf_hybrid
@@ -279,7 +279,7 @@ export default function EvaluationStudioPage() {
           </div>
 
           {p78Q.data.E7a_service_only_logo && p78Q.data.E7b_anomaly_signature_plus_top_metric_logo && (
-            <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 mb-6 overflow-x-auto">
               <h2 className="text-sm font-semibold mb-3">E7 Historical Incident Retrieval (Leave-One-Event-Group-Out, n=90)</h2>
               <table className="w-full text-xs font-mono">
                 <thead className="text-ops-muted border-b border-ops-border">
@@ -319,7 +319,7 @@ export default function EvaluationStudioPage() {
       )}
 
       {m5aZ && (
-        <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 mb-6 overflow-x-auto">
           <h2 className="text-sm font-semibold mb-1">M5A Calibrated Ensemble &amp; Unsupervised Modality-Gated Router</h2>
           <p className="text-xs text-ops-muted mb-3 font-mono">
             RE3-OB zero-shot gate weights: m={m5aZ.mean_gate_weights.mean_w_metrics.toFixed(3)} | l={m5aZ.mean_gate_weights.mean_w_logs.toFixed(3)} | t={m5aZ.mean_gate_weights.mean_w_traces.toFixed(3)}
@@ -354,7 +354,7 @@ export default function EvaluationStudioPage() {
       )}
 
       {m5bRows.length > 0 && (
-        <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 mb-6 overflow-x-auto">
           <h2 className="text-sm font-semibold mb-1">M5B Compact PyTorch CrossModalGatedMLP (RTX 3060 GPU, Modality Dropout)</h2>
           <p className="text-xs text-ops-muted mb-3 font-mono">
             3-seed ensemble | CUDA allocated VRAM &lt; 50 MiB | 17 evaluation regimes across all 6 multimodal suites (360 cases)
@@ -387,7 +387,7 @@ export default function EvaluationStudioPage() {
       )}
 
       {m5cQ.data?.regimes && (
-        <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 mb-6 overflow-x-auto">
           <h2 className="text-sm font-semibold mb-1">M5B-Listwise (1-of-K Softmax CE) &amp; M5C Classical+Neural Hybrid</h2>
           <p className="text-xs text-ops-muted mb-3 font-mono">
             RTX 3060 GPU (&lt;63 MiB VRAM) | Exact per-incident softmax enforces calibrated base rates without Platt scaling
@@ -422,7 +422,7 @@ export default function EvaluationStudioPage() {
       )}
 
       {qdQ.data && (
-        <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 mb-6 overflow-x-auto">
           <h2 className="text-sm font-semibold mb-1">Embedded Qdrant Dense Vector RAG ({qdQ.data.embedding_model}, {qdQ.data.vector_dim}-dim, {qdQ.data.device})</h2>
           <p className="text-xs text-ops-muted mb-3 font-mono">
             v3: 12 standard + 6 paraphrases + 8 unanswerable | E7c dense Hit@1={qdQ.data.E7c_historical_signature_comparison.qdrant_dense_only.same_fault_hit_at_1.toFixed(4)} | RRF Hit@3={qdQ.data.E7c_historical_signature_comparison.rrf_bm25_qdrant_dense.same_fault_hit_at_3.toFixed(4)}
@@ -455,7 +455,7 @@ export default function EvaluationStudioPage() {
       )}
 
       {oofQ.data && (
-        <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 mb-6 overflow-x-auto">
           <h2 className="text-sm font-semibold mb-1">
             Live Served Ranker ({oofQ.data.model_version}, Leak-Free n={oofQ.data.incident_count})
           </h2>
@@ -496,7 +496,7 @@ export default function EvaluationStudioPage() {
       )}
 
       {llmQ.data?.arms && (
-        <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6 overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 mb-6 overflow-x-auto">
           <h2 className="text-sm font-semibold mb-1">Local Generative LLM A/B (Ollama Loopback, No Egress)</h2>
           <p className="text-xs text-ops-muted mb-3 font-mono">
             RE2-OB/RE3-OB (n=8) + direct override &amp; XML role-breakout probes | v2 uses native system role + &lt;telemetry_record&gt; passive framing
@@ -539,7 +539,7 @@ export default function EvaluationStudioPage() {
 
       {m6Q.data && (
         <div className="space-y-6 mb-6">
-          <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 overflow-x-auto">
             <h2 className="text-sm font-semibold mb-1">M6A Split/Cross-Conformal Prediction Sets (LAC, M5B Listwise vs M5C)</h2>
             <p className="text-xs text-ops-muted mb-3 font-mono">
               RE2 (n=270 cross-conformal in-domain) vs RE3 (n=90 zero-shot code-fault OOD shift — shows empirical exchangeability drop)
@@ -579,7 +579,7 @@ export default function EvaluationStudioPage() {
           </div>
 
           <div className="grid lg:grid-cols-2 gap-6">
-            <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 overflow-x-auto">
               <h2 className="text-sm font-semibold mb-2">M6B MicroRCA-Style Call-Graph PPR (Unsupervised)</h2>
               <table className="w-full text-xs font-mono">
                 <thead className="text-ops-muted border-b border-ops-border">
@@ -604,7 +604,7 @@ export default function EvaluationStudioPage() {
                 </tbody>
               </table>
             </div>
-            <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 overflow-x-auto">
               <h2 className="text-sm font-semibold mb-2">M6C RE2→RE3 Feature Drift (PSI by Modality)</h2>
               <table className="w-full text-xs font-mono">
                 <thead className="text-ops-muted border-b border-ops-border">
@@ -633,7 +633,7 @@ export default function EvaluationStudioPage() {
 
       {m8Q.data && (
         <div className="grid lg:grid-cols-2 gap-6 mb-6">
-          <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 overflow-x-auto">
             <h2 className="text-sm font-semibold mb-1">M7A/M7C Batched CrossModalGAT (RTX 3060)</h2>
             <p className="text-xs text-ops-muted mb-3 font-mono">
               (B, N_max, H) masked bmm attention + multi-task fault-class head
@@ -665,7 +665,7 @@ export default function EvaluationStudioPage() {
               </tbody>
             </table>
           </div>
-          <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 overflow-x-auto">
             <h2 className="text-sm font-semibold mb-1">M7B WCP &amp; NexCP Conformal Recalibration (RE3 OOD)</h2>
             <p className="text-xs text-ops-muted mb-3 font-mono">
               Kish ESS={m8Q.data.M7B_wcp_and_nexcp_conformal.wcp_kish_ess} / 270 | coverage (avg |C|)
@@ -697,13 +697,13 @@ export default function EvaluationStudioPage() {
       )}
 
       {curve.length > 0 && (
-        <div className="rounded-lg border border-ops-border bg-ops-panel p-5 mb-6">
+        <div className="ops-glass rounded-2xl p-5 mb-6">
           <h2 className="text-sm font-semibold mb-2">Selective Coverage vs Accuracy (RE2-OB CUSUM Margin)</h2>
           <EChartsBox option={curveOpt} height={320} />
         </div>
       )}
       {noFaultQ.data && (
-        <div tabIndex={0} role="region" aria-label="Scrollable table" className="mb-6 rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="mb-6 ops-glass rounded-2xl p-5 overflow-x-auto">
           <h2 className="text-sm font-semibold mb-1">False Alarms on Healthy Telemetry (E12 Offline, Metrics Only)</h2>
           <p className="text-xs text-ops-muted mb-3">
             {noFaultQ.data.incident_count} matched trials: the same service telemetry with no fault, then with the real fault.
@@ -741,7 +741,7 @@ export default function EvaluationStudioPage() {
         </div>
       )}
       {mmNoFaultQ.data && (
-        <div tabIndex={0} role="region" aria-label="Multimodal false alarms table" className="mb-6 rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Multimodal false alarms table" className="mb-6 ops-glass rounded-2xl p-5 overflow-x-auto">
           <h2 className="text-sm font-semibold mb-1">False Alarms on Healthy Multimodal Telemetry (E12 Offline, RE2 &amp; RE3)</h2>
           <p className="text-xs text-ops-muted mb-3">
             {mmNoFaultQ.data.incident_count} matched pre-injection windows (
@@ -912,7 +912,7 @@ export default function EvaluationStudioPage() {
         </div>
       )}
       {e10Q.data && (
-        <div tabIndex={0} role="region" aria-label="Scrollable table" className="rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Scrollable table" className="ops-glass rounded-2xl p-5 overflow-x-auto">
           <h2 className="text-sm font-semibold mb-3">E10 Leave-One-System-Out Transfer (Zero-Shot Unseen App)</h2>
           <table className="w-full text-xs font-mono">
             <thead className="text-ops-muted border-b border-ops-border">
