@@ -16,6 +16,13 @@ The alert thresholds are starting points, not values tuned on production traffic
 - `OPSWEAVE_RATE_LIMIT_RPM` (default `300`): requests per minute per client address. Only `/api/v1/health` is exempt.
 - `OPSWEAVE_MAX_BODY_BYTES` (default 1 MiB): larger bodies get `413`.
 - `OPSWEAVE_CHECKPOINT_PATH`: where paused investigations are stored. The default is the SQLite database path plus `.checkpoints`.
+- `OPSWEAVE_ALERTMANAGER_WEBHOOK_SECRET` (optional, unset by default): when set, `POST /api/v1/webhooks/alertmanager` requires `X-OpsWeave-Signature-256: sha256=<hex>` computed over the raw request body bytes (constant-time `hmac.compare_digest`).
+
+## Additional Workflow & Security Counters
+
+- `opsweave_postmortem_ingests_total{outcome}` (`indexed` | `quarantined`): postmortem ingestion outcomes.
+- `opsweave_advisory_disagreements_total`: completed investigations carrying an `ADR-0012` advisory cross-modality disagreement warning.
+- `opsweave_webhook_rejections_total{reason}` (`missing_signature` | `invalid_signature`): Alertmanager webhook HMAC verification failures.
 
 ## Backup
 
