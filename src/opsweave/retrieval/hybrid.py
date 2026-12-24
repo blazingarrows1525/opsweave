@@ -111,7 +111,7 @@ class KnowledgeChunk:
     line_end: int
     text: str
     tags: frozenset[str]
-    source_type: str  # "runbook_chunk" | "historical_incident"
+    source_type: str  # "runbook_chunk" | "historical_incident" | "postmortem"
     trust_level: TrustLevel
     integrity_sha256: str
     prompt_injection_flagged: bool
@@ -353,6 +353,7 @@ class HybridKnowledgeIndex:
                         "doc_id": c.doc_id,
                         "section": c.section,
                         "version": c.version,
+                        "source_type": c.source_type,
                         "score_is_truth_probability": False,
                     },
                     retrieval_method=method,

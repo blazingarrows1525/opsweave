@@ -94,3 +94,10 @@ class RetentionPurgeRequest(BaseModel):
     older_than_days: int = Field(default=30, ge=1, le=3650)
     dry_run: bool = True
     include_pending_reviews: bool = False
+
+
+class PostmortemIngestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    doc_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+    markdown: str = Field(min_length=1, max_length=65_536)

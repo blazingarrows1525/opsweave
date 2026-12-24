@@ -24,6 +24,7 @@ from opsweave.api.schemas import (
     IncidentCreateRequest,
     InvestigationCreateRequest,
     PaginatedResponse,
+    PostmortemIngestRequest,
     RetentionPurgeRequest,
     ReviewDecisionRequest,
     TelemetryInvestigationRequest,
@@ -540,6 +541,28 @@ def create_app(
             "method": method,
             "items": items,
         }
+
+    @app.post("/api/v1/knowledge/postmortems", status_code=status.HTTP_201_CREATED)
+    def ingest_postmortem(
+        body: PostmortemIngestRequest,
+        request: Request,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "analyst")
+        try:
+            receipt = svc.ingest_postmortem(doc_id=body.doc_id, markdown=body.markdown)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            ) from exc
+        svc.record_audit(
+            request.state.request_id,
+            principal.role,
+            "ingest_postmortem",
+            str(receipt["doc_id"]),
+        )
+        return receipt
 
     @app.post("/api/v1/feedback", status_code=status.HTTP_201_CREATED)
     def post_feedback(

@@ -442,16 +442,43 @@ def build_investigation_graph(
         sig = state.get("signal_summary_input") or {}
         contradiction_count = int(sig.get("explicit_contradictions", 0))
 
-        # Cross-modality contradiction check: strong leaders disagree across signals
+        # Calibrated cross-modality disagreement check (ADR-0012).
+        # Fitted strictly on RE2 quiet placebo windows (q99, 20% relative margin):
+        # 0.0% RE2 / 1.1% RE3 placebo rate vs 8.1% real faults (21/29 contain GT).
+        # Because real incidents often peak on different services per modality,
+        # emit an advisory warning rather than forcing CONFLICTING_EVIDENCE abstention
+        # unless the caller explicitly sets flag_modality_disagreement=True.
+        calibrated_thresholds = {
+            "metric_analysis": 17572.5,
+            "log_analysis": 0.4985,
+            "trace_analysis": 0.6502,
+        }
+        advisory_margin_frac = 0.2
         top_mod_leaders: dict[str, str] = {}
+        advisory_leaders: dict[str, str] = {}
         for mod_key in ("metric_analysis", "log_analysis", "trace_analysis"):
             blk = state.get(mod_key) or {}
             if isinstance(blk, dict) and blk.get("top_services"):
-                top_item = blk["top_services"][0]
-                if float(top_item.get("score", 0.0)) >= float(
-                    sig.get("strong_signal_threshold", 0.5)
-                ):
+                top_list = blk["top_services"]
+                top_item = top_list[0]
+                top_score = float(top_item.get("score", 0.0))
+                if top_score >= float(sig.get("strong_signal_threshold", 0.5)):
                     top_mod_leaders[mod_key] = str(top_item["service_id"])
+                runner_up = float(top_list[1].get("score", 0.0)) if len(top_list) > 1 else 0.0
+                cal_thr = calibrated_thresholds[mod_key]
+                if top_score > cal_thr and (top_score - runner_up) >= advisory_margin_frac * max(
+                    top_score, 1e-9
+                ):
+                    advisory_leaders[mod_key] = str(top_item["service_id"])
+        warnings_out = list(state.get("warnings", []))
+        if len(set(advisory_leaders.values())) >= 2:
+            leader_desc = ", ".join(
+                f"{k.removesuffix('_analysis')}={v}" for k, v in sorted(advisory_leaders.items())
+            )
+            warnings_out.append(
+                "Cross-modality leader disagreement (advisory, non-abstaining per ADR-0012): "
+                f"{leader_desc}."
+            )
         if len(set(top_mod_leaders.values())) >= 2 and bool(
             sig.get("flag_modality_disagreement", False)
         ):
@@ -489,6 +516,7 @@ def build_investigation_graph(
         return {
             "verification_results": verified_rows,
             "contradiction_count": contradiction_count,
+            "warnings": warnings_out,
             "node_timings": _timed(state, "evidence_verifier", t0),
         }
 
