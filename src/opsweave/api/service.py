@@ -109,6 +109,11 @@ class OpsWeaveBackendService:
             # Finished runs live in the investigations table; keep only paused checkpoints.
             self.checkpointer.delete_thread(investigation_id)
             self.metrics.observe_nodes(report["node_timings"])
+            if any(
+                str(w).startswith("Cross-modality leader disagreement (advisory")
+                for w in report.get("data_quality_warnings", [])
+            ):
+                self.metrics.advisory_disagreements.inc()
         self.metrics.investigations.labels(status=str(report["status"])).inc()
         return report
 
@@ -1091,6 +1096,12 @@ class OpsWeaveBackendService:
                 [self.postmortems_dir, self.uploaded_postmortems_dir]
             )
             pm_total = self._postmortem_index.chunk_count
+        outcome = (
+            "quarantined"
+            if receipt.indexed_chunks == 0 and receipt.quarantined_chunks > 0
+            else "indexed"
+        )
+        self.metrics.postmortem_ingests.labels(outcome=outcome).inc()
         return {
             "doc_id": receipt.doc_id,
             "integrity_sha256": receipt.integrity_sha256,
@@ -1101,11 +1112,7 @@ class OpsWeaveBackendService:
             "trust_level": receipt.trust_level,
             "origin": receipt.origin,
             "postmortem_chunks_total": pm_total,
-            "status": (
-                "quarantined"
-                if receipt.indexed_chunks == 0 and receipt.quarantined_chunks > 0
-                else "indexed"
-            ),
+            "status": outcome,
         }
 
     def system_status(self) -> dict[str, Any]:

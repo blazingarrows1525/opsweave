@@ -1,11 +1,35 @@
-"""Read-only Prometheus Alertmanager webhook v4 parser & deduplicator."""
+"""Read-only Prometheus Alertmanager webhook v4 parser, HMAC verifier & deduplicator."""
 
 from __future__ import annotations
 
 import hashlib
+import hmac
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
+
+WEBHOOK_SIGNATURE_HEADER = "X-OpsWeave-Signature-256"
+
+
+def compute_webhook_signature(raw_body: bytes, secret: str) -> str:
+    """Compute ``sha256=<hex>`` HMAC signature over raw webhook request bytes."""
+    digest = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    return f"sha256={digest}"
+
+
+def verify_webhook_signature(
+    raw_body: bytes, signature_header: str | None, secret: str
+) -> tuple[bool, str]:
+    """Verify ``X-OpsWeave-Signature-256: sha256=<hex>`` in constant time."""
+    if not signature_header or not signature_header.strip():
+        return False, "missing_signature"
+    provided = signature_header.strip()
+    if not provided.startswith("sha256=") or len(provided) != 71:
+        return False, "invalid_signature"
+    expected = compute_webhook_signature(raw_body, secret)
+    if not hmac.compare_digest(provided.lower(), expected):
+        return False, "invalid_signature"
+    return True, "ok"
 
 
 class AlertmanagerAlert(BaseModel):
