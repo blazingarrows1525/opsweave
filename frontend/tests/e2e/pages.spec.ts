@@ -64,3 +64,13 @@ test("the primary navigation is reachable on this screen size", async ({ page })
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings / Admin");
 });
+
+test("3D topology mode toggle and Knowledge postmortem filter work cleanly", async ({ page }) => {
+  await page.goto("/topology", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "3D Observatory" }).click();
+  await expect(page.getByRole("img", { name: /3D microservice/i })).toBeVisible();
+
+  await page.goto("/knowledge", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Postmortems" }).click();
+  await expect(page.locator("main")).toContainText(/PM-/);
+});

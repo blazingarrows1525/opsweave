@@ -138,6 +138,9 @@ export interface SystemStatus {
   feedback_entries: number;
   runbook_chunks: number;
   historical_chunks: number;
+  postmortem_chunks?: number;
+  prod_ranker_loaded?: boolean;
+  prod_ranker_version?: string;
   multimodal_features_loaded: boolean;
   experiments_available: number;
   remote_llm_enabled: boolean;

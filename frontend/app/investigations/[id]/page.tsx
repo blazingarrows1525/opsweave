@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { apiFetch, getSessionConfig, isStaticSnapshotMode } from "@/lib/api";
@@ -162,7 +163,8 @@ export default function InvestigationWorkspacePage() {
         subtitle={rep ? `${rep.incident_id} | modalities: ${rep.data_availability.join(", ") || "none"}` : "Loading persisted report"}
         action={
           rep ? (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <Link href="/topology" className="px-3 py-1.5 rounded border border-sky-400/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 text-xs font-mono">Inspect 3D Topology</Link>
               <button
                 type="button"
                 onClick={exportMarkdown}
@@ -192,6 +194,19 @@ export default function InvestigationWorkspacePage() {
               </span>
             </div>
             <p className="text-sm text-ops-text">{rep.summary}</p>
+            {rep.warnings?.some((w) => w.includes("ADR-0012")) && (
+              <div className="text-xs font-mono text-amber-200 bg-amber-500/10 border border-amber-400/35 rounded-lg p-3 space-y-1">
+                <p className="font-semibold">Cross-Modality Leader Disagreement (Advisory · ADR-0012)</p>
+                {rep.warnings
+                  .filter((w) => w.includes("ADR-0012"))
+                  .map((w, i) => (
+                    <p key={i}>{w}</p>
+                  ))}
+                <p className="text-[10.5px] text-amber-200/80">
+                  Non-abstaining warning: across 360 real faults, 21/29 disagreements contained the true root cause among the differing modality leaders.
+                </p>
+              </div>
+            )}
             {rep.abstention_reason && (
               <p className="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded p-2.5">
                 Abstention / Gate Reason: {rep.abstention_reason}

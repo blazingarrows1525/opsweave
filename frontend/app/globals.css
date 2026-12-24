@@ -8,35 +8,136 @@
 
 :root {
   color-scheme: dark;
+  --ops-mx: 50%;
+  --ops-my: 50%;
 }
 
 html,
 body {
-  background-color: #0b0f17;
-  color: #e5ecf6;
-  overflow-x: hidden;
+  background-color: #050810;
+  color: #eaf1fa;
+  overflow-x: clip;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56, 189, 248, 0.10), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 90% 0%, rgba(16, 185, 129, 0.06), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(251, 113, 133, 0.05), transparent 60%);
+  background-attachment: fixed;
+}
+
+.ops-grid-backdrop {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.ops-glass {
+  background: linear-gradient(180deg, rgba(13, 21, 38, 0.86) 0%, rgba(8, 13, 25, 0.90) 100%);
+  border: 1px solid rgba(148, 184, 225, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 18px 42px -24px rgba(0, 0, 0, 0.85);
+}
+
+.ops-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.ops-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    360px circle at var(--ops-mx, 50%) var(--ops-my, 50%),
+    rgba(56, 189, 248, 0.14),
+    rgba(16, 185, 129, 0.04) 40%,
+    transparent 70%
+  );
+}
+
+.ops-spotlight-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow:
+    inset 0 1px 0 0 rgba(56, 189, 248, 0.14),
+    0 20px 44px -22px rgba(14, 165, 233, 0.25);
+}
+
+.ops-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.ops-signal-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.ops-signal-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.ops-signal-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px -4px rgba(56, 189, 248, 0.55);
+}
+
+.ops-signal-btn:hover::after {
+  transform: translateX(120%);
+}
+
+.ops-signal-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-spotlight-card,
+  .ops-signal-btn,
+  .ops-signal-btn::after {
+    transition: none !important;
+  }
+  .ops-spotlight-card:hover,
+  .ops-signal-btn:hover {
+    transform: none !important;
+  }
 }
 
 .react-flow__controls {
-  border: 1px solid #233046 !important;
-  box-shadow: none !important;
-  border-radius: 8px !important;
+  border: 1px solid #1c2b45 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+  border-radius: 10px !important;
   overflow: hidden;
 }
 .react-flow__controls-button {
-  background: #111827 !important;
+  background: #0b1120 !important;
   color: #cbd5e1 !important;
-  border-bottom: 1px solid #233046 !important;
+  border-bottom: 1px solid #1c2b45 !important;
   fill: #cbd5e1 !important;
 }
 .react-flow__controls-button:hover {
-  background: #1f2937 !important;
+  background: #162238 !important;
+  color: #38bdf8 !important;
+  fill: #38bdf8 !important;
 }
 .react-flow__attribution {
-  background: rgba(11, 15, 23, 0.75) !important;
-  color: #64748b !important;
+  background: rgba(5, 8, 16, 0.82) !important;
+  color: #7c92b0 !important;
   border-top-left-radius: 6px;
 }
 .react-flow__attribution a {
-  color: #94a3b8 !important;
+  color: #9bb1cf !important;
 }

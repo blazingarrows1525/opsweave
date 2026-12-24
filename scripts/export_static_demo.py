@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 
 from opsweave.api.app import create_app
 from opsweave.retrieval.hybrid import build_runbook_index
+from opsweave.retrieval.postmortems import load_postmortem_chunks
 
 MODEL_IDS = (
     "phase7_8_eval_v1",
@@ -34,6 +35,10 @@ MODEL_IDS = (
     "exp_m6_conformal_ppr_drift_audit_v1",
     "exp_m8_gat_multitask_and_wcp_v1",
     "exp_ollama_prompt_ab_and_model_size_v2",
+    "exp_m5_prod_oof_serving_bundle_v2",
+    "exp_sparse_jsd_ablation_v1",
+    "exp_contradiction_calibration_v1",
+    "exp_postmortem_rag_v1",
 )
 
 
@@ -117,22 +122,36 @@ def main() -> None:
         )
 
     rb = build_runbook_index(Path("docs/runbooks"))
+    pm_chunks = [
+        c
+        for c in load_postmortem_chunks([Path("docs/postmortems")])
+        if not c.prompt_injection_flagged
+    ]
     rb_chunks = [
         {
             "evidence_id": f"ev:{c.chunk_id}",
             "incident_id": "QUERY",
-            "evidence_type": "runbook_chunk",
+            "evidence_type": "runbook_chunk"
+            if c.source_type == "runbook_chunk"
+            else "historical_incident",
             "source_uri": c.source_uri,
             "exact_locator": f"{c.doc_id}:{c.section}:L{c.line_start}-L{c.line_end}",
             "service_ids": sorted(c.tags),
             "summary": c.text[:400],
+            "structured_facts": {
+                "doc_id": c.doc_id,
+                "section": c.section,
+                "version": c.version,
+                "source_type": c.source_type,
+                "score_is_truth_probability": False,
+            },
             "retrieval_method": "static_snapshot_keyword",
             "trust_level": c.trust_level,
             "redacted": True,
             "integrity_sha256": c.integrity_sha256,
             "_search_text": (c.text + " " + " ".join(sorted(c.tags))).lower(),
         }
-        for c in rb.chunks
+        for c in [*rb.chunks, *pm_chunks]
     ]
     (out / "knowledge_chunks.json").write_text(
         json.dumps({"items": rb_chunks}, separators=(",", ":")) + "\n",
