@@ -78,21 +78,6 @@ def create_app(
     )
     app.state.service = svc
 
-    allowed_origins = [
-        o.strip()
-        for o in os.getenv(
-            "OPSWEAVE_CORS_ORIGINS", "http://127.0.0.1:3000,http://localhost:3000"
-        ).split(",")
-        if o.strip()
-    ]
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=allowed_origins,
-        allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "X-API-Key", "Authorization", "X-Request-ID"],
-    )
-
     app.add_middleware(
         BodySizeLimitMiddleware,
         max_bytes=int(os.getenv("OPSWEAVE_MAX_BODY_BYTES", str(1024 * 1024))),
@@ -153,6 +138,23 @@ def create_app(
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
+
+    # Added last, so it is the outermost layer: a browser only shows a page the reason for a
+    # refusal (too large, too many requests) if that answer has CORS headers too.
+    allowed_origins = [
+        o.strip()
+        for o in os.getenv(
+            "OPSWEAVE_CORS_ORIGINS", "http://127.0.0.1:3000,http://localhost:3000"
+        ).split(",")
+        if o.strip()
+    ]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "X-API-Key", "Authorization", "X-Request-ID"],
+    )
 
     @app.exception_handler(HTTPException)
     async def http_exc_handler(request: Request, exc: HTTPException) -> JSONResponse:

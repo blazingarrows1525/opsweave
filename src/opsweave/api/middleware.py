@@ -55,7 +55,10 @@ class BodySizeLimitMiddleware:
             content={
                 "error": {
                     "code": "payload_too_large",
-                    "message": f"Request body exceeds {self.max_bytes} bytes.",
+                    "message": (
+                        "Too large: this server accepts up to "
+                        f"{self.max_bytes / 1_048_576:.3g} MB per request."
+                    ),
                     "request_id": scope.get("state", {}).get("request_id", "unknown"),
                 }
             },
