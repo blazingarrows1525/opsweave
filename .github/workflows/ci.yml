@@ -189,11 +189,14 @@ jobs:
             -e OPSWEAVE_PUBLIC_DEMO_READONLY=true \
             -e OPSWEAVE_SEED_DEMO_SAMPLES=true \
             opsweave-api:ci
-          trap "docker rm -f ow-ci || true" EXIT
-          for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8000/api/v1/health; then break; fi
+          trap 'rc=$?; if [ "$rc" -ne 0 ]; then docker logs ow-ci || true; fi; docker rm -f ow-ci || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/api/v1/health; then echo ""; break; fi
+            if ! docker ps -q -f name=ow-ci | grep -q .; then docker logs ow-ci || true; exit 1; fi
             sleep 1
           done
+          curl -fsS http://127.0.0.1:8000/api/v1/health
+          echo ""
           curl -fsS http://127.0.0.1:8000/api/v1/readiness
 
       - name: Scan container image with Trivy (report HIGH/CRITICAL)
