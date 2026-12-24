@@ -94,6 +94,13 @@ def test_upload_otlp_telemetry_and_validation_errors(client: TestClient) -> None
         ).status_code
         == 400
     )
+    no_table = client.post(
+        "/api/v1/investigations/from-telemetry",
+        json={**bad_tab, "metrics_csv": "this is not a table"},
+        headers=ANALYST,
+    )
+    assert no_table.status_code == 400
+    assert "not a table OpsWeave can read" in no_table.json()["error"]["message"]
     bad_otlp = {"source_case_id": "bad2", "format": "otlp"}
     assert (
         client.post(
