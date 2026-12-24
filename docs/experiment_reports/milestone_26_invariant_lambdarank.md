@@ -37,4 +37,51 @@ Promote `M26_C` as `artifacts/m5_prod_v4/` (leaving `v1`/`v2`/`v3` untouched) **
 
 ## Results
 
-_Pending evaluation._
+Output JSON: `experiments/evaluation/m26_invariant_lambdarank_v1/results.json` (protocol committed at `cf3f672`). Runtime: `486.65 s`.
+
+### Unfiltered Acc@1 & dual-gate healthy false-alarm rates (`RE2`-trained only)
+
+| Model | `RE2` (270) | `LOFO` (270) | `RE3` ZS (90) | `ORCA2` (437) | `Nezha` (101) | `EXT` (538) | `min_top` | Healthy FA `(RE2, RE3, ORCA2)` |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `m5e_v3` (baseline, 69f) | `0.9333` | `0.9444`* | `0.8222` | `0.4966` | `0.3267` | `0.4647` | `0.5909` | `4/270` (`0.0148`), `5/90` (`0.0556`), `42/437` (`0.0961`) |
+| `m26a_invariant` (84f, tri) | `0.9370` | — | `0.8444` | `0.4943` | `0.3168` | `0.4610` | `0.6724` | `7/270` (`0.0259`), `5/90` (`0.0556`), `46/437` (`0.1053`) |
+| `m26b_lambdarank` (69f, 4-way) | `0.9407` | — | `0.7889` | `0.5103` | `0.3168` | `0.4740` | `0.4171` | `2/270` (`0.0074`), `1/90` (`0.0111`), `31/437` (`0.0709`) |
+| `m26b_core` (69f, no `torch`) | `0.9370` | — | `0.7000` | `0.5172` | `0.3366` | `0.4833` | `0.3900` | `2/270` (`0.0074`), `0/90` (`0.0000`), `19/437` (`0.0435`) |
+| **`m26c_invariant_lambdarank`** (84f, 4-way) | `0.9333` | `0.9370` | **`0.8556`** | `0.5126` | `0.3267` | `0.4777` | `0.4796` | `3/270` (`0.0111`), `2/90` (`0.0222`), `55/437` (`0.1259`) |
+| `m26c_core` (84f, no `torch`) | `0.9407` | `0.9296` | `0.7667` | `0.5309` | `0.3762` | `0.5019` | `0.3938` | `4/270` (`0.0148`), `1/90` (`0.0111`), `63/437` (`0.1442`) |
+
+\* `m5e_v3` `LOFO` (`0.9444`) is the stored Milestone 20 figure from `experiments/fusion/m5_prod_oof_v3/results.json`.
+
+### Paired differences (`M26_C - M5E_v3`)
+
+| Set | n | Acc@1 change | 95% CI | Newly right / wrong |
+|---|---:|---:|---|---|
+| `RE2` OOF | 270 | `0.0000` | `[-0.0222, 0.0222]` | `4 / 4` |
+| `RE3` zero-shot | 90 | **`+0.0333`** | `[0.0000, 0.0778]` | `3 / 0` |
+| `OpenRCA 2.0` | 437 | `+0.0160` | `[-0.0046, 0.0366]` | `14 / 7` |
+| `Nezha` | 101 | `0.0000` | `[-0.0495, 0.0495]` | `3 / 3` |
+| **Pooled external** | **538** | `+0.0130` | `[-0.0056, 0.0316]` | `17 / 10` |
+
+### Promotion decision (primary candidate `M26_C` only)
+
+| Rule | Result | Detail |
+|---|---|---|
+| 1. `RE2` OOF & `LOFO` retention (`>= -0.01`) | **PASS** | `0.9333` (`0.0000`), `LOFO` `0.9370` (`-0.0074`) |
+| 2. `RE3` zero-shot retention (`>= 0.8222`) | **PASS** | **`0.8556`** (`+0.0333`, `3` right / `0` wrong) |
+| 3. External pooled gain (CI `> 0`) & no slice `< -0.01` | **FAIL** | `+0.0130` `[-0.0056, 0.0316]` (CI includes `0`) |
+| 4. Healthy FA not higher on any set | **FAIL** | `re2_healthy` improved (`4 → 3`), `re3_healthy` improved (`5 → 2`), `orca_healthy` rose (`42 → 55`) |
+
+**`M26_C` is NOT promoted.** `artifacts/m5_prod_v3/` (`M5E_knn_gated_oof_v3_jsd_min10`) remains the served production bundle, unchanged.
+
+### Key ablation findings
+
+- **Invariant relative features alone (`M26_A`)** raised `RE3` (`0.8222 → 0.8444`) and `RE2` (`0.9333 → 0.9370`) without improving external transfer (`0.4647 → 0.4610`) or healthy FA.
+- **Platt-calibrated `LGBMRanker` alone (`M26_B`)** cut healthy FA sharply on **every** dataset (`2/270`, `1/90`, `31/437`; `m26b_core` reached `2/270`, `0/90`, `19/437`), lifted `RE2` (`0.9407`) and `ORCA2` (`0.5103`), and dipped `RE3` (`0.7889`).
+- **Combined (`M26_C`)** achieved the highest `RE3` zero-shot score recorded (`0.8556`), while `m26c_core` (zero `torch`, diagnostic only) reached `0.9407` `RE2`, `0.5309` `ORCA2`, `0.3762` `Nezha`, and `0.5019` pooled external — recovering `RE3` from `0.6778` (M23) to `0.7667` (`1/90` `re3_healthy`). Note: `m26c_core` was not eligible for promotion under M26's pre-committed rules and had higher `orca_healthy` FA (`63/437 = 0.1442`).
+- Next clean candidate for a future pre-committed experiment: **`M26_B` + `M26_C` calibration study** (specifically why `m26b_lambdarank` slashed `orca_healthy` to `31/437` while `m26c` rose to `55/437` — likely the silence columns interacting with `2.5-min` noisy windows!).
+
+## Commands
+
+```powershell
+.\.venv\Scripts\python.exe scripts\evaluate_m26_invariant_lambdarank.py
+```
