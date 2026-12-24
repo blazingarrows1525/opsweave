@@ -224,7 +224,7 @@ export function OpticalLoom3D({
     } else if (activeTier === "data") {
       camGoalRef.current = { pos: new THREE.Vector3(4.9, -0.6, 6.2), look: new THREE.Vector3(0, -1.85, 0) };
     } else {
-      camGoalRef.current = { pos: new THREE.Vector3(6.8, 2.35, 8.6), look: new THREE.Vector3(0, 0.05, 0) };
+      camGoalRef.current = { pos: new THREE.Vector3(5.6, 2.05, 7.35), look: new THREE.Vector3(0, 0.05, 0) };
     }
   }, [activeTier]);
 
@@ -273,7 +273,7 @@ export function OpticalLoom3D({
     scene.fog = new THREE.FogExp2(0x03050a, 0.048);
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 80);
-    camera.position.set(6.8, 2.35, 8.6);
+    camera.position.set(5.6, 2.05, 7.35);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -310,31 +310,42 @@ export function OpticalLoom3D({
     fillLight.position.set(0, -6, 6);
     scene.add(fillLight);
 
-    // Thin horizontal sapphire laser horizon backdrop
-    const beamCoreGeo = new THREE.PlaneGeometry(24, 0.028);
-    const beamCoreMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(1.4, 2.2, 3.2),
+    // Feathered horizontal sapphire laser horizon backdrop (zero hard edge clip)
+    const beamCanvas = document.createElement("canvas");
+    beamCanvas.width = 512;
+    beamCanvas.height = 128;
+    const bctx = beamCanvas.getContext("2d")!;
+    const hGrad = bctx.createLinearGradient(0, 0, 512, 0);
+    hGrad.addColorStop(0.0, "rgba(0,0,0,0)");
+    hGrad.addColorStop(0.18, "rgba(37,99,235,0.28)");
+    hGrad.addColorStop(0.5, "rgba(186,230,253,0.95)");
+    hGrad.addColorStop(0.82, "rgba(37,99,235,0.28)");
+    hGrad.addColorStop(1.0, "rgba(0,0,0,0)");
+    const vGrad = bctx.createLinearGradient(0, 0, 0, 128);
+    vGrad.addColorStop(0.0, "rgba(0,0,0,0)");
+    vGrad.addColorStop(0.46, "rgba(56,189,248,0.22)");
+    vGrad.addColorStop(0.5, "rgba(255,255,255,1)");
+    vGrad.addColorStop(0.54, "rgba(56,189,248,0.22)");
+    vGrad.addColorStop(1.0, "rgba(0,0,0,0)");
+    bctx.fillStyle = hGrad;
+    bctx.fillRect(0, 0, 512, 128);
+    bctx.globalCompositeOperation = "destination-in";
+    bctx.fillStyle = vGrad;
+    bctx.fillRect(0, 0, 512, 128);
+    const beamTex = new THREE.CanvasTexture(beamCanvas);
+    beamTex.needsUpdate = true;
+    const beamGeo = new THREE.PlaneGeometry(16.5, 2.1);
+    const beamMat = new THREE.MeshBasicMaterial({
+      map: beamTex,
       transparent: true,
-      opacity: 0.9,
-      toneMapped: false,
-    });
-    const beamCore = new THREE.Mesh(beamCoreGeo, beamCoreMat);
-    beamCore.position.set(0, 0.0, -5.8);
-    scene.add(beamCore);
-    disposables.push(beamCoreGeo, beamCoreMat);
-
-    const beamHaloGeo = new THREE.PlaneGeometry(26, 0.9);
-    const beamHaloMat = new THREE.MeshBasicMaterial({
-      color: 0x1d4ed8,
-      transparent: true,
-      opacity: 0.14,
+      opacity: 0.72,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const beamHalo = new THREE.Mesh(beamHaloGeo, beamHaloMat);
-    beamHalo.position.set(0, 0.0, -5.85);
-    scene.add(beamHalo);
-    disposables.push(beamHaloGeo, beamHaloMat);
+    const beamMesh = new THREE.Mesh(beamGeo, beamMat);
+    beamMesh.position.set(0, 0.0, -4.6);
+    scene.add(beamMesh);
+    disposables.push(beamTex, beamGeo, beamMat);
 
     // Three dark obsidian rack plinths + instanced front LED strips
     const plinthGeo = new RoundedBoxGeometry(6.9, 0.12, 2.35, 3, 0.04);
@@ -517,6 +528,45 @@ export function OpticalLoom3D({
         baseY: b.y + (idx % 2 === 0 ? 0.015 : -0.015),
       });
       disposables.push(shellMat, innerMat, slitMat);
+    });
+
+    // Companion passive smoked-glass rack blades so sparse topologies still read as a full chassis array
+    const passiveMat = new THREE.MeshPhysicalMaterial({
+      color: 0x060b16,
+      metalness: 0.62,
+      roughness: 0.24,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.2,
+      transparent: true,
+      opacity: 0.42,
+    });
+    const passiveSlitMat = new THREE.MeshBasicMaterial({
+      color: 0x1e40af,
+      transparent: true,
+      opacity: 0.36,
+    });
+    const passiveSlitGeo = new THREE.BoxGeometry(0.03, 0.56, 0.03);
+    disposables.push(passiveMat, passiveSlitMat, passiveSlitGeo);
+
+    const baySlotsX = [-2.55, -1.7, -0.85, 0.85, 1.7, 2.55];
+    (["callers", "core", "data"] as const).forEach((tier) => {
+      const occupied = blades.filter((b) => b.tier === tier);
+      baySlotsX.forEach((sx) => {
+        if (occupied.some((ob) => Math.abs(ob.x - sx) < 0.78)) return;
+        const pGrp = new THREE.Group();
+        pGrp.position.set(sx, TIER_Y[tier] - 0.03, -0.1);
+        const pShell = new THREE.Mesh(bladeShellGeo, passiveMat);
+        pShell.scale.set(0.86, 0.88, 0.88);
+        pGrp.add(pShell);
+        const pCap = new THREE.Mesh(bladeCapGeo, capMat);
+        pCap.scale.set(0.86, 0.88, 0.88);
+        pCap.position.y = 0.47;
+        pGrp.add(pCap);
+        const pSlit = new THREE.Mesh(passiveSlitGeo, passiveSlitMat);
+        pSlit.position.set(0, 0, 0.57);
+        pGrp.add(pSlit);
+        scene.add(pGrp);
+      });
     });
 
     // Curved optical fiber conduits + additive HDR data packets
@@ -778,7 +828,7 @@ export function OpticalLoom3D({
         className="w-full"
       />
       {hovered && (
-        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-sky-400/40 bg-[#04070e]/92 px-3 py-2 text-[11px] font-mono backdrop-blur-md shadow-xl">
+        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-sky-400/40 bg-[#04070e]/[0.92] px-3 py-2 text-[11px] font-mono backdrop-blur-md shadow-xl">
           <p className="text-ops-text font-semibold">
             {hovered.rank ? `#${hovered.rank} ` : ""}
             {hovered.id}

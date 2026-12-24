@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col md:flex-row bg-ops-bg text-ops-text">
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
-      <header className="md:hidden sticky top-0 z-30 border-b border-ops-border/80 bg-[#03050a]/92 backdrop-blur-xl">
+      <header className="md:hidden sticky top-0 z-30 border-b border-ops-border/80 bg-[#03050a]/[0.92] backdrop-blur-xl">
         <div className="px-4 pt-3 pb-1 flex flex-wrap items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2 min-w-0">
             <span className="h-7 w-7 rounded-lg border border-sky-400/35 bg-sky-500/10 flex items-center justify-center shrink-0">
@@ -143,7 +143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-current={active ? "page" : undefined}
                 className={`shrink-0 rounded-md px-2.5 py-1.5 text-xs transition-colors ${
                   active
-                    ? "bg-sky-400/16 text-sky-200 border border-sky-400/35"
+                    ? "bg-sky-400/[0.16] text-sky-200 border border-sky-400/35"
                     : "text-ops-muted hover:text-ops-text border border-transparent"
                 }`}
               >
@@ -155,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <aside
-        className={`hidden md:flex flex-col sticky top-0 h-screen shrink-0 border-r border-white/[0.07] bg-[#050810]/94 backdrop-blur-2xl transition-[width] duration-200 ease-out ${
+        className={`hidden md:flex flex-col sticky top-0 h-screen shrink-0 border-r border-white/[0.07] bg-[#050810]/[0.94] backdrop-blur-2xl transition-[width] duration-200 ease-out ${
           collapsed ? "w-[74px]" : "w-64"
         }`}
       >
@@ -170,7 +170,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className={`flex items-center gap-3 group min-w-0 ${collapsed ? "mx-auto" : ""}`}
             aria-label="OpsWeave Command Centre"
           >
-            <div className="h-9 w-9 shrink-0 rounded-xl border border-sky-400/40 bg-gradient-to-br from-sky-400/18 to-blue-600/10 flex items-center justify-center shadow-[0_0_24px_-8px_rgba(56,189,248,0.8),inset_0_1px_0_rgba(255,255,255,0.18)] transition-transform group-hover:scale-105">
+            <div className="h-9 w-9 shrink-0 rounded-xl border border-sky-400/40 bg-gradient-to-br from-sky-400/[0.18] to-blue-600/10 flex items-center justify-center shadow-[0_0_24px_-8px_rgba(56,189,248,0.8),inset_0_1px_0_rgba(255,255,255,0.18)] transition-transform group-hover:scale-105">
               <Radar className="h-4 w-4 text-sky-200" />
             </div>
             {!collapsed && (
@@ -241,7 +241,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <motion.span
                         layoutId="ops-nav-pill"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 rounded-lg bg-gradient-to-r from-sky-400/18 via-sky-500/10 to-transparent border border-sky-400/32 shadow-[inset_0_1px_0_rgba(186,230,253,0.18)]"
+                        className="absolute inset-0 rounded-lg bg-gradient-to-r from-sky-400/[0.18] via-sky-500/10 to-transparent border border-sky-400/[0.32] shadow-[inset_0_1px_0_rgba(186,230,253,0.18)]"
                       />
                     )}
                     {active && (

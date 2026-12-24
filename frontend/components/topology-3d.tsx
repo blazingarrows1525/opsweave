@@ -220,7 +220,7 @@ export function Topology3D({
         look: new THREE.Vector3(top.x, top.y, top.z),
       };
     } else {
-      camTargetRef.current = { pos: new THREE.Vector3(7.6, 4.9, 8.6), look: new THREE.Vector3(0, 0, 0) };
+      camTargetRef.current = { pos: new THREE.Vector3(9.4, 5.8, 10.8), look: new THREE.Vector3(0, 0, 0) };
     }
   }, [preset, presetSeq, layout.nodes]);
 
@@ -268,7 +268,7 @@ export function Topology3D({
     scene.fog = new THREE.FogExp2(0x03050a, 0.038);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(7.6, 4.9, 8.6);
+    camera.position.set(9.4, 5.8, 10.8);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;

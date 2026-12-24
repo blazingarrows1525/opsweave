@@ -128,13 +128,13 @@ body {
     90deg,
     transparent 0%,
     rgba(56, 189, 248, 0.25) 18%,
-    rgba(186, 230, 253, 0.92) 50%,
+    rgba(186, 230, 253, 0.72) 50%,
     rgba(56, 189, 248, 0.25) 82%,
     transparent 100%
   );
   box-shadow:
     0 0 18px 1px rgba(56, 189, 248, 0.45),
-    0 0 56px 4px rgba(37, 99, 235, 0.24);
+    0 0 42px 3px rgba(37, 99, 235, 0.16);
   animation: beamBreathe 6s ease-in-out infinite;
   pointer-events: none;
 }

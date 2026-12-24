@@ -72,7 +72,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-[#02040a]/78 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-[#02040a]/[0.78] backdrop-blur-md"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: -10 }}
@@ -80,7 +80,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             exit={{ opacity: 0, scale: 0.97, y: -6 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-2xl border border-sky-400/30 bg-[#070b14]/96 shadow-[0_32px_96px_-16px_rgba(0,0,0,0.94),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden"
+            className="w-full max-w-xl rounded-2xl border border-sky-400/30 bg-[#070b14]/[0.96] shadow-[0_32px_96px_-16px_rgba(0,0,0,0.94),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden"
           >
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-ops-border/80">
               <Search className="h-4 w-4 text-sky-300 shrink-0" />
@@ -131,7 +131,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                         onClick={() => selectItem(it.href)}
                         className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 ${
                           active
-                            ? "bg-sky-400/14 border border-sky-400/35 text-sky-100"
+                            ? "bg-sky-400/[0.14] border border-sky-400/35 text-sky-100"
                             : "border border-transparent text-ops-muted hover:text-ops-text"
                         }`}
                       >
