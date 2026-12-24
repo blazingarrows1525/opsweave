@@ -9,13 +9,14 @@ import uuid
 from collections import defaultdict, deque
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST
+from pydantic import BaseModel, Field
 
 from opsweave.api.auth import AuthPrincipal, require_role, resolve_principal
 from opsweave.api.middleware import BodySizeLimitMiddleware
@@ -37,6 +38,9 @@ from opsweave.api.webhooks import (
     verify_webhook_signature,
 )
 from opsweave.common.logging import get_logger
+from opsweave.connectors.snapshot import TelemetrySnapshot
+from opsweave.diff.engine import compare_snapshots
+from opsweave.doctor.auditor import audit_snapshot
 from opsweave.observability.metrics import AppMetrics
 from opsweave.persistence.database import (
     create_db_engine,
@@ -44,8 +48,26 @@ from opsweave.persistence.database import (
     make_checkpointer,
     make_session_factory,
 )
+from opsweave.verify.checker import verify_draft_against_snapshots
 
 logger = get_logger(__name__)
+
+
+class DiffWindowRequest(BaseModel):
+    before: TelemetrySnapshot
+    after: TelemetrySnapshot
+    mode: Literal["balanced", "strict"] = "balanced"
+    strict_baseline: bool = False
+
+
+class VerifyDraftRequest(BaseModel):
+    draft: str = Field(min_length=1, max_length=50000)
+    before: TelemetrySnapshot
+    after: TelemetrySnapshot
+
+
+class DoctorAuditRequest(BaseModel):
+    snapshot: TelemetrySnapshot
 
 
 def create_app(
@@ -73,7 +95,7 @@ def create_app(
 
     app = FastAPI(
         title="OpsWeave API",
-        version="0.5.0",
+        version="0.6.0",
         description="Evidence-gated multimodal incident intelligence API (read-only).",
     )
     app.state.service = svc
@@ -212,7 +234,7 @@ def create_app(
 
     @app.get("/api/v1/health")
     def health() -> dict[str, str]:
-        return {"status": "ok", "version": "0.5.0"}
+        return {"status": "ok", "version": "0.6.0"}
 
     @app.get("/api/v1/readiness")
     def readiness() -> dict[str, Any]:
@@ -639,6 +661,34 @@ def create_app(
             "investigation_ids": investigated_ids,
             "read_only": True,
         }
+
+    @app.post("/api/v1/diff")
+    def diff_windows(
+        body: DiffWindowRequest,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        report = compare_snapshots(
+            body.before, body.after, mode=body.mode, strict_baseline=body.strict_baseline
+        )
+        # Echoed so that a client can tell when an older backend ignored the setting.
+        return {**report.model_dump(), "mode": body.mode}
+
+    @app.post("/api/v1/verify")
+    def verify_draft(
+        body: VerifyDraftRequest,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        return verify_draft_against_snapshots(body.draft, body.before, body.after).model_dump()
+
+    @app.post("/api/v1/doctor")
+    def doctor_audit(
+        body: DoctorAuditRequest,
+        principal: AuthPrincipal = Depends(resolve_principal),
+    ) -> dict[str, Any]:
+        require_role(principal, "viewer")
+        return audit_snapshot(body.snapshot).model_dump()
 
     return app
 

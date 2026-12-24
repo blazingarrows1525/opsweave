@@ -7,6 +7,9 @@
   SHA-256 is recorded in the tracked ``results.json``. The accuracy is recomputed and must match.
 * ``numbers``: headline figures copied from tracked experiment files, each with its source.
 
+``upload_facts.json`` holds the false alarms of the upload formula, which the app shows next to the
+upload form and in reports with a short baseline.
+
 Run after ``scripts/export_static_demo.py``:
 
     uv run --no-sync python scripts/export_landing_facts.py
@@ -32,9 +35,12 @@ ALERT = 1_730_000_240.0
 SIGNALS = ("metrics", "logs", "traces")
 POLICY = {"min_top_score": 0.35, "min_margin": 0.10, "min_modalities": 1}
 INCIDENT = Path("examples/quickstart_incident")
-RESULTS = Path("experiments/fusion/m5_prod_oof_v3/results.json")
-PREDICTIONS = Path("artifacts/m5_prod_v3/oof_predictions.parquet")
+RESULTS = Path("experiments/fusion/m5_prod_oof_v4/results.json")
+PREDICTIONS = Path("artifacts/m5_prod_v4/oof_predictions.parquet")
+OPENRCA = Path("experiments/evaluation/openrca2_external_v1/part1_existing.json")
+LONG_BASELINE = Path("experiments/evaluation/m23_upload_scorer_v1/results.json")
 OUT = Path("frontend/public/demo/landing.json")
+UPLOADS_OUT = Path("frontend/public/demo/upload_facts.json")
 
 
 def _investigate(
@@ -178,10 +184,33 @@ def _cases(results: dict[str, Any]) -> dict[str, Any]:
         )
     rows.sort(key=lambda r: (r[0], r[1], r[2]))
     right = sum(r[3] for r in rows)
-    published = results["overall_360"]["p_knn_gated_v3"]["acc_at_1"]
-    if len(rows) != results["incident_count"] or round(right / len(rows), 4) != published:
-        raise SystemExit(f"recomputed {right}/{len(rows)} does not match published {published}")
+    if len(rows) != results["incident_count"]:
+        raise SystemExit(f"{len(rows)} cases, but {RESULTS} has {results['incident_count']}")
+    for part in ("re2", "re3"):
+        won = [r[3] for r in rows if suites[r[0]].lower().startswith(part)]
+        published = results["accuracy"][part]["acc_at_1"]
+        if round(sum(won) / len(won), 4) != published:
+            raise SystemExit(f"{part}: recomputed {sum(won)}/{len(won)}, published {published}")
     return {"suites": suites, "right": right, "total": len(rows), "rows": rows}
+
+
+def _uploads() -> dict[str, Any]:
+    short = json.loads(OPENRCA.read_text(encoding="utf-8"))["gate_upload_formula"]
+    long = json.loads(LONG_BASELINE.read_text(encoding="utf-8"))["healthy_10min_baseline"]
+    return {
+        "short": {
+            "minutes": 2.5,
+            "blamed": short["orca_healthy"]["supported"],
+            "windows": short["orca_healthy"]["n"],
+            "source": OPENRCA.as_posix(),
+        },
+        "long": {
+            "minutes": long["baseline_seconds"] / 60,
+            "blamed": long["formula_all_360"]["supported"],
+            "windows": long["formula_all_360"]["n"],
+            "source": LONG_BASELINE.as_posix(),
+        },
+    }
 
 
 def main() -> None:
@@ -196,11 +225,11 @@ def main() -> None:
         "cases": _cases(results),
         "numbers": {
             "source": RESULTS.as_posix(),
-            "acc_at_1": results["overall_360"]["p_knn_gated_v3"]["acc_at_1"],
-            "acc_at_3": results["overall_360"]["p_knn_gated_v3"]["acc_at_3"],
-            "gate": results["dual_gate_rule_A"]["p_knn_gated_v3"],
+            "external": results["accuracy"]["ext_pooled_538"],
+            "healthy": [results["gates"]["re2_healthy"], results["gates"]["re3_healthy"]],
         },
     }
+    UPLOADS_OUT.write_text(json.dumps(_uploads(), indent=2) + "\n", encoding="utf-8", newline="\n")
     OUT.write_text(
         json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n",
         encoding="utf-8",

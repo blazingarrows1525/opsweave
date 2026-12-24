@@ -31,9 +31,15 @@ TRI_BLEND_MIN_TOP_SCORE = 0.4693
 # Global min_top_score companion for M5E_knn_gated_oof_v3_jsd_min10 (M19/M20 Rule A dual gate).
 KNN_GATED_V3_MIN_TOP_SCORE = 0.590887
 
+# Decoupled ordering/confidence thresholds for M5F_decoupled_lambdarank_v4_jsd_min10 (M28).
+DECOUPLED_V4_MIN_TOP_SCORE = 0.48715
+DECOUPLED_V4_CONF_MIN_TOP_SCORE = 0.459535
+
 
 def recommended_min_top_score_for_model(model_id: str | None) -> float:
     """Return global ``min_top_score`` calibrated for ``model_id`` under the dual gate."""
+    if model_id and model_id.startswith("M5F_decoupled_lambdarank_v4"):
+        return DECOUPLED_V4_MIN_TOP_SCORE
     if model_id and model_id.startswith("M5E_knn_gated_oof_v3"):
         return KNN_GATED_V3_MIN_TOP_SCORE
     if model_id and model_id.startswith("M5C_tri_blend_oof_v2"):
@@ -140,6 +146,8 @@ def evaluate_evidence_sufficiency(
     incident_exceedance: float | None = None,
     score_is_calibrated: bool = False,
     quiet_calibrated_min_top_score: float = QUIET_CALIBRATED_MIN_TOP_SCORE,
+    confidence_candidates: list[tuple[str, float]] | None = None,
+    min_confidence_score: float | None = None,
 ) -> SufficiencyDecision:
     """Apply explicit, configurable abstention policy before issuing a root-cause claim.
 
@@ -235,6 +243,32 @@ def evaluate_evidence_sufficiency(
             contradiction_count=contradiction_count,
             reasons=[f"margin_below_threshold:{margin:.4f}<{min_margin:.4f}"],
         )
+
+    if confidence_candidates is not None and min_confidence_score is not None:
+        conf_decision = evaluate_evidence_sufficiency(
+            ranked_candidates=confidence_candidates,
+            modalities_present=modalities_present,
+            supporting_signal_count=supporting_signal_count,
+            contradiction_count=contradiction_count,
+            data_quality_failed=data_quality_failed,
+            min_top_score=min_confidence_score,
+            min_margin=min_margin,
+            min_modalities=min_modalities,
+            incident_exceedance=incident_exceedance,
+            score_is_calibrated=score_is_calibrated,
+            quiet_calibrated_min_top_score=quiet_calibrated_min_top_score,
+        )
+        if conf_decision.status != "SUPPORTED_HYPOTHESIS":
+            return SufficiencyDecision(
+                status=conf_decision.status,
+                top_candidate_service_id=top_svc,
+                top_candidate_score=float(top_score),
+                margin_over_second=margin,
+                modalities_present=sorted(set(modalities_present)),
+                supporting_signal_count=supporting_signal_count,
+                contradiction_count=contradiction_count,
+                reasons=[f"decoupled_confidence_gate:{r}" for r in conf_decision.reasons],
+            )
 
     return SufficiencyDecision(
         status="SUPPORTED_HYPOTHESIS",

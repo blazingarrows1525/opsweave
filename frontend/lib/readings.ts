@@ -36,6 +36,9 @@ const READINGS: Record<string, string> = {
   log_unique_unseen_templates: "Kinds of messages never seen before",
   log_unseen_template_ratio: "Share of messages never seen before",
   log_vol_log_ratio: "Change in the amount of logs",
+  log_peer_drop_frac: "Share of its logs lost, beyond the usual loss",
+  log_excess_drop_log: "Drop in its logs, beyond the usual drop",
+  log_drop_z: "How unlikely the drop in its logs is",
 
   trace_error_rate_delta: "Rise in failed requests",
   trace_error_rate_faulty: "Share of failed requests after the alert",
@@ -46,6 +49,9 @@ const READINGS: Record<string, string> = {
   trace_p95_log_ratio: "Slowdown of its slowest requests",
   trace_self_p95_log_ratio: "Slowdown of its own work",
   trace_self_rz_peak: "Peak in the time of its own work",
+  trace_peer_drop_frac: "Share of its requests lost, beyond the usual loss",
+  trace_excess_drop_log: "Drop in its requests, beyond the usual drop",
+  trace_drop_z: "How unlikely the drop in its requests is",
   trace_slowest_span_share: "How often it was the slowest part of a request",
 
   topo_in_degree: "Services that call it",

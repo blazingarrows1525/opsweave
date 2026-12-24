@@ -110,11 +110,11 @@ export interface Row {
 }
 
 /** The first column is a name, the others are numbers unless `text` lists their index. */
-export function DataTable({ label, head, rows, text = [] }: { label: string; head: string[]; rows: Row[]; text?: number[] }) {
+export function DataTable({ label, head, rows, text = [], tight }: { label: string; head: string[]; rows: Row[]; text?: number[]; tight?: boolean }) {
   const align = (i: number) => (i === 0 || text.includes(i) ? undefined : "num");
   return (
     <div tabIndex={0} role="region" aria-label={label} className="-mx-3 overflow-x-auto rounded">
-      <table className="sheet">
+      <table className={`sheet ${tight ? "sm:[&_td]:whitespace-nowrap [&_td]:!px-2.5 [&_th]:!px-2.5" : ""}`}>
         <thead>
           <tr>
             {head.map((h, i) => (

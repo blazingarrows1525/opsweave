@@ -16,7 +16,9 @@
       "metrics",
       "traces"
     ],
-    "data_quality_warnings": [],
+    "data_quality_warnings": [
+      "short_baseline_warning:baseline_s=230.0<600.0:upload_false_alarms_elevated_below_10m"
+    ],
     "ranked_candidates": [
       {
         "rank": 1,
@@ -585,11 +587,11 @@
     "graph_version": "opsweave_graph_v1.1.0",
     "prompt_version": "grounded_prompt_v1.0.0",
     "corpus_version": "runbooks_v1.0.0",
-    "created_at_utc": "2026-12-24T10:33:15.414715Z",
+    "created_at_utc": "2026-12-24T21:29:46.412923Z",
     "node_timings": [
       {
         "node": "intake_validate",
-        "duration_ms": 0.005,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
@@ -604,17 +606,17 @@
       },
       {
         "node": "quality_check",
-        "duration_ms": 0.004,
+        "duration_ms": 0.008,
         "status": "ok"
       },
       {
         "node": "metric_analysis",
-        "duration_ms": 0.004,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
         "node": "log_analysis",
-        "duration_ms": 0.003,
+        "duration_ms": 0.002,
         "status": "ok"
       },
       {
@@ -624,47 +626,49 @@
       },
       {
         "node": "align_timeline",
-        "duration_ms": 0.015,
+        "duration_ms": 0.011,
         "status": "ok"
       },
       {
         "node": "topology_analysis",
-        "duration_ms": 0.003,
+        "duration_ms": 0.002,
         "status": "ok"
       },
       {
         "node": "root_cause_ranker",
-        "duration_ms": 1.399,
+        "duration_ms": 0.14,
         "status": "ok"
       },
       {
         "node": "historical_retrieval",
-        "duration_ms": 6.12,
+        "duration_ms": 4.808,
         "status": "ok"
       },
       {
         "node": "runbook_retrieval",
-        "duration_ms": 1.157,
+        "duration_ms": 0.96,
         "status": "ok"
       },
       {
         "node": "hypothesis_builder",
-        "duration_ms": 0.379,
+        "duration_ms": 0.128,
         "status": "ok"
       },
       {
         "node": "evidence_verifier",
-        "duration_ms": 0.177,
+        "duration_ms": 0.165,
         "status": "ok"
       },
       {
         "node": "sufficiency_gate",
-        "duration_ms": 0.035,
+        "duration_ms": 0.046,
         "status": "ok"
       }
     ],
     "errors": [],
-    "warnings": []
+    "warnings": [
+      "short_baseline_warning:baseline_s=230.0<600.0:upload_false_alarms_elevated_below_10m"
+    ]
   },
   "evidence": {
     "investigation_id": "demo-quickstart_csv",

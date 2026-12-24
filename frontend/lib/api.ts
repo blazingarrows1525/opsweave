@@ -153,9 +153,12 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    // the backend answers 403 only when the role is too low, in its own terms
-    if (res.status === 403) throw new Error("You can only read on this backend. To do this, enter a key with more rights in Settings.");
-    throw new Error(body?.error?.message || `HTTP ${res.status}`);
+    const message: string | undefined = body?.error?.message;
+    // said in the backend's own terms when the role is too low; a proxy in front of it may refuse for other reasons
+    if (res.status === 403 && message?.includes("lacks required permission")) {
+      throw new Error("You can only read on this backend. To do this, enter a key with more rights in Settings.");
+    }
+    throw new Error(message || `HTTP ${res.status}`);
   }
   return (await res.json()) as T;
 }

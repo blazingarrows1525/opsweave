@@ -4,7 +4,37 @@ All notable releases of **OpsWeave** are documented here.
 
 ## [Unreleased]
 
+### Added — Evidence Gate Reshape (M31–M34, zero new core deps)
+- **Live read-only telemetry connectors (`src/opsweave/connectors/`):** Prometheus/VictoriaMetrics, Loki, Tempo, and Jaeger `GET` clients with bearer-token env lookup, ANSI stripping, secret redaction, malformed-row accounting, and `opsweave connect-check` (`feat/m31-diff-live-mcp`).
+- **`opsweave diff` & `.github/actions/opsweave-diff`:** before/after regression gate (`PASS=0`, `REGRESS=1`, `WAIT=2`) fusing metric exceedance, log error/JSD novelty, trace p95 ratio, cross-signal disagreement, and peer-relative hard-silence detection with SHA-256 evidence hashes (`feat/m31-diff-live-mcp`).
+- **Pure-stdlib read-only stdio MCP server (`opsweave mcp`):** JSON-RPC 2.0 (`2024-11-05`) exposing `opsweave_diff_window`, `opsweave_check_silence`, `opsweave_investigate_snapshot`, `opsweave_verify_report`, `opsweave_doctor`, and `opsweave_find_similar`.
+- **`opsweave verify` & `.github/actions/opsweave-verify`:** deterministic postmortem/Slack/AI-claim truth-gate catching numeric contradictions, unhedged causal overclaims, omitted or falsely-healthy silent services, signal disagreements, and short baselines (`feat/m32-verify-truth-gate`).
+- **`opsweave doctor`:** observability blind-spot auditor checking baseline depth (`<600s`), cross-modality clock skew (`>60s`), missing span `statusCode`, silent-crash risk, noisy baseline metrics, scrape gaps, secret leaks, and log prompt injections (`feat/m33-doctor-auditor`).
+- **Git-native symptom memory (`opsweave remember` / `similar`) & zero-`torch` local self-calibration (`opsweave calibrate`):** plain Markdown + YAML frontmatter incident fingerprints matched by IDF-weighted Jaccard symptom overlap (ignoring service names per `E7c`), plus conformal finite-sample healthy-window threshold calibration usable via `opsweave diff --calibration` (`feat/m34-reshape-memory-calibrate-ui`).
+- **Read-only API parity & `/workbench` UI:** additive `POST /api/v1/diff`, `POST /api/v1/verify`, and `POST /api/v1/doctor` endpoints (`docs/api/openapi.json` now `27` paths), plus the interactive **`/workbench` (Evidence Gate)** frontend route and architecture doc `docs/architecture/evidence_gate_reshape.md`.
+
+### Added — Evidence Gate page (M36)
+- **`/workbench` shows what the real code says.** Its five tools (check a draft, compare a release, health check, past incidents, use it yourself) read results that `scripts/export_workbench_demo.py` works out with the product's own code, instead of numbers typed into the page. With a connected backend the recordings, or a JSON file of your own, go to `POST /api/v1/verify`, `/diff` and `/doctor`.
+- **Drafts are checked while you type**, with the doubtful words marked in the text. The checker in the browser is held to `opsweave.verify.checker` by `150` drafts (`frontend/tests/e2e/verify.spec.ts`).
+- **Balanced or strict:** `POST /api/v1/diff` takes an optional `mode` (`balanced` by default) and repeats it in its answer. Until now only the command line had the strict setting. No threshold changed.
+- **The Evaluation Studio and the Model Laboratory show `exp_m35_evidence_gate_calibration_v1`,** including what did not work: looking up past incidents finds the same kind of fault first in `18.9%` of cases, where a random pick would in `16.7%`, and among the first three in `30.0%`, where three random picks would in `42.3%`.
+- The menu lists the daily tools first and the test records under "How it was tested".
+
+### Fixed
+- The Evaluation Studio said that a search for similar incidents by service name "never" finds the same fault. That test leaves such incidents out, so it could not. The page now gives the random baseline instead (`36.3%` against `45.6%` for symptoms, `phase7_8_eval_v1`).
+
+## [0.6.0] — 2026-12-25
+
+> Backend and frontend share this version.
+
 ### Added
+- **Milestone 22 — peer-relative silence features (`src/opsweave/common/silence.py`, `logs_v1.3.0`, `traces_v1.2.0`):** added 6 duration- and cluster-drop-invariant silence columns (`log_peer_drop_frac`, `log_excess_drop_log`, `log_drop_z`, `trace_peer_drop_frac`, `trace_excess_drop_log`, `trace_drop_z`) and evaluated them under whole-system holdout on OpenRCA 2.0 (`docs/experiment_reports/milestone_22_dead_service_visibility.md`, `experiments/evaluation/m22_silence_features_v1/results.json`). `C2` missed 3 of 4 pre-committed rules (`0.4577 -> 0.4622`, `PodFailure` `+0.0196`, `re2_healthy` `4/270 -> 5/270`) and was **not promoted** (`artifacts/m5_prod_v3/` unchanged).
+- **Milestone 23 — trained upload scorer & 10-min healthy-baseline audit:** evaluated pure-core `m5_core_no_torch_v3` (zero `torch`, unchanged gate thresholds) against `generic_unsupervised_multimodal_v1` (`docs/experiment_reports/milestone_23_upload_ranker_and_long_baselines.md`, `experiments/evaluation/m23_upload_scorer_v1/results.json`). On real `10-min`-baseline healthy RCAEval recordings, the upload formula dropped to `14/360` (`3.89%`) false alarms (`0/60` on the paired subset, matching `m5_core_no_torch_v3`'s `0/60`). On OpenRCA 2.0 `m5_core_no_torch_v3` scored `0.5263` vs `0.3593`, but dropped on `RE3` zero-shot to `0.6778` (`< 0.75` floor), so `generic_unsupervised_multimodal_v1` remains the default upload scorer.
+- **Milestone 24 — Nezha external test (`IntelligentDDS/Nezha`, MIT, `d8140101fdb4e7dfb60d3ef9f64706f382b68470`):** hash-verified `1,172` files (`data/manifests/nezha_manifest.json`), added `src/opsweave/ingestion/nezha/` converter, and evaluated `101` faults (`56` OB, `45` TT; `docs/experiment_reports/milestone_24_nezha_external_test.md`, `experiments/evaluation/nezha_external_v1/results.json`). Unfiltered Acc@1: `M5E_v3` `0.3267` vs upload formula `0.3861` (`-0.0594`, CI `[-0.1584, 0.0396]`); under the unchanged dual gate, `M5E_v3` answered `20/101` at `0.9500` `Acc@1|answered` vs `59/101` at `0.4915` for the formula. Live Docker Compose / OpenTelemetry Demo (`E12`) remains `NOT_MEASURED` (`2.10 GB` free RAM, Docker stopped).
+- **Milestone 25 — hard-silence detector evaluation (`experiments/evaluation/m25_hard_silence_v1/results.json`):** zero-training disappearance rule lifted `PodFailure` `+0.4412` (`45` right, `0` wrong) with `8/8` `RE3` precision and `0/360` `RE2`/`RE3` healthy triggers, but failed non-`PodFailure` (`-0.0239`) and `orca_healthy` (`10/437 = 0.0229 > 0.02`) — not promoted.
+- **Short-baseline (`< 10 min`) upload advisory warning:** `adapter.py`, `otel_adapter.py`, and `workflow.py` now compute `baseline_duration_s` and emit non-mutating `short_baseline_warning:...` in `warnings`/`data_quality_warnings` when `< 600.0 s`.
+- **Milestones 26–27 — invariant features & Platt-calibrated LightGBM LambdaRank factorial (`src/opsweave/fusion/invariant_ranker.py`):** isolated `drop-7` raw count/degree cols (not the `6` silence cols) as the driver of `orca_healthy` FA (`31/437` keep-7 vs `50–56/437` drop-7; `18/437` zero-`torch` `m27a_core`), while `drop-7` lifted `RE3` zero-shot to `0.8556`.
+- **Milestone 28 — promoted `artifacts/m5_prod_v4/` (`M5F_decoupled_lambdarank_v4_jsd_min10`):** decoupled ordering (`m27b_drop7_rel_78f`, `min_top_score = 0.48715`) from low-volume confidence gating (`m27a_rel_only_85f`, `min_confidence_score = 0.459535`); passed all 4 pre-committed promotion rules. `RE3` ZS **`0.8222 -> 0.8556`**, `ORCA2` `0.4966 -> 0.5080` (`Acc@1|ans` `0.684 -> 0.720`), `Nezha` `0.3267 -> 0.3366`, healthy FA **`4/270 -> 3/270` (`RE2`), `5/90 -> 2/90` (`RE3`), `42/437 -> 31/437` (`ORCA2`)** (`RE2` OOF `0.9259`, `LOFO` `0.9407`; `m5_prod_v1/v2/v3` untouched).
 - **3D start page at `/`:** a walk through a machine hall built from real data-centre photographs. Scrolling leads from the alert to the faulty rack, its evidence, the abstention gate (real pipeline runs, exported by `scripts/export_landing_facts.py`) and a wall of `360` drives, one per recorded benchmark incident (`326` right first time, `34` red). The Command Centre moved from `/` to `/command`.
 - **3D sidebar:** a server rack whose blades slide out, light up and show a photograph of the page on hover or focus. A patch cable is plugged into the current page.
 - **Machine room** on `/command`, `/topology` and every report: each service is a cabinet lit from inside by its metrics, logs and traces findings. Cabinets open to their evidence, and the analysis can be replayed step by step. It replaces the 3D topology of `0.4.0` and the Optical Signal Loom of `0.5.0`.
@@ -13,6 +43,9 @@ All notable releases of **OpsWeave** are documented here.
 - The chosen incident is part of the address on `/topology`, `/telemetry` and `/evidence` (`?investigation=<id>`).
 - Telemetry uploads take files, chosen or dropped, besides pasted text.
 - Metrics tables with a `service` column (one row per time and service), in the CLI, the API and the upload form.
+- **Reports say when there was little data before the alert** (under 10 minutes), and the upload form asks for more. Every reason and warning from the backend is told in plain words, including those of the second, confidence-only model of `m5_prod_v4`.
+- **Evaluation Studio and start page show `m5_prod_v4`** with its costs: `47.6%` right first guesses on `538` failures recorded by other teams, and fewer code faults answered than version 3. A new question lists what was tried and is not in use. The Model Laboratory marks experiments as in use, replaced or not in use.
+- **External test on OpenRCA 2.0** (`437` cases, `docs/experiment_reports/milestone_21_openrca2_external_test.md`): the served ranker names the right service first in `49.7%` of cases, against `90.6%` on RCAEval. A ranker retrained on both datasets missed the promotion rules and is not used.
 
 ### Changed
 - Evaluation Studio is ordered by five questions, with every experiment behind a drawer.
@@ -23,6 +56,7 @@ All notable releases of **OpsWeave** are documented here.
 ### Fixed
 - Uploaded metrics with a `service` column were read as services named `cpu` and `latency`, and the example in the upload form had that shape. Both table layouts are read now, and text that is no table is refused with HTTP `400`.
 - Web pages can read why the API refused a request that was too large (`413`) or one too many (`429`). Without CORS headers on those answers, a dropped file over 1 MB only showed "Failed to fetch". CORS preflights no longer count towards the rate limit.
+- The web app no longer calls every HTTP `403` a missing right: a refusal by something in front of the backend is shown as it is.
 - `data/runtime_postmortems/` is ignored by git, as `docs/postmortems/README.md` says.
 - The browser tests run the public demo as it is deployed, without build settings and under a non-local address. The live test also covers uploads with an analyst key on a read-only backend.
 

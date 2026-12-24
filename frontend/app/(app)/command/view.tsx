@@ -9,7 +9,7 @@ import { shortName, when } from "@/lib/format";
 import { useInvestigation, useRecentInvestigations, useSystemStatus } from "@/lib/queries";
 import type { InvestigationSummary } from "@/types/api";
 
-const NEXT = ["/incidents", "/evidence", "/evaluation"];
+const NEXT = ["/workbench", "/incidents", "/evidence"];
 
 function Investigation({ item }: { item: InvestigationSummary }) {
   return (

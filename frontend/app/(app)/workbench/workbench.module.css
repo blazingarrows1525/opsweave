@@ -1,0 +1,167 @@
+/* ---------- the verdict, which stays in view ---------- */
+
+.bar {
+  position: sticky;
+  top: 12px;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 20px 12px 12px;
+  border-radius: 10px;
+  background: linear-gradient(#2b2f38, #1c1f25);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 5px 0 #0b0c0f,
+    0 24px 36px -10px rgb(0 0 0 / 0.9);
+}
+
+.barNote {
+  color: #b9bcc4;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.bar[data-old] {
+  filter: saturate(0.35);
+}
+
+@media (max-width: 860px) {
+  /* under the bar at the top of the screen */
+  .bar {
+    top: 68px;
+    gap: 10px 14px;
+    padding: 9px 14px 10px 9px;
+  }
+}
+
+@media (max-width: 560px) {
+  .barNote {
+    display: none;
+  }
+}
+
+.link {
+  color: #eceae5;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  text-decoration-color: #ffd21f;
+}
+
+/* ---------- the draft, with its problems marked ---------- */
+
+/* both layers share one cell and one set of type, so the marks sit exactly behind their words; the
+   lower layer sets the height and the text field stretches over it */
+.editor {
+  position: relative;
+  display: grid;
+  border-radius: 7px;
+  background: #0a0b0e;
+  box-shadow:
+    inset 0 2px 7px #000,
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 1px 0 rgb(255 255 255 / 0.07);
+  counter-reset: line;
+}
+
+.editor:focus-within {
+  outline: 3px solid #ffd21f;
+  outline-offset: 2px;
+}
+
+.paper,
+.editor textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 15.5em;
+  margin: 0;
+  padding: 16px 16px 16px 3.1em;
+  border: 0;
+  font-family: var(--font-martian), "Martian Mono", ui-monospace, monospace;
+  font-size: 0.86rem;
+  font-stretch: 75%;
+  line-height: 1.85;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 4;
+}
+
+.editor textarea {
+  position: relative;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: #f4f1ea;
+  caret-color: #ffd21f;
+  outline: none;
+}
+
+.paper {
+  color: transparent;
+  user-select: none;
+}
+
+.paper > div {
+  position: relative;
+  counter-increment: line;
+}
+
+.paper > div::before {
+  content: counter(line);
+  position: absolute;
+  right: 100%;
+  width: 3.1em;
+  padding-right: 1.1em;
+  color: #8d929c;
+  text-align: right;
+}
+
+.paper > div[data-marked]::before {
+  color: #ffc67a;
+}
+
+.paper mark {
+  color: transparent;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--tint);
+  background: linear-gradient(var(--line), var(--line)) 0 100% / 100% 2px no-repeat var(--tint);
+}
+
+.paper mark[data-severity="HIGH"] {
+  --tint: rgb(196 40 30 / 0.5);
+  --line: #ff7468;
+}
+
+.paper mark[data-severity="MEDIUM"] {
+  --tint: rgb(163 96 4 / 0.5);
+  --line: #ffb649;
+}
+
+.paper mark[data-lit] {
+  box-shadow: 0 0 0 3px var(--line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the marker runs along the words */
+  .paper mark {
+    animation: marker 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
+    transition: box-shadow 0.2s;
+  }
+}
+
+@keyframes marker {
+  from {
+    clip-path: inset(-4px 100% -4px 0);
+  }
+  to {
+    clip-path: inset(-4px -4px -4px 0);
+  }
+}

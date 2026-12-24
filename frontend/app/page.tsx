@@ -1,7 +1,7 @@
 import { Landing, type LandingFacts } from "@/components/landing/landing";
 import facts from "@/public/demo/landing.json";
 
-const healthy = facts.numbers.gate;
+const { healthy, external } = facts.numbers;
 
 export default function HomePage() {
   return (
@@ -12,9 +12,10 @@ export default function HomePage() {
         evidence: facts.evidence,
         cases: facts.cases as LandingFacts["cases"],
         falseAlarms: {
-          blamed: healthy.pl_re2.supported + healthy.pl_re3.supported,
-          windows: healthy.pl_re2.n + healthy.pl_re3.n,
+          blamed: healthy.reduce((sum, h) => sum + h.supported, 0),
+          windows: healthy.reduce((sum, h) => sum + h.n, 0),
         },
+        elsewhere: { right: Math.round(external.acc_at_1 * external.n), total: external.n },
       }}
     />
   );

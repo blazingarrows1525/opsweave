@@ -15,6 +15,20 @@ interface Ablation {
   ablations?: { event_grouped?: Record<string, Overall | undefined> };
 }
 
+/** What became of the versions and settings that were tested for use in OpsWeave. */
+const OUTCOME: Record<string, "In use" | "Replaced" | "Not in use"> = {
+  exp_m5_prod_oof_serving_bundle_v4: "In use",
+  exp_m5_prod_oof_serving_bundle_v3: "Replaced",
+  exp_m5_prod_oof_serving_bundle_v2: "Replaced",
+  exp_m5_prod_oof_serving_bundle_v1: "Replaced",
+  exp_m22_silence_features_v1: "Not in use",
+  exp_m23_upload_scorer_v1: "Not in use",
+  exp_m25_hard_silence_v1: "Not in use",
+  exp_m26_invariant_lambdarank_v1: "Not in use",
+  exp_m27_lambdarank_factorial_v1: "Not in use",
+  exp_m35_evidence_gate_calibration_v1: "In use",
+};
+
 const INPUTS = [
   { key: "E1_metrics_only", name: "Metrics" },
   { key: "E2_logs_only", name: "Logs" },
@@ -26,6 +40,7 @@ const INPUTS = [
 
 function Experiment({ item }: { item: ExperimentIndexItem }) {
   const [open, setOpen] = useState(false);
+  const outcome = OUTCOME[item.model_id];
   const results = useQuery({
     queryKey: ["model-metrics", item.model_id],
     queryFn: () => apiFetch<unknown>(`/api/v1/models/${encodeURIComponent(item.model_id)}/metrics`),
@@ -42,7 +57,10 @@ function Experiment({ item }: { item: ExperimentIndexItem }) {
               {[item.dataset, item.incident_count && count(item.incident_count, "case")].filter(Boolean).join(", ")}
             </span>
           </span>
-          <span className="hidden shrink-0 font-mono text-[0.8rem] text-ops-muted sm:block">{item.sha256.slice(0, 12)}</span>
+          <span className="flex shrink-0 items-center gap-4">
+            {outcome && <span className={`chip ${outcome === "In use" ? "chip-ok" : ""}`}>{outcome}</span>}
+            <span className="hidden font-mono text-[0.8rem] text-ops-muted sm:block">{item.sha256.slice(0, 12)}</span>
+          </span>
         </summary>
         <div className="px-4 pb-4 sm:px-5">
           {results.isLoading && <p role="status">Loading the results</p>}

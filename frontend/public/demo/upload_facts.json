@@ -1,0 +1,14 @@
+{
+  "short": {
+    "minutes": 2.5,
+    "blamed": 345,
+    "windows": 437,
+    "source": "experiments/evaluation/openrca2_external_v1/part1_existing.json"
+  },
+  "long": {
+    "minutes": 10.0,
+    "blamed": 14,
+    "windows": 360,
+    "source": "experiments/evaluation/m23_upload_scorer_v1/results.json"
+  }
+}
