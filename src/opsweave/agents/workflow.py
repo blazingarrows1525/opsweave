@@ -23,6 +23,7 @@ from opsweave.schemas.multimodal import EvidenceItem, SufficiencyDecision, Verif
 from opsweave.verification.verifier import (
     HEALTHY_EXCEEDANCE_THRESHOLD,
     evaluate_evidence_sufficiency,
+    recommended_min_top_score_for_model,
     verify_claim,
 )
 
@@ -549,7 +550,13 @@ def build_investigation_graph(
             contradiction_count=int(state.get("contradiction_count", 0)),
             data_quality_failed=bool(dq.get("critical_failure", False))
             or bool(state.get("errors")),
-            min_top_score=float(policy.get("min_top_score", 0.35)),
+            min_top_score=float(
+                policy["min_top_score"]
+                if policy.get("min_top_score") is not None
+                else recommended_min_top_score_for_model(
+                    str(ranked[0].get("model_id")) if ranked and ranked[0].get("model_id") else None
+                )
+            ),
             min_margin=float(policy.get("min_margin", 0.10)),
             min_modalities=int(policy.get("min_modalities", 1)),
             incident_exceedance=exceedance,
