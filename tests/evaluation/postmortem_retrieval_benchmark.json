@@ -1,0 +1,32 @@
+{
+  "benchmark_id": "postmortem_rag_v1",
+  "queries": [
+    {
+      "query": "parent span duration inflated by downstream stall self execution time RE2-TT",
+      "expected_doc_ids": ["PM-RE2TT-DELAY-001"],
+      "required_tag": "tt"
+    },
+    {
+      "query": "sparse low volume log template JSD saturation 1.0 healthy placebo",
+      "expected_doc_ids": ["PM-RE2SS-JSD-001"]
+    },
+    {
+      "query": "code fault modality inversion RE3-OB logs only jumped from 0.2556 to 0.8667",
+      "expected_doc_ids": ["PM-RE3OB-CODE-001"],
+      "required_tag": "ob"
+    },
+    {
+      "query": "false alarms healthy telemetry ADR-0011 QUIET_CALIBRATED_MIN_TOP_SCORE 0.746517",
+      "expected_doc_ids": ["PM-NOFAULT-GATE-001"]
+    },
+    {
+      "query": "why did trace drop degrade lightgbm while listwise neural fusion held 0.7556",
+      "expected_doc_ids": ["PM-RE2TT-DELAY-001"]
+    },
+    {
+      "query": "kubernetes etcd split brain certificate expiration quorum loss",
+      "expected_doc_ids": [],
+      "unanswerable": true
+    }
+  ]
+}
