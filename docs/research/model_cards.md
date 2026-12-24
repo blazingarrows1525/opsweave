@@ -106,3 +106,12 @@ All metrics below come verbatim from tracked `experiments/*/results.json` artefa
 
 - **Artefact:** `experiments/fusion/m5_prod_oof_v1/results.json` (`sha256 = 211ab3c791a91fb5...`); gitignored bundle `artifacts/m5_prod_v1/` loaded automatically by FastAPI `OpsWeaveBackendService` (falls back cleanly to `unsupervised_multimodal_blend_v1` when absent).
 - **Leak-Free Served Metrics (`360` cases):** Overall `M5C_tri_blend` Acc@1 **`0.8917`** (`[0.8553, 0.9197]`), Acc@3 **`0.9861` (`355/360`)**, MRR **`0.9361`**, BSS **`0.7979`**, ECE **`0.006949`**. `RE2` OOF (`n=270`): `0.9333` Acc@1 / `0.9889` Acc@3 / `BSS 0.8626`. `RE3` zero-shot (`n=90`): `0.7667` Acc@1 / `0.9778` Acc@3 / `BSS 0.6040` (`M5B_listwise_mlp` `1.0000` on `RE3-TT`, note `2` target services).
+
+---
+
+## 10. Sparse-JSD `v2` & Schema `k-NN` Shift-Gated `v3` Rankers (`M5C v2` / `M5E v3`)
+
+- **`M5C_tri_blend_oof_v2_jsd_min10` (`experiments/fusion/m5_prod_oof_v2/results.json`):** Masks `<10`-log windows (`logs_v1.2.0`, `69` shared E6 features). Overall `360`: Acc@1 **`0.8972`** (`+0.0055` vs `v1`), Acc@3 `0.9806`, MRR `0.9384`, BSS `0.7969`, ECE `0.006806`; `RE2` OOF `0.9333`; `RE3` ZS **`0.7889`** (`+0.0222`); strict `LOFO` `RE2` **`0.9444`** (`MRR 0.9634`, `M16`). Rule A dual gate (`min_top=0.4693`, `quiet_thr=0.746517`): `PL_RE2=1.11%` (`3/270`), `PL_RE3=3.33%` (`3/90`), `RE2 Acc@1|ans=0.9832`, `RE3 Acc@1|ans=0.9167`.
+- **`M5E_knn_gated_oof_v3_jsd_min10` (`experiments/fusion/m19_baseline_shift_gating_v1/results.json`, packaged in PR `#20`):** Uses fault-independent 7-feature pre-injection baseline/schema `k-NN (k=5)` gate (`OOF AUROC=0.9721`) to keep equal tri-blend in-domain (`<= q95`) and drop `Platt-LR` (`0.35*lgbm + 0.65*listwise`) under shift. Overall `360`: Acc@1 **`0.9056`** (`+0.0084` vs `v2`), MRR **`0.9437`**, BSS **`0.8336`** (`+0.0367`); `RE2` OOF **`0.9333`**; `RE3` ZS **`0.8222`** (`+0.0333`). Rule A dual gate (`min_top=0.590887`, `quiet_thr=0.746517`): `PL_RE2=1.48%`, `PL_RE3=5.56%`, `RE2_ans=88.15% (98.32%)`, `RE3_ans=66.67%` (`+26.67 pts` vs `v2`) at `91.67%` Acc@1|ans.
+- **Note on `M5D` Quad-Blend (`CrossModalGAT`):** Evaluated in `M16` (`experiments/fusion/m5d_quad_blend_lofo_v1/results.json`, `0.8917` Acc@1 vs `0.8972` `v2`) — **not promoted**. `artifacts/m5_prod_v1/` and `m5_prod_v2/` remain preserved locally alongside `v3`.
+
