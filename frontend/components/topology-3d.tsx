@@ -3,6 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import type { DependencyEdge, RankedCandidate } from "@/types/api";
 
 export type CameraPreset = "iso" | "top" | "focusTop" | "reset";
@@ -140,7 +145,7 @@ function makeLabelSprite(node: LayoutNode): THREE.Sprite {
   ctx.fill();
   ctx.stroke();
   ctx.font = "600 22px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillStyle = node.rank === 1 ? "#fecdd3" : "#e5ecf6";
+  ctx.fillStyle = node.rank === 1 ? "#f2b8c3" : "#c8d6ea";
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
   ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 1);
@@ -176,6 +181,7 @@ export function Topology3D({
   presetSeq = 0,
   showLabels = true,
   selectedService = null,
+  replayProgress = 1,
   onSelectService,
   ariaLabel = "Interactive 3D microservice call topology (non-causal)",
 }: {
@@ -187,6 +193,7 @@ export function Topology3D({
   presetSeq?: number;
   showLabels?: boolean;
   selectedService?: string | null;
+  replayProgress?: number;
   onSelectService?: (serviceId: string | null) => void;
   ariaLabel?: string;
 }) {
@@ -197,8 +204,10 @@ export function Topology3D({
   const layout = useMemo(() => buildLayout(edges, candidates), [edges, candidates]);
   const selectedRef = useRef<string | null>(selectedService);
   const autoRotateRef = useRef<boolean>(autoRotate);
+  const replayRef = useRef<number>(replayProgress);
   selectedRef.current = selectedService;
   autoRotateRef.current = autoRotate;
+  replayRef.current = Math.max(0, Math.min(1, replayProgress));
 
   // Respond to camera preset changes smoothly
   useEffect(() => {
@@ -231,7 +240,7 @@ export function Topology3D({
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: false,
         alpha: true,
         powerPreference: "high-performance",
       });
@@ -242,8 +251,10 @@ export function Topology3D({
 
     setFallback2d(false);
     const width = Math.max(host.clientWidth, 300);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
     renderer.setSize(width, height);
+    renderer.setClearColor(0x03050a, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
     host.innerHTML = "";
@@ -254,7 +265,7 @@ export function Topology3D({
     renderer.domElement.style.cursor = "grab";
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050810, 0.036);
+    scene.fog = new THREE.FogExp2(0x03050a, 0.038);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(7.6, 4.9, 8.6);
@@ -267,6 +278,14 @@ export function Topology3D({
     controls.maxDistance = 19;
     controls.autoRotate = autoRotateRef.current && !reducedMotion;
     controls.autoRotateSpeed = 0.65;
+
+    const composer = new EffectComposer(renderer);
+    composer.setPixelRatio(dpr);
+    composer.setSize(width, height);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.34, 0.38, 0.88);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
 
     // Lighting — crisp key + cyan rim + coral anomaly accent
     scene.add(new THREE.AmbientLight(0x385173, 1.35));
@@ -339,11 +358,11 @@ export function Topology3D({
     const pickables: THREE.Mesh[] = [];
     const nodeGroups = new Map<
       string,
-      { group: THREE.Group; core: THREE.Mesh; halo: THREE.Mesh; mat: THREE.MeshStandardMaterial }
+      { group: THREE.Group; core: THREE.Mesh; halo: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; rank: number | null }
     >();
     const blastRings: Array<{ mesh: THREE.Mesh; phase: number }> = [];
 
-    const coreGeo = new THREE.IcosahedronGeometry(0.32, 1);
+    const coreGeo = new RoundedBoxGeometry(0.56, 0.56, 0.56, 3, 0.09);
     const haloGeo = new THREE.TorusGeometry(0.49, 0.018, 12, 48);
     disposables.push(coreGeo, haloGeo);
 
@@ -352,12 +371,14 @@ export function Topology3D({
       grp.position.set(n.x, n.y, n.z);
       nodePos.set(n.id, grp.position.clone());
 
-      const mat = new THREE.MeshStandardMaterial({
-        color: n.colorHex,
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: n.rank === 1 ? 0x3b0f1e : 0x0a162b,
         emissive: n.colorHex,
-        emissiveIntensity: n.rank === 1 ? 0.95 : 0.45,
-        metalness: 0.55,
-        roughness: 0.25,
+        emissiveIntensity: n.rank === 1 ? 1.15 : 0.55,
+        metalness: 0.65,
+        roughness: 0.18,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.14,
       });
       const core = new THREE.Mesh(coreGeo, mat);
       const scale = n.rank === 1 ? 1.38 : n.rank && n.rank <= 3 ? 1.15 : 0.95;
@@ -417,7 +438,7 @@ export function Topology3D({
       }
 
       scene.add(grp);
-      nodeGroups.set(n.id, { group: grp, core, halo, mat });
+      nodeGroups.set(n.id, { group: grp, core, halo, mat, rank: n.rank });
     }
 
     // Curved call conduits + animated data-packet pulses
@@ -514,7 +535,9 @@ export function Topology3D({
     }
 
     renderer.domElement.addEventListener("pointermove", onMove);
+    const onContextLost = (ev: Event) => { ev.preventDefault(); setFallback2d(true); };
     renderer.domElement.addEventListener("click", onClick);
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
 
     const onResize = () => {
       if (!host) return;
@@ -522,15 +545,25 @@ export function Topology3D({
       camera.aspect = w / height;
       camera.updateProjectionMatrix();
       renderer.setSize(w, height);
+      composer.setSize(w, height);
+      bloomPass.resolution.set(w, height);
     };
     window.addEventListener("resize", onResize);
+    let inView = true;
+    let docVisible = !document.hidden;
+    const io = new IntersectionObserver((ents) => { inView = ents[0]?.isIntersecting ?? true; }, { threshold: 0.05 });
+    io.observe(host);
+    const onVis = () => { docVisible = !document.hidden; };
+    document.addEventListener("visibilitychange", onVis);
 
     const clock = new THREE.Clock();
     let raf = 0;
 
     const animate = () => {
       raf = requestAnimationFrame(animate);
+      if (!inView || !docVisible) return;
       const t = clock.getElapsedTime();
+      const rp = replayRef.current;
       controls.autoRotate = autoRotateRef.current && !reducedMotion;
 
       // Smooth camera preset transition
@@ -559,8 +592,9 @@ export function Topology3D({
       nodeGroups.forEach((entry, id) => {
         entry.core.rotation.y = t * 0.45;
         entry.halo.rotation.z = t * 0.7;
+        const rankWeight = entry.rank === 1 ? Math.max(0.18, rp) : entry.rank && entry.rank <= 3 ? Math.max(0.28, rp * 0.85) : 0.42;
         entry.mat.emissiveIntensity =
-          sel === id ? 1.35 : id === topSvc ? 0.8 + Math.sin(t * 3.2) * 0.25 : 0.42;
+          sel === id ? 1.45 : id === topSvc ? rankWeight * (1.05 + Math.sin(t * 3.2) * 0.28) : rankWeight * 0.72;
       });
 
       if (!reducedMotion) {
@@ -570,8 +604,8 @@ export function Topology3D({
         }
         for (const br of blastRings) {
           const ph = (t * 0.55 + br.phase) % 1;
-          br.mesh.scale.setScalar(1 + ph * 2.1);
-          (br.mesh.material as THREE.MeshBasicMaterial).opacity = (1 - ph) * 0.65;
+          br.mesh.scale.setScalar(1 + ph * (1.0 + rp * 1.4));
+          (br.mesh.material as THREE.MeshBasicMaterial).opacity = rp < 0.25 ? 0 : (1 - ph) * Math.min(0.8, rp * 0.8);
         }
       } else {
         for (const p of pulses) {
@@ -580,7 +614,7 @@ export function Topology3D({
       }
 
       controls.update();
-      renderer.render(scene, camera);
+      composer.render();
     };
     animate();
 
@@ -588,8 +622,13 @@ export function Topology3D({
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       renderer.domElement.removeEventListener("pointermove", onMove);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       renderer.domElement.removeEventListener("click", onClick);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       controls.dispose();
+      bloomPass.dispose();
+      composer.dispose();
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
       host.innerHTML = "";
@@ -603,7 +642,7 @@ export function Topology3D({
         role="img"
         aria-label={ariaLabel}
         style={{ height }}
-        className="relative w-full overflow-hidden rounded-xl ops-grid-backdrop bg-[#050810] flex items-center justify-center p-4"
+        className="relative w-full overflow-hidden rounded-xl ops-grid-backdrop bg-[#03050a] flex items-center justify-center p-4"
       >
         <svg viewBox="0 0 800 420" className="w-full h-full">
           {layout.edges.map((e, i) => {
@@ -658,7 +697,7 @@ export function Topology3D({
         className="w-full"
       />
       {hovered && (
-        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-sky-400/40 bg-[#050810]/90 px-3 py-2 text-[11px] font-mono backdrop-blur">
+        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-sky-400/40 bg-[#03050a]/90 px-3 py-2 text-[11px] font-mono backdrop-blur">
           <p className="text-ops-text font-semibold">
             {hovered.rank ? `#${hovered.rank} ` : ""}
             {hovered.id}
