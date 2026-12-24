@@ -28,7 +28,7 @@ class NativeTreeShapExplainer:
     def _load(self, repo_root: Path) -> None:
         pref = os.getenv("OPSWEAVE_MODEL_BUNDLE", "auto").strip()
         if pref == "auto":
-            names: tuple[str, ...] = ("m5_prod_v2", "m5_prod_v1")
+            names: tuple[str, ...] = ("m5_prod_v3", "m5_prod_v2", "m5_prod_v1")
         elif "/" in pref or "\\" in pref or ".." in pref:
             names = ()
         else:
