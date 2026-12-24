@@ -106,7 +106,7 @@ export function SignalLink({
       onPointerUp={triggerRelease}
       onPointerCancel={onPointerCancel}
       onPointerLeave={onPointerCancel}
-      className={`ops-tactile-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#03050a] ${base} ${className}`}
+      className={`ops-tactile-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#03050a] ${base} ${className}`}
     >
       {ripple && (
         <span
@@ -145,7 +145,7 @@ export function TactileGlassButton({
       }}
       className={`ops-tactile-btn inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
         active
-          ? "border-sky-400/50 bg-sky-400/18 text-sky-100 shadow-[inset_0_1px_0_rgba(186,230,253,0.22)]"
+          ? "border-sky-400/50 bg-sky-400/[0.18] text-sky-100 shadow-[inset_0_1px_0_rgba(186,230,253,0.22)]"
           : "border-ops-border/80 bg-[#080d18]/80 text-ops-muted hover:text-ops-text hover:border-sky-400/35"
       } ${className}`}
     >
@@ -262,7 +262,7 @@ export function ParallaxAtlasCard({
               style={{ y: imgY, scale: reduce ? 1 : 1.14 }}
               className="h-full w-full object-cover brightness-[0.68] contrast-115 saturate-110 transition-transform duration-700 ease-out group-hover:scale-[1.18]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#050811] via-[#050811]/35 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#050811] via-[#050811]/30 to-[#03050a]/60 pointer-events-none" />
             <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 font-mono text-[10px]">
               <span className="rounded-md border border-white/15 bg-[#03050a]/80 px-2 py-0.5 text-ops-text backdrop-blur">
                 {indexLabel}
@@ -317,7 +317,7 @@ export function AtmosphereBanner({
         alt={imageAlt}
         className="absolute inset-0 h-full w-full object-cover opacity-[0.17] brightness-75 saturate-120 pointer-events-none select-none"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#03050a] via-[#040812]/88 to-[#03050a]/55 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#03050a] via-[#040812]/[0.88] to-[#03050a]/55 pointer-events-none" />
       <div
         aria-hidden="true"
         className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-sky-300/45 to-transparent pointer-events-none"

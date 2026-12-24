@@ -275,7 +275,7 @@ export default function CommandCentrePage() {
           <div aria-hidden="true" className="ops-laser-horizon-line top-[52%]" />
           <div
             aria-hidden="true"
-            className="absolute -top-24 left-1/4 h-72 w-96 rounded-full bg-blue-600/18 blur-[100px] pointer-events-none"
+            className="absolute -top-24 left-1/4 h-72 w-96 rounded-full bg-blue-600/[0.18] blur-[100px] pointer-events-none"
           />
 
           <div className="relative z-10 lg:col-span-6 p-6 sm:p-9 lg:p-11 flex flex-col justify-between gap-7">
@@ -301,14 +301,14 @@ export default function CommandCentrePage() {
             </div>
 
             <div className="space-y-5">
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2.5">
                 <SignalLink href="/topology" variant="primary">
                   <Network className="h-4 w-4" />
                   Launch 3D Observatory
                   <ArrowRight className="h-3.5 w-3.5" />
                 </SignalLink>
                 <SignalLink href="/investigations/demo-quickstart_csv" variant="ghost">
-                  Inspect Demo Report
+                  Demo Report
                 </SignalLink>
                 <SignalLink href="/evaluation" variant="ghost">
                   Benchmarks
@@ -316,19 +316,19 @@ export default function CommandCentrePage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10.5px]">
-                <div className="rounded-lg border border-emerald-400/25 bg-emerald-500/8 px-2.5 py-1.5">
+                <div className="rounded-lg border border-emerald-400/25 bg-emerald-500/[0.08] px-2.5 py-1.5">
                   <p className="text-emerald-200 font-semibold tabular-nums">90.56%</p>
                   <p className="text-ops-muted text-[9.5px]">Overall Acc@1</p>
                 </div>
-                <div className="rounded-lg border border-sky-400/25 bg-sky-500/8 px-2.5 py-1.5">
+                <div className="rounded-lg border border-sky-400/25 bg-sky-500/[0.08] px-2.5 py-1.5">
                   <p className="text-sky-200 font-semibold tabular-nums">0.9721</p>
                   <p className="text-ops-muted text-[9.5px]">Shift AUROC</p>
                 </div>
-                <div className="rounded-lg border border-violet-400/25 bg-violet-500/8 px-2.5 py-1.5">
+                <div className="rounded-lg border border-violet-400/25 bg-violet-500/[0.08] px-2.5 py-1.5">
                   <p className="text-violet-200 font-semibold tabular-nums">17 / 17</p>
                   <p className="text-ops-muted text-[9.5px]">RAG Rejected</p>
                 </div>
-                <div className="rounded-lg border border-amber-400/25 bg-amber-500/8 px-2.5 py-1.5">
+                <div className="rounded-lg border border-amber-400/25 bg-amber-500/[0.08] px-2.5 py-1.5">
                   <p className="text-amber-200 font-semibold tabular-nums">1.48%</p>
                   <p className="text-ops-muted text-[9.5px]">RE2 Placebo FA</p>
                 </div>
@@ -337,7 +337,7 @@ export default function CommandCentrePage() {
           </div>
 
           <div className="relative z-10 lg:col-span-6 p-4 sm:p-6 flex flex-col justify-center gap-3">
-            <div className="rounded-2xl border border-white/[0.09] bg-[#03050a]/92 overflow-hidden shadow-[0_32px_72px_-24px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.07)]">
+            <div className="rounded-2xl border border-white/[0.09] bg-[#03050a]/[0.92] overflow-hidden shadow-[0_32px_72px_-24px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.07)]">
               <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.06] font-mono text-[10px]">
                 <span className="inline-flex items-center gap-1.5 text-sky-200">
                   <Sparkles className="h-3 w-3 text-sky-300" />
@@ -550,7 +550,7 @@ export default function CommandCentrePage() {
                   onClick={() => setActiveStepIdx(idx)}
                   className={`flex items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-left font-mono text-xs border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                     idx === activeStepIdx
-                      ? "bg-sky-400/14 border-sky-400/40 text-sky-100"
+                      ? "bg-sky-400/[0.14] border-sky-400/40 text-sky-100"
                       : "bg-[#050912]/70 border-white/[0.06] text-ops-muted hover:text-ops-text hover:border-white/[0.15]"
                   }`}
                 >

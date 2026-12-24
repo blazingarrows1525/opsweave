@@ -253,7 +253,7 @@ export default function TopologyPage() {
             <button
               type="button"
               onClick={() => setReplayPlaying((v) => !v)}
-              className="ops-tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-400/40 bg-sky-500/12 text-sky-200 text-xs font-mono"
+              className="ops-tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-400/40 bg-sky-500/[0.12] text-sky-200 text-xs font-mono"
             >
               {replayPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               {replayPlaying ? "Pause Replay" : "Replay Fault"}
