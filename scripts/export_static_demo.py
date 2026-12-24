@@ -61,7 +61,7 @@ def main() -> None:
 
     status = client.get("/api/v1/system/status").json()
     status["snapshot_mode"] = True
-    status["snapshot_version"] = "v0.2.1"
+    status["snapshot_version"] = "v0.3.0"
     status["snapshot_generated_at_utc"] = datetime.now(tz=UTC).isoformat().replace("+00:00", "Z")
     status["incidents_indexed"] = 735  # Tracked RCAEval benchmark total (results.json provenance)
     status["demo_incidents_browsable"] = 2
