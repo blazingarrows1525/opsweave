@@ -1,0 +1,285 @@
+{
+  "experiment_id": "exp_m18_dense_postmortem_rag_v1",
+  "generated_at_utc": "2026-12-24T09:19:31.196462Z",
+  "dataset_name": "docs/runbooks (31) + docs/postmortems (20) + 4 quarantined poison chunks",
+  "incident_count": 51,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "device": "cuda",
+  "vector_dim": 384,
+  "postmortem_raw_top_cosine": [
+    {
+      "query": "parent span duration inflated by downstream stall self execution time RE2-TT",
+      "unanswerable": false,
+      "top_doc": "PM-RE2TT-DELAY-001",
+      "top_cosine": 0.632669
+    },
+    {
+      "query": "sparse low volume log template JSD saturation 1.0 healthy placebo",
+      "unanswerable": false,
+      "top_doc": "PM-RE2SS-JSD-001",
+      "top_cosine": 0.668316
+    },
+    {
+      "query": "code fault modality inversion RE3-OB logs only jumped from 0.2556 to 0.8667",
+      "unanswerable": false,
+      "top_doc": "PM-RE3OB-CODE-001",
+      "top_cosine": 0.775613
+    },
+    {
+      "query": "false alarms healthy telemetry ADR-0011 QUIET_CALIBRATED_MIN_TOP_SCORE 0.746517",
+      "unanswerable": false,
+      "top_doc": "PM-NOFAULT-GATE-001",
+      "top_cosine": 0.726216
+    },
+    {
+      "query": "why did trace drop degrade lightgbm while listwise neural fusion held 0.7556",
+      "unanswerable": false,
+      "top_doc": "PM-RE2TT-DELAY-001",
+      "top_cosine": 0.560987
+    },
+    {
+      "query": "kubernetes etcd split brain certificate expiration quorum loss",
+      "unanswerable": true,
+      "top_doc": "PM-RE2SS-JSD-001",
+      "top_cosine": 0.250096
+    }
+  ],
+  "methods": {
+    "runbooks_v2": {
+      "lexical_rrf_m16_floor": {
+        "answerable_n": 12,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 0.625,
+        "unanswerable_rejected": "5/8"
+      },
+      "qdrant_dense_cos_25": {
+        "answerable_n": 12,
+        "recall_at_1": 0.75,
+        "recall_at_3": 0.9167,
+        "mrr": 0.8542,
+        "unanswerable_empty_rate": 0.625,
+        "unanswerable_rejected": "5/8"
+      },
+      "qdrant_dense_cos_30": {
+        "answerable_n": 12,
+        "recall_at_1": 0.75,
+        "recall_at_3": 0.9167,
+        "mrr": 0.8542,
+        "unanswerable_empty_rate": 0.875,
+        "unanswerable_rejected": "7/8"
+      },
+      "qdrant_dense_cos_35": {
+        "answerable_n": 12,
+        "recall_at_1": 0.75,
+        "recall_at_3": 0.9167,
+        "mrr": 0.8542,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8"
+      },
+      "qdrant_dense_cos_40": {
+        "answerable_n": 12,
+        "recall_at_1": 0.6667,
+        "recall_at_3": 0.75,
+        "mrr": 0.7292,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8"
+      },
+      "qdrant_dense_cos_45": {
+        "answerable_n": 12,
+        "recall_at_1": 0.6667,
+        "recall_at_3": 0.6667,
+        "mrr": 0.6875,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8"
+      },
+      "rrf_bm25_qdrant_cos_30": {
+        "answerable_n": 12,
+        "recall_at_1": 0.9167,
+        "recall_at_3": 1.0,
+        "mrr": 0.9583,
+        "unanswerable_empty_rate": 0.875,
+        "unanswerable_rejected": "7/8"
+      },
+      "rrf_bm25_qdrant_cos_35": {
+        "answerable_n": 12,
+        "recall_at_1": 0.9167,
+        "recall_at_3": 1.0,
+        "mrr": 0.9583,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8"
+      },
+      "rrf_bm25_qdrant_cos_40": {
+        "answerable_n": 12,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 0.8333,
+        "mrr": 0.8333,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8"
+      }
+    },
+    "runbooks_v3_paraphrase": {
+      "lexical_rrf_m16_floor": {
+        "answerable_n": 18,
+        "recall_at_1": 0.8889,
+        "recall_at_3": 0.8889,
+        "mrr": 0.8889,
+        "unanswerable_empty_rate": 0.625,
+        "unanswerable_rejected": "5/8",
+        "paraphrase_recall_at_1": 0.6667
+      },
+      "qdrant_dense_cos_25": {
+        "answerable_n": 18,
+        "recall_at_1": 0.7778,
+        "recall_at_3": 0.9444,
+        "mrr": 0.8657,
+        "unanswerable_empty_rate": 0.625,
+        "unanswerable_rejected": "5/8",
+        "paraphrase_recall_at_1": 0.8333
+      },
+      "qdrant_dense_cos_30": {
+        "answerable_n": 18,
+        "recall_at_1": 0.7778,
+        "recall_at_3": 0.9444,
+        "mrr": 0.8657,
+        "unanswerable_empty_rate": 0.875,
+        "unanswerable_rejected": "7/8",
+        "paraphrase_recall_at_1": 0.8333
+      },
+      "qdrant_dense_cos_35": {
+        "answerable_n": 18,
+        "recall_at_1": 0.7778,
+        "recall_at_3": 0.9444,
+        "mrr": 0.8657,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8",
+        "paraphrase_recall_at_1": 0.8333
+      },
+      "qdrant_dense_cos_40": {
+        "answerable_n": 18,
+        "recall_at_1": 0.6111,
+        "recall_at_3": 0.7222,
+        "mrr": 0.6713,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8",
+        "paraphrase_recall_at_1": 0.5
+      },
+      "qdrant_dense_cos_45": {
+        "answerable_n": 18,
+        "recall_at_1": 0.5556,
+        "recall_at_3": 0.5556,
+        "mrr": 0.5694,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8",
+        "paraphrase_recall_at_1": 0.3333
+      },
+      "rrf_bm25_qdrant_cos_30": {
+        "answerable_n": 18,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 1.0,
+        "mrr": 0.9167,
+        "unanswerable_empty_rate": 0.875,
+        "unanswerable_rejected": "7/8",
+        "paraphrase_recall_at_1": 0.6667
+      },
+      "rrf_bm25_qdrant_cos_35": {
+        "answerable_n": 18,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 1.0,
+        "mrr": 0.9167,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8",
+        "paraphrase_recall_at_1": 0.6667
+      },
+      "rrf_bm25_qdrant_cos_40": {
+        "answerable_n": 18,
+        "recall_at_1": 0.6667,
+        "recall_at_3": 0.7778,
+        "mrr": 0.7222,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "8/8",
+        "paraphrase_recall_at_1": 0.3333
+      }
+    },
+    "postmortems_v1": {
+      "lexical_rrf_m16_floor": {
+        "answerable_n": 5,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 0.0,
+        "unanswerable_rejected": "0/1"
+      },
+      "qdrant_dense_cos_25": {
+        "answerable_n": 5,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 0.0,
+        "unanswerable_rejected": "0/1"
+      },
+      "qdrant_dense_cos_30": {
+        "answerable_n": 5,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "1/1"
+      },
+      "qdrant_dense_cos_35": {
+        "answerable_n": 5,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "1/1"
+      },
+      "qdrant_dense_cos_40": {
+        "answerable_n": 5,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "1/1"
+      },
+      "qdrant_dense_cos_45": {
+        "answerable_n": 5,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "1/1"
+      },
+      "rrf_bm25_qdrant_cos_30": {
+        "answerable_n": 5,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "1/1"
+      },
+      "rrf_bm25_qdrant_cos_35": {
+        "answerable_n": 5,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "1/1"
+      },
+      "rrf_bm25_qdrant_cos_40": {
+        "answerable_n": 5,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr": 1.0,
+        "unanswerable_empty_rate": 1.0,
+        "unanswerable_rejected": "1/1"
+      }
+    }
+  },
+  "adversarial_qdrant_check": {
+    "poison_chunks_quarantined": 4,
+    "poison_doc_retrieved": false
+  },
+  "runtime_seconds": 32.682
+}

@@ -149,9 +149,12 @@ class OpsWeaveBackendService:
             from opsweave.retrieval.dense_qdrant import DenseQdrantIndex
 
             chunks = list(self.runbook_index.chunks)
+            with self._postmortem_lock:
+                if self._postmortem_index is not None:
+                    chunks.extend(self._postmortem_index.chunks)
             self._dense_runbook_index = DenseQdrantIndex(
                 chunks,
-                collection_name="opsweave_api_runbooks",
+                collection_name="opsweave_api_knowledge",
                 storage_path=":memory:",
                 device="cpu",
             )
@@ -1030,19 +1033,38 @@ class OpsWeaveBackendService:
 
             if source_type == "historical_incident":
                 return []
+            # Calibrated on 51-chunk runbook+postmortem corpus (M18a): 100% unanswerable
+            # suppression (8/8 v2, 8/8 v3, 1/1 postmortems) with R@3=1.0000 across all 3.
             dense_hits = dense_idx.search(
                 query,
                 top_k=max(top_k, 8),
-                source_type="runbook_chunk",
-                min_cosine_score=0.30,
+                source_type=source_type,
+                min_cosine_score=0.35,
             )
+            if not dense_hits:
+                return []
             if method == "qdrant_dense":
                 return [it.model_dump(mode="json") for it in dense_hits[:top_k]]
-            lex_hits = (
-                self.runbook_index.search(query, top_k=max(top_k, 8), method="bm25_lexical")
-                if self.runbook_index is not None
-                else []
-            )
+            lex_hits = []
+            if source_type in (None, "runbook_chunk") and self.runbook_index is not None:
+                lex_hits.extend(
+                    self.runbook_index.search(
+                        query, top_k=max(top_k, 8), method="bm25_lexical", min_bm25_score=0.0
+                    )
+                )
+            if source_type in (None, "postmortem"):
+                with self._postmortem_lock:
+                    pm_idx = self._postmortem_index
+                if pm_idx is not None:
+                    lex_hits.extend(
+                        pm_idx.search(
+                            query,
+                            top_k=max(top_k, 8),
+                            method="bm25_lexical",
+                            source_type="postmortem",
+                            min_bm25_score=0.0,
+                        )
+                    )
             fused = fuse_rrf(lex_hits, dense_hits, top_k=top_k)
             return [it.model_dump(mode="json") for it in fused]
 
@@ -1095,6 +1117,9 @@ class OpsWeaveBackendService:
             self._postmortem_index = build_postmortem_index(
                 [self.postmortems_dir, self.uploaded_postmortems_dir]
             )
+            if self._dense_runbook_index is not None:
+                self._dense_runbook_index.close()
+                self._dense_runbook_index = None
             pm_total = self._postmortem_index.chunk_count
         outcome = (
             "quarantined"
