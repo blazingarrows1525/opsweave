@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { PageHead, Plate, SearchField, StateBanner } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
+import { UPLOAD_ALARMS } from "@/lib/messages";
 import { useDemo, useRecentInvestigations } from "@/lib/queries";
 import { SIGNALS } from "@/lib/signals";
 import type { IncidentItem, InvestigationReport } from "@/types/api";
@@ -113,6 +114,15 @@ function FileField({
   );
 }
 
+function BaselineHint() {
+  return (
+    <p className="well mt-4 max-w-[82ch] px-4 py-3 text-[0.95rem] leading-relaxed">
+      <b className="font-semibold text-ops-lamp">Include more than 10 quiet minutes from before the alert.</b> OpsWeave learns what is normal from them. Shorter data works too, but false alarms are more likely.{" "}
+      <span className="text-ops-muted">{UPLOAD_ALARMS}</span>
+    </p>
+  );
+}
+
 /** Metrics, logs and traces of the user's own system, investigated right away. */
 function UploadPlate() {
   const demo = useDemo();
@@ -155,6 +165,7 @@ function UploadPlate() {
         <pre tabIndex={0} aria-label="Command to investigate your own metrics" className="well mt-3 overflow-x-auto px-4 py-3 font-mono text-[0.85rem]">
           opsweave investigate --metrics path/to/metrics.csv
         </pre>
+        <BaselineHint />
       </Plate>
     );
   }
@@ -181,6 +192,7 @@ function UploadPlate() {
             <input inputMode="numeric" value={form.alert} onChange={set("alert")} className="field" />
           </label>
         </div>
+        <BaselineHint />
         <FileField
           label="Metrics, as CSV"
           hint="One row per time and one column per metric, named like payments_cpu. A table with a service column works too."

@@ -45,6 +45,14 @@ MODEL_IDS = (
     "exp_m18_gat_placebo_and_shift_gating_v1",
     "exp_m19_baseline_schema_shift_gating_v1",
     "exp_m5_prod_oof_serving_bundle_v3",
+    "exp_m22_silence_features_v1",
+    "exp_m23_upload_scorer_v1",
+    "exp_nezha_external_v1",
+    "exp_m25_hard_silence_v1",
+    "exp_m26_invariant_lambdarank_v1",
+    "exp_m27_lambdarank_factorial_v1",
+    "exp_m28_decoupled_gate_v1",
+    "exp_m5_prod_oof_serving_bundle_v4",
 )
 
 
@@ -67,7 +75,7 @@ def main() -> None:
 
     status = client.get("/api/v1/system/status").json()
     status["snapshot_mode"] = True
-    status["snapshot_version"] = "v0.5.0"
+    status["snapshot_version"] = "v0.6.0"
     status["snapshot_generated_at_utc"] = datetime.now(tz=UTC).isoformat().replace("+00:00", "Z")
     status["incidents_indexed"] = 735  # Tracked RCAEval benchmark total (results.json provenance)
     status["demo_incidents_browsable"] = 2

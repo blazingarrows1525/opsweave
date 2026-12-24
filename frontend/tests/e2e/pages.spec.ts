@@ -174,6 +174,36 @@ test("an investigation shows its evidence and never claims causation", async ({ 
   await expect(page.locator("main")).toContainText("Correlation is not causal certainty", { useInnerText: true });
 });
 
+test("a report on little data before the alert says so, and the upload page explains why", async ({ page }) => {
+  await page.goto("/investigations/demo-quickstart_csv", { waitUntil: "networkidle" });
+  const main = page.locator("main");
+  await expect(main).toContainText("Only 3 minutes 50 seconds of data before the alert");
+  await expect(main).not.toContainText("short_baseline_warning");
+  await page.goto("/incidents", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Upload your own telemetry" }).click();
+  await expect(main).toContainText("Include more than 10 quiet minutes from before the alert.");
+});
+
+test("reasons and data warnings are told in plain words", async ({ page }) => {
+  await page.route("**/demo/investigations/demo-quickstart_csv.json", async (route) => {
+    const bundle = await (await route.fetch()).json();
+    Object.assign(bundle.report, {
+      status: "LOW_CONFIDENCE",
+      abstention_reason: "decoupled_confidence_gate:top_score_below_threshold:0.3912<0.4595",
+      warnings: ["high_missing_ratio:0.31", "something_new:0.5"],
+      data_quality_warnings: ["high_missing_ratio:0.31", "something_new:0.5"],
+    });
+    await route.fulfill({ json: bundle });
+  });
+  await page.goto("/investigations/demo-quickstart_csv", { waitUntil: "networkidle" });
+  const main = page.locator("main");
+  await expect(main).toContainText("A second model, which only judges how sure the answer is, was not convinced. The first service scores 0.39 and needs 0.46.");
+  await expect(main).toContainText("31% of the metric readings are missing.");
+  await expect(main).toContainText("Something new:0.5"); // a code this version does not know still shows
+  await expect(main).not.toContainText("decoupled_confidence_gate");
+  expect(await seriousAxeIssues(page)).toEqual([]);
+});
+
 test("a report leads to its own records, and the address keeps the choice", async ({ page }) => {
   await page.goto("/investigations/demo-quickstart_otlp", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: "Open the records" }).click();
@@ -197,7 +227,7 @@ test("the library can be narrowed to postmortems", async ({ page }) => {
 test("every experiment in the Evaluation Studio opens to its numbers", async ({ page }) => {
   await page.goto("/evaluation", { waitUntil: "networkidle" });
   const drawers = page.locator("main details");
-  await expect(drawers).toHaveCount(24);
+  await expect(drawers).toHaveCount(33);
   await drawers.evaluateAll((all) => all.forEach((d) => d.setAttribute("open", "")));
   for (const drawer of await drawers.all()) {
     await expect(drawer.locator("table, svg, ul").last()).toBeVisible();
