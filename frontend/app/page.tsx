@@ -282,7 +282,7 @@ export default function CommandCentrePage() {
             <div className="space-y-5">
               <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-sky-400/30 bg-[#050a14]/85 px-3 py-1 font-mono text-[10.5px] text-sky-200 backdrop-blur">
                 <Radar className="h-3.5 w-3.5 text-sky-300" />
-                <span>v0.4.0 · 9/9 RCAEVAL SUITES · 735 CASES</span>
+                <span>COMMAND CENTRE · v0.4.0 · 9/9 RCAEVAL SUITES · 735 CASES</span>
               </div>
 
               <h1 className="font-display text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.03em] leading-[1.03] text-ops-text">
@@ -560,7 +560,7 @@ export default function CommandCentrePage() {
               ))}
             </div>
 
-            <div className="lg:col-span-8 rounded-xl border border-white/[0.08] bg-[#03050a] p-4 sm:p-5 font-mono text-xs space-y-2 overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Pipeline stage output" className="lg:col-span-8 rounded-xl border border-white/[0.08] bg-[#03050a] p-4 sm:p-5 font-mono text-xs space-y-2 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
               <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/[0.06] text-[10px] text-ops-muted">
                 <span>node: {currentStep.node}</span>
                 <span>read_only=true</span>
@@ -699,7 +699,7 @@ export default function CommandCentrePage() {
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
-            <pre className="p-4 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed">
+            <pre tabIndex={0} aria-label="Quickstart commands" className="p-4 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400">
               <code>{QUICKSTART_SNIPPET}</code>
             </pre>
           </div>
