@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeoutError
 from datetime import UTC, datetime
 from typing import Any
 
@@ -41,7 +45,18 @@ def compose_report(state: InvestigationState) -> InvestigationReport:
     """Build the report contract from graph state (also used for reports awaiting review)."""
     hyp = state.get("hypotheses") or {}
     tw = state.get("time_window") or {}
-    decision = SufficiencyDecision.model_validate(state["sufficiency_decision"])
+    raw_dec = state.get("sufficiency_decision")
+    decision = (
+        SufficiencyDecision.model_validate(raw_dec)
+        if raw_dec is not None
+        else SufficiencyDecision(
+            status="DATA_QUALITY_FAILURE",
+            modalities_present=list(state.get("available_modalities", [])),
+            supporting_signal_count=0,
+            contradiction_count=0,
+            reasons=list(state.get("errors", [])) or ["workflow_aborted_before_gate"],
+        )
+    )
     return InvestigationReport(
         investigation_id=str(state.get("investigation_id", "inv:unknown")),
         incident_id=str(state.get("incident_id", "unknown")),
@@ -89,16 +104,57 @@ def build_investigation_graph(
     checkpointer: Any | None = None,
     persist_callback: Any | None = None,
     tracer: TracerLike | None = None,
+    node_timeout_s: float | None = None,
+    cancel_event: threading.Event | None = None,
 ) -> Any:
     """Compile the explicit, bounded OpsWeave LangGraph investigation workflow."""
     synth = synthesizer or DeterministicGroundedSynthesizer()
     saver = checkpointer if checkpointer is not None else MemorySaver()
     active_tracer = tracer if tracer is not None else get_default_tracer()
+    env_to = os.getenv("OPSWEAVE_NODE_TIMEOUT_S", "").strip()
+    timeout_s = (
+        node_timeout_s if node_timeout_s is not None else (float(env_to) if env_to else None)
+    )
 
     def _traced(name: str, fn: Any) -> Any:
         def _wrapped(state: InvestigationState) -> dict[str, Any]:
             with node_span(active_tracer, name, graph_version=GRAPH_VERSION) as span:
-                out: dict[str, Any] = fn(state)
+                t0 = time.perf_counter()
+                if (
+                    cancel_event is not None
+                    and cancel_event.is_set()
+                    and name not in ("report_builder", "persist_result")
+                ):
+                    errs = list(state.get("errors", []))
+                    errs.append(f"node_cancelled:{name}")
+                    if span is not None:
+                        span.set_attribute("opsweave.status", "cancelled")
+                    return {
+                        "errors": errs,
+                        "abstention_status": "DATA_QUALITY_FAILURE",
+                        "node_timings": _timed(state, name, t0, "cancelled"),
+                    }
+                if timeout_s is not None and timeout_s > 0 and name != "human_review":
+                    ex = ThreadPoolExecutor(max_workers=1)
+                    try:
+                        fut = ex.submit(fn, state)
+                        out: dict[str, Any] = fut.result(timeout=timeout_s)
+                    except FuturesTimeoutError:
+                        fut.cancel()
+                        errs = list(state.get("errors", []))
+                        errs.append(f"node_timeout:{name}:{timeout_s:.1f}s")
+                        if span is not None:
+                            span.record_exception(TimeoutError(f"{name} exceeded {timeout_s:.1f}s"))
+                            span.set_attribute("opsweave.status", "timeout")
+                        return {
+                            "errors": errs,
+                            "abstention_status": "DATA_QUALITY_FAILURE",
+                            "node_timings": _timed(state, name, t0, "timeout"),
+                        }
+                    finally:
+                        ex.shutdown(wait=False, cancel_futures=True)
+                else:
+                    out = fn(state)
                 if span is not None:
                     timings = out.get("node_timings") or []
                     last_status = str(timings[-1].get("status", "ok")) if timings else "ok"
@@ -507,7 +563,18 @@ def build_investigation_graph(
         if not verdict["approved"]:
             # Rejection always withdraws the hypothesis; approval never upgrades an abstention.
             reason = "rejected_by_analyst"
-            decision = SufficiencyDecision.model_validate(state["sufficiency_decision"])
+            raw_dec = state.get("sufficiency_decision")
+            decision = (
+                SufficiencyDecision.model_validate(raw_dec)
+                if raw_dec is not None
+                else SufficiencyDecision(
+                    status="DATA_QUALITY_FAILURE",
+                    modalities_present=list(state.get("available_modalities", [])),
+                    supporting_signal_count=0,
+                    contradiction_count=0,
+                    reasons=list(state.get("errors", [])) or ["workflow_aborted_before_gate"],
+                )
+            )
             update["sufficiency_decision"] = decision.model_copy(
                 update={"status": "INSUFFICIENT_EVIDENCE", "reasons": [*decision.reasons, reason]}
             ).model_dump(mode="json")

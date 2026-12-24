@@ -114,3 +114,93 @@ jobs:
         env:
           OPSWEAVE_TEST_POSTGRES_URL: postgresql+psycopg://opsweave:ci_only_password@127.0.0.1:5432/opsweave
         run: uv run --no-sync --with "psycopg[binary]>=3.2,<4" pytest tests/unit/test_migrations.py -k postgres
+
+  live-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install locked backend dependencies
+        run: uv sync --locked
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies & browser
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Start real FastAPI backend (public read-only demo) & run live browser E2E
+        env:
+          OPSWEAVE_ENV: production
+          OPSWEAVE_PUBLIC_DEMO_READONLY: "true"
+          OPSWEAVE_SEED_ON_STARTUP: "true"
+          OPSWEAVE_SEED_DEMO_SAMPLES: "true"
+          OPSWEAVE_ALLOW_REMOTE_LLM: "false"
+          OPSWEAVE_DATABASE_URL: sqlite:////tmp/opsweave_live_e2e.db
+          OPSWEAVE_CORS_ORIGINS: http://127.0.0.1:3106
+        run: |
+          uv run --no-sync uvicorn opsweave.api.app:app --host 127.0.0.1 --port 8000 &
+          API_PID=$!
+          trap "kill $API_PID || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/v1/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/api/v1/health
+          cd frontend && npx playwright test --config=playwright.live.config.ts
+
+  deploy-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate Helm chart
+        uses: azure/setup-helm@v5.1.0
+
+      - name: Lint and render Helm templates
+        run: |
+          helm lint deploy/helm/opsweave
+          helm template opsweave deploy/helm/opsweave > /dev/null
+
+      - name: Build API container image
+        run: docker build -f docker/api/Dockerfile -t opsweave-api:ci .
+
+      - name: Smoke-test API container healthcheck
+        run: |
+          docker run -d --name ow-ci -p 127.0.0.1:8000:8000 \
+            -e OPSWEAVE_ENV=production \
+            -e OPSWEAVE_PUBLIC_DEMO_READONLY=true \
+            -e OPSWEAVE_SEED_DEMO_SAMPLES=true \
+            opsweave-api:ci
+          trap "docker rm -f ow-ci || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/v1/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/api/v1/readiness
+
+      - name: Scan container image with Trivy (report HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: opsweave-api:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
