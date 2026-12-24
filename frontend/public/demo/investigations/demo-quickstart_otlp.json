@@ -519,7 +519,7 @@
     "graph_version": "opsweave_graph_v1.1.0",
     "prompt_version": "grounded_prompt_v1.0.0",
     "corpus_version": "runbooks_v1.0.0",
-    "created_at_utc": "2026-12-23T15:37:43.748394Z",
+    "created_at_utc": "2026-12-24T06:57:37.464739Z",
     "node_timings": [
       {
         "node": "intake_validate",
@@ -538,7 +538,7 @@
       },
       {
         "node": "quality_check",
-        "duration_ms": 0.003,
+        "duration_ms": 0.002,
         "status": "ok"
       },
       {
@@ -558,7 +558,7 @@
       },
       {
         "node": "align_timeline",
-        "duration_ms": 0.008,
+        "duration_ms": 0.009,
         "status": "ok"
       },
       {
@@ -568,32 +568,32 @@
       },
       {
         "node": "root_cause_ranker",
-        "duration_ms": 0.094,
+        "duration_ms": 0.1,
         "status": "ok"
       },
       {
         "node": "historical_retrieval",
-        "duration_ms": 2.234,
+        "duration_ms": 2.148,
         "status": "ok"
       },
       {
         "node": "runbook_retrieval",
-        "duration_ms": 0.824,
+        "duration_ms": 0.918,
         "status": "ok"
       },
       {
         "node": "hypothesis_builder",
-        "duration_ms": 0.116,
+        "duration_ms": 0.127,
         "status": "ok"
       },
       {
         "node": "evidence_verifier",
-        "duration_ms": 0.133,
+        "duration_ms": 0.139,
         "status": "ok"
       },
       {
         "node": "sufficiency_gate",
-        "duration_ms": 0.041,
+        "duration_ms": 0.033,
         "status": "ok"
       }
     ],

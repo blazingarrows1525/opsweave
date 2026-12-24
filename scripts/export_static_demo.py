@@ -23,6 +23,8 @@ MODEL_IDS = (
     "phase7_8_eval_v1",
     "exp_e10_cross_system_re1",
     "exp_e12_offline_no_fault_v1",
+    "exp_e12_offline_multimodal_no_fault_v1",
+    "exp_api_load_smoke_v1",
     "exp_re2ob_full_multimodal_v1",
     "exp_m5a_modality_gated_ensemble_v1",
     "exp_m5b_cross_modal_mlp_v1",
@@ -54,7 +56,7 @@ def main() -> None:
 
     status = client.get("/api/v1/system/status").json()
     status["snapshot_mode"] = True
-    status["snapshot_version"] = "v0.1.0"
+    status["snapshot_version"] = "v0.2.0"
     status["snapshot_generated_at_utc"] = datetime.now(tz=UTC).isoformat().replace("+00:00", "Z")
     status["incidents_indexed"] = 735  # Tracked RCAEval benchmark total (results.json provenance)
     status["demo_incidents_browsable"] = 2

@@ -33,6 +33,21 @@ interface GateRates {
   top1_accuracy_when_answering: { rate: number };
 }
 
+interface MmPolicyStats {
+  n: number;
+  supported_hypothesis_false_alarms: number;
+  false_alarm_rate: number;
+  ci95: [number, number];
+}
+
+interface MmNoFaultResults {
+  incident_count: number;
+  total_placebo_logs: number;
+  total_placebo_spans: number;
+  overall: { policies: Record<string, MmPolicyStats> };
+  re3_zero_shot_held_out: { policies: Record<string, MmPolicyStats> };
+}
+
 interface NoFaultResults {
   incident_count: number;
   served_gate_before_fix: GateRates;
@@ -65,6 +80,11 @@ export default function EvaluationStudioPage() {
   const noFaultQ = useQuery({
     queryKey: ["no-fault-eval"],
     queryFn: () => apiFetch<NoFaultResults>("/api/v1/models/exp_e12_offline_no_fault_v1/metrics"),
+  });
+  const mmNoFaultQ = useQuery({
+    queryKey: ["mm-no-fault-eval"],
+    queryFn: () =>
+      apiFetch<MmNoFaultResults>("/api/v1/models/exp_e12_offline_multimodal_no_fault_v1/metrics"),
   });
   const e10Q = useQuery({
     queryKey: ["e10-eval"],
@@ -669,6 +689,50 @@ export default function EvaluationStudioPage() {
                   <td className="py-2 text-right">{(g.top1_accuracy_when_answering.rate * 100).toFixed(1)}%</td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {mmNoFaultQ.data && (
+        <div tabIndex={0} role="region" aria-label="Multimodal false alarms table" className="mb-6 rounded-lg border border-ops-border bg-ops-panel p-5 overflow-x-auto">
+          <h2 className="text-sm font-semibold mb-1">False Alarms on Healthy Multimodal Telemetry (E12 Offline, RE2 &amp; RE3)</h2>
+          <p className="text-xs text-ops-muted mb-3">
+            {mmNoFaultQ.data.incident_count} matched pre-injection windows (
+            {(mmNoFaultQ.data.total_placebo_logs / 1e6).toFixed(2)}M Drain3 log lines,{" "}
+            {(mmNoFaultQ.data.total_placebo_spans / 1e6).toFixed(2)}M trace spans). ADR-0011 adds a{" "}
+            <span className="font-mono">p1 &gt; 0.7465</span> floor on calibrated multimodal scores when metrics are quiet
+            (cutting zero-shot RE3 E6_lgbm false alarms from 12.2% to 4.4%, LOSO from 16.4% to 5.6%).
+          </p>
+          <table className="w-full text-xs font-mono">
+            <thead className="text-ops-muted border-b border-ops-border">
+              <tr>
+                <th className="py-2 pr-4 text-left">Scope / Policy (Before ADR-0011)</th>
+                <th className="py-2 pr-4 text-right">False alarms</th>
+                <th className="py-2 text-right">95% CI</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ops-border/50">
+              {(
+                [
+                  ["All 360 — blend (before ADR-0010)", mmNoFaultQ.data.overall.policies.blend_before_gate],
+                  ["All 360 — blend (after ADR-0010)", mmNoFaultQ.data.overall.policies.blend_after_gate],
+                  ["All 360 — E6_lgbm (ADR-0010 bypass)", mmNoFaultQ.data.overall.policies.lgbm_after_gate],
+                  ["All 360 — E6_platt_lr (ADR-0010 bypass)", mmNoFaultQ.data.overall.policies.platt_lr_after_gate],
+                  ["RE3 held-out — blend (after ADR-0010)", mmNoFaultQ.data.re3_zero_shot_held_out.policies.blend_after_gate],
+                  ["RE3 held-out — E6_lgbm (ADR-0010 bypass)", mmNoFaultQ.data.re3_zero_shot_held_out.policies.lgbm_after_gate],
+                  ["RE3 held-out — E6_platt_lr (ADR-0010 bypass)", mmNoFaultQ.data.re3_zero_shot_held_out.policies.platt_lr_after_gate],
+                ] as Array<[string, MmPolicyStats | undefined]>
+              )
+                .filter((r): r is [string, MmPolicyStats] => Boolean(r[1]))
+                .map(([label, s]) => (
+                  <tr key={label}>
+                    <td className="py-2 pr-4 text-ops-accent">{label}</td>
+                    <td className="py-2 pr-4 text-right">
+                      {(s.false_alarm_rate * 100).toFixed(1)}% ({s.supported_hypothesis_false_alarms}/{s.n})
+                    </td>
+                    <td className="py-2 text-right">{s.ci95.map((v) => (v * 100).toFixed(1)).join("–")}%</td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
