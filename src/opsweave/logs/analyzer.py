@@ -24,7 +24,8 @@ from opsweave.common.redaction import (
 from opsweave.ingestion.rcaeval.aliases import resolve_canonical_service_id
 from opsweave.schemas.multimodal import LogTemplate
 
-LOG_FEATURE_VERSION = "logs_v1.1.0"
+LOG_FEATURE_VERSION = "logs_v1.2.0"
+MIN_JSD_WINDOW_COUNT = 10
 
 _ERROR_KEYWORD_RE = re.compile(
     r"(?i)\b(error|err|exception|fail|failed|failure|timeout|timed out|"
@@ -94,6 +95,7 @@ def analyze_case_logs(
     source_case_id: str | None = None,
     all_candidate_service_ids: list[str] | None = None,
     use_drain3: bool = True,
+    min_jsd_window_count: int = MIN_JSD_WINDOW_COUNT,
 ) -> CaseLogResult:
     """Redact, template-mine (normal window only), and score per-service log anomalies."""
     required = {"timestamp", "container_name", "message"}
@@ -284,7 +286,8 @@ def analyze_case_logs(
         unseen_rows = sum(v for k, v in ft.items() if k not in nt)
         unseen_ratio = float(unseen_rows / fc) if fc > 0 else 0.0
         unique_unseen = float(sum(1 for k in ft if k not in nt))
-        jsd = _jensen_shannon_divergence(nt, ft) if has_logs else 0.0
+        jsd_ok = has_logs > 0 and nc >= min_jsd_window_count and fc >= min_jsd_window_count
+        jsd = _jensen_shannon_divergence(nt, ft) if jsd_ok else 0.0
         ent_delta = (_shannon_entropy(ft) - _shannon_entropy(nt)) if has_logs else 0.0
 
         err_scores[svc] = float(max(0.0, err_delta) * 10.0)

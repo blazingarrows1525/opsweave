@@ -1,0 +1,441 @@
+{
+  "experiment_id": "exp_contradiction_calibration_v1",
+  "generated_at_utc": "2026-12-24T07:58:57.530727Z",
+  "dataset_name": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+  "incident_count": 720,
+  "note": "Thresholds fitted strictly on RE2 quiet placebo windows (exceedance < 0.15) with min_jsd_window_count=10.",
+  "re2_quiet_n": 245,
+  "legacy_unaligned_0_5": {
+    "thresholds": {
+      "cusum_max": 0.5,
+      "log_template_jsd": 0.5,
+      "trace_self_p95_log_ratio": 0.5
+    },
+    "placebo_all_360": {
+      "n": 360,
+      "disagreement_count": 28,
+      "disagreement_rate": 0.0778,
+      "ci95": [
+        0.0544,
+        0.1101
+      ],
+      "gt_among_disagreeing_leaders": 0
+    },
+    "faulty_all_360": {
+      "n": 360,
+      "disagreement_count": 114,
+      "disagreement_rate": 0.3167,
+      "ci95": [
+        0.2708,
+        0.3664
+      ],
+      "gt_among_disagreeing_leaders": 87
+    }
+  },
+  "calibrated_grid": [
+    {
+      "quiet_quantile": "q95",
+      "min_relative_margin": 0.0,
+      "thresholds": {
+        "cusum_max": 16711.2,
+        "log_template_jsd": 0.2238,
+        "trace_self_p95_log_ratio": 0.3777
+      },
+      "placebo_re2_270": {
+        "n": 270,
+        "disagreement_count": 5,
+        "disagreement_rate": 0.0185,
+        "ci95": [
+          0.0079,
+          0.0426
+        ],
+        "gt_among_disagreeing_leaders": 0
+      },
+      "placebo_re3_zero_shot_90": {
+        "n": 90,
+        "disagreement_count": 4,
+        "disagreement_rate": 0.0444,
+        "ci95": [
+          0.0174,
+          0.1088
+        ],
+        "gt_among_disagreeing_leaders": 0
+      },
+      "faulty_all_360": {
+        "n": 360,
+        "disagreement_count": 152,
+        "disagreement_rate": 0.4222,
+        "ci95": [
+          0.3723,
+          0.4738
+        ],
+        "gt_among_disagreeing_leaders": 114
+      },
+      "by_suite_faulty": {
+        "RE2-OB": {
+          "n": 90,
+          "disagreement_count": 36,
+          "disagreement_rate": 0.4,
+          "ci95": [
+            0.3049,
+            0.5033
+          ],
+          "gt_among_disagreeing_leaders": 30
+        },
+        "RE2-SS": {
+          "n": 90,
+          "disagreement_count": 25,
+          "disagreement_rate": 0.2778,
+          "ci95": [
+            0.1958,
+            0.378
+          ],
+          "gt_among_disagreeing_leaders": 22
+        },
+        "RE2-TT": {
+          "n": 90,
+          "disagreement_count": 52,
+          "disagreement_rate": 0.5778,
+          "ci95": [
+            0.4746,
+            0.6746
+          ],
+          "gt_among_disagreeing_leaders": 50
+        },
+        "RE3-OB": {
+          "n": 30,
+          "disagreement_count": 9,
+          "disagreement_rate": 0.3,
+          "ci95": [
+            0.1666,
+            0.4788
+          ],
+          "gt_among_disagreeing_leaders": 7
+        },
+        "RE3-SS": {
+          "n": 30,
+          "disagreement_count": 14,
+          "disagreement_rate": 0.4667,
+          "ci95": [
+            0.3023,
+            0.6386
+          ],
+          "gt_among_disagreeing_leaders": 5
+        },
+        "RE3-TT": {
+          "n": 30,
+          "disagreement_count": 16,
+          "disagreement_rate": 0.5333,
+          "ci95": [
+            0.3614,
+            0.6977
+          ],
+          "gt_among_disagreeing_leaders": 0
+        }
+      }
+    },
+    {
+      "quiet_quantile": "q95",
+      "min_relative_margin": 0.2,
+      "thresholds": {
+        "cusum_max": 16711.2,
+        "log_template_jsd": 0.2238,
+        "trace_self_p95_log_ratio": 0.3777
+      },
+      "placebo_re2_270": {
+        "n": 270,
+        "disagreement_count": 0,
+        "disagreement_rate": 0.0,
+        "ci95": [
+          0.0,
+          0.014
+        ],
+        "gt_among_disagreeing_leaders": 0
+      },
+      "placebo_re3_zero_shot_90": {
+        "n": 90,
+        "disagreement_count": 1,
+        "disagreement_rate": 0.0111,
+        "ci95": [
+          0.002,
+          0.0603
+        ],
+        "gt_among_disagreeing_leaders": 0
+      },
+      "faulty_all_360": {
+        "n": 360,
+        "disagreement_count": 61,
+        "disagreement_rate": 0.1694,
+        "ci95": [
+          0.1342,
+          0.2116
+        ],
+        "gt_among_disagreeing_leaders": 47
+      },
+      "by_suite_faulty": {
+        "RE2-OB": {
+          "n": 90,
+          "disagreement_count": 11,
+          "disagreement_rate": 0.1222,
+          "ci95": [
+            0.0696,
+            0.2057
+          ],
+          "gt_among_disagreeing_leaders": 11
+        },
+        "RE2-SS": {
+          "n": 90,
+          "disagreement_count": 15,
+          "disagreement_rate": 0.1667,
+          "ci95": [
+            0.1037,
+            0.2569
+          ],
+          "gt_among_disagreeing_leaders": 14
+        },
+        "RE2-TT": {
+          "n": 90,
+          "disagreement_count": 13,
+          "disagreement_rate": 0.1444,
+          "ci95": [
+            0.0864,
+            0.2316
+          ],
+          "gt_among_disagreeing_leaders": 13
+        },
+        "RE3-OB": {
+          "n": 30,
+          "disagreement_count": 7,
+          "disagreement_rate": 0.2333,
+          "ci95": [
+            0.1179,
+            0.4093
+          ],
+          "gt_among_disagreeing_leaders": 6
+        },
+        "RE3-SS": {
+          "n": 30,
+          "disagreement_count": 5,
+          "disagreement_rate": 0.1667,
+          "ci95": [
+            0.0734,
+            0.3356
+          ],
+          "gt_among_disagreeing_leaders": 3
+        },
+        "RE3-TT": {
+          "n": 30,
+          "disagreement_count": 10,
+          "disagreement_rate": 0.3333,
+          "ci95": [
+            0.1923,
+            0.5122
+          ],
+          "gt_among_disagreeing_leaders": 0
+        }
+      }
+    },
+    {
+      "quiet_quantile": "q99",
+      "min_relative_margin": 0.0,
+      "thresholds": {
+        "cusum_max": 17572.5,
+        "log_template_jsd": 0.4985,
+        "trace_self_p95_log_ratio": 0.6502
+      },
+      "placebo_re2_270": {
+        "n": 270,
+        "disagreement_count": 1,
+        "disagreement_rate": 0.0037,
+        "ci95": [
+          0.0007,
+          0.0207
+        ],
+        "gt_among_disagreeing_leaders": 0
+      },
+      "placebo_re3_zero_shot_90": {
+        "n": 90,
+        "disagreement_count": 3,
+        "disagreement_rate": 0.0333,
+        "ci95": [
+          0.0114,
+          0.0935
+        ],
+        "gt_among_disagreeing_leaders": 0
+      },
+      "faulty_all_360": {
+        "n": 360,
+        "disagreement_count": 100,
+        "disagreement_rate": 0.2778,
+        "ci95": [
+          0.234,
+          0.3262
+        ],
+        "gt_among_disagreeing_leaders": 76
+      },
+      "by_suite_faulty": {
+        "RE2-OB": {
+          "n": 90,
+          "disagreement_count": 33,
+          "disagreement_rate": 0.3667,
+          "ci95": [
+            0.2745,
+            0.4698
+          ],
+          "gt_among_disagreeing_leaders": 27
+        },
+        "RE2-SS": {
+          "n": 90,
+          "disagreement_count": 13,
+          "disagreement_rate": 0.1444,
+          "ci95": [
+            0.0864,
+            0.2316
+          ],
+          "gt_among_disagreeing_leaders": 11
+        },
+        "RE2-TT": {
+          "n": 90,
+          "disagreement_count": 36,
+          "disagreement_rate": 0.4,
+          "ci95": [
+            0.3049,
+            0.5033
+          ],
+          "gt_among_disagreeing_leaders": 36
+        },
+        "RE3-OB": {
+          "n": 30,
+          "disagreement_count": 1,
+          "disagreement_rate": 0.0333,
+          "ci95": [
+            0.0059,
+            0.1667
+          ],
+          "gt_among_disagreeing_leaders": 0
+        },
+        "RE3-SS": {
+          "n": 30,
+          "disagreement_count": 7,
+          "disagreement_rate": 0.2333,
+          "ci95": [
+            0.1179,
+            0.4093
+          ],
+          "gt_among_disagreeing_leaders": 2
+        },
+        "RE3-TT": {
+          "n": 30,
+          "disagreement_count": 10,
+          "disagreement_rate": 0.3333,
+          "ci95": [
+            0.1923,
+            0.5122
+          ],
+          "gt_among_disagreeing_leaders": 0
+        }
+      }
+    },
+    {
+      "quiet_quantile": "q99",
+      "min_relative_margin": 0.2,
+      "thresholds": {
+        "cusum_max": 17572.5,
+        "log_template_jsd": 0.4985,
+        "trace_self_p95_log_ratio": 0.6502
+      },
+      "placebo_re2_270": {
+        "n": 270,
+        "disagreement_count": 0,
+        "disagreement_rate": 0.0,
+        "ci95": [
+          0.0,
+          0.014
+        ],
+        "gt_among_disagreeing_leaders": 0
+      },
+      "placebo_re3_zero_shot_90": {
+        "n": 90,
+        "disagreement_count": 1,
+        "disagreement_rate": 0.0111,
+        "ci95": [
+          0.002,
+          0.0603
+        ],
+        "gt_among_disagreeing_leaders": 0
+      },
+      "faulty_all_360": {
+        "n": 360,
+        "disagreement_count": 29,
+        "disagreement_rate": 0.0806,
+        "ci95": [
+          0.0567,
+          0.1133
+        ],
+        "gt_among_disagreeing_leaders": 21
+      },
+      "by_suite_faulty": {
+        "RE2-OB": {
+          "n": 90,
+          "disagreement_count": 9,
+          "disagreement_rate": 0.1,
+          "ci95": [
+            0.0535,
+            0.1792
+          ],
+          "gt_among_disagreeing_leaders": 9
+        },
+        "RE2-SS": {
+          "n": 90,
+          "disagreement_count": 9,
+          "disagreement_rate": 0.1,
+          "ci95": [
+            0.0535,
+            0.1792
+          ],
+          "gt_among_disagreeing_leaders": 8
+        },
+        "RE2-TT": {
+          "n": 90,
+          "disagreement_count": 4,
+          "disagreement_rate": 0.0444,
+          "ci95": [
+            0.0174,
+            0.1088
+          ],
+          "gt_among_disagreeing_leaders": 4
+        },
+        "RE3-OB": {
+          "n": 30,
+          "disagreement_count": 0,
+          "disagreement_rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ],
+          "gt_among_disagreeing_leaders": 0
+        },
+        "RE3-SS": {
+          "n": 30,
+          "disagreement_count": 1,
+          "disagreement_rate": 0.0333,
+          "ci95": [
+            0.0059,
+            0.1667
+          ],
+          "gt_among_disagreeing_leaders": 0
+        },
+        "RE3-TT": {
+          "n": 30,
+          "disagreement_count": 6,
+          "disagreement_rate": 0.2,
+          "ci95": [
+            0.0951,
+            0.3731
+          ],
+          "gt_among_disagreeing_leaders": 0
+        }
+      }
+    }
+  ]
+}
