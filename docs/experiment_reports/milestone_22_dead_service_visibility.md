@@ -40,4 +40,58 @@ All four rules must pass for the 75-feature recipe to replace the 69-feature bas
 
 ## Results
 
-_Pending evaluation._
+Output JSON: `experiments/evaluation/m22_silence_features_v1/results.json` (protocol fixed at commit `db08162`).
+Reproduction check: `C0_loso` scored `0.4577` on OpenRCA 2.0 (`m21_part3_p_c1_acc_at_1 = 0.4577`, diff `0.0`).
+
+### Primary: whole-system held out (`C0_loso` 69f vs `C2_loso` 75f)
+
+| Subset | n | `C0_loso` (69f) | `C2_loso` (75f) | Change [95% CI] |
+|---|---:|---:|---:|---|
+| All OpenRCA 2.0 | 437 | `0.4577` [0.4115, 0.5045] | `0.4622` [0.4160, 0.5091] | `+0.0046` [-0.0160, 0.0252] |
+| `PodFailure` | 102 | `0.0588` [0.0272, 0.1224] | `0.0784` [0.0403, 0.1472] | `+0.0196` [0.0000, 0.0490] |
+| Non-`PodFailure` | 335 | `0.5791` [0.5256, 0.6308] | `0.5791` [0.5256, 0.6308] | `+0.0000` [-0.0239, 0.0239] |
+| Strictly unseen (`HS` + `OTEL`) | 168 | `0.3512` [0.2831, 0.4260] | `0.3690` [0.2998, 0.4442] | `+0.0179` [-0.0179, 0.0536] |
+
+Diagnostic: `c2_trees_loso_75f` (no neural part) scored `0.4737` [0.4273, 0.5205] (`ORCA2-HS` `0.3676`, `ORCA2-OTEL` `0.5000`, `ORCA2-TT` `0.5204`).
+At 5% false alarms (optimistic, threshold fitted on `orca_healthy`): `C0_loso` answered `0.3936` (`0.6221` Acc@1), `C2_loso` answered `0.4439` (`0.6134` Acc@1), `c2_trees_loso_75f` answered `0.3707` (`0.6852` Acc@1).
+
+### Secondary: `RE2`-trained only (`M5E_v3` vs `C2_re2only`)
+
+| Eval set | n | `M5E_v3` (69f) | `C2_re2only` (75f) | Change [95% CI] |
+|---|---:|---:|---:|---|
+| `RE2` 5-fold OOF | 270 | `0.9333` [0.8971, 0.9574] | `0.9370` [0.9015, 0.9603] | `+0.0037` [-0.0074, 0.0185] |
+| `RE3` zero-shot | 90 | `0.8222` [0.7306, 0.8875] | `0.8333` [0.7431, 0.8963] | `+0.0111` [0.0000, 0.0333] |
+| OpenRCA 2.0 zero-shot | 437 | `0.4966` [0.4499, 0.5433] | `0.4943` [0.4477, 0.5410] | `-0.0023` [-0.0137, 0.0092] |
+| `RE2` LOFO (`C2_re2only`) | 270 | — | `0.9407` [0.9059, 0.9632] | — |
+
+### Dual-gate healthy-window culprit-naming rates (Milestone 21 false-alarm rule)
+
+| Model (`min_top_score`) | `re2_healthy` (270) | `re3_healthy` (90) | `orca_healthy` (437) | `RE3` fault cov / Acc@1\|ans |
+|---|---:|---:|---:|---|
+| `M5E_v3` (`0.590887`) | `4/270` (`0.0148`) | `5/90` (`0.0556`) | `42/437` (`0.0961`) | `0.6667` / `0.9167` |
+| `C2_re2only` (`0.627759`) | `5/270` (`0.0185`) | `5/90` (`0.0556`) | `34/437` (`0.0778`) | `0.6000` / `0.9815` |
+| `C0_loso` (`0.590887`) | — | — | `69/437` (`0.1579`) | — |
+| `C2_loso` (`0.627759`) | — | — | `67/437` (`0.1533`) | — |
+
+### Promotion decision
+
+| Rule | Result | Detail |
+|---|---|---|
+| 1. LOSO overall gain (CI excludes 0) | **FAIL** | `+0.0046` [-0.0160, 0.0252] |
+| 2. `PodFailure` `+0.10` & non-`PodFailure` `>= -0.02` | **FAIL** | `PodFailure` `+0.0196` (non-`PodFailure` `0.0000`) |
+| 3. `RE2` `>= -0.01` & `RE3` `>= -0.02` | **PASS** | `RE2` `+0.0037`, `RE3` `+0.0111` |
+| 4. Healthy FA not higher on any set | **FAIL** | LOSO `orca_healthy` improved (`69 -> 67`), `re2_healthy` rose by 1 (`4/270 -> 5/270`) |
+
+**`C2` is NOT promoted.** `artifacts/m5_prod_v3/` remains unchanged as the served bundle.
+
+### Why `C2_loso` missed `PodFailure` (exploratory diagnostic, after results were read)
+
+- Alone, `trace_excess_drop_log` ranks the `PodFailure` root #1 in **`86/102` (`0.843`)** cases (`ORCA2-HS`: `77/82` = `0.94`, `ORCA2-OTEL`: `6/13` = `0.46`, `ORCA2-TT`: `3/7` = `0.43`), and is positive on the root in `99%` of `PodFailure` cases.
+- Yet `C2_loso` scored **`0/82` (`0.000`)** on `ORCA2-HS` `PodFailure` (`ORCA2-OTEL` improved `4/13 -> 6/13`, `ORCA2-TT` stayed `2/7`).
+- Reason: `82/102` (`80%`) of all `PodFailure` cases live in `ORCA2-HS`. When `ORCA2-HS` is held out, only `20/571` (`3.5%`) training incidents are `PodFailure` (`RE2` has `0`, `ORCA2-TT` has `7` where cluster-wide median trace ratio collapses to `0.02`, and `ORCA2-OTEL` has `13`). On `healthy` windows, `99%` also have at least one service with `trace_excess_drop_log > 0` due to small fluctuations. Thus appending silence columns to the existing imbalanced supervised ranker is insufficient on its own; a dedicated dead-service/disappearance detector or `PodFailure`-balanced training recipe would need its own pre-committed experiment.
+
+## Commands
+
+```powershell
+.\.venv\Scripts\python.exe scripts\evaluate_m22_silence_features.py
+```
