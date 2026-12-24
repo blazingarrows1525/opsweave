@@ -32,4 +32,43 @@ Promote `M28_decoupled` (`artifacts/m5_prod_v4/`, storing both `prob_calibrated`
 
 ## Results
 
-_Pending evaluation._
+Output JSON: `experiments/evaluation/m28_decoupled_gate_v1/results.json` (protocol committed at `01af18f`).
+Promoted bundle: `artifacts/m5_prod_v4/` (`M5F_decoupled_lambdarank_v4_jsd_min10`, `experiments/fusion/m5_prod_oof_v4/results.json`).
+
+### Unfiltered Acc@1 & decoupled dual-gate performance (`RE2`-trained only)
+
+| Model | `RE2` (270) | `RE3` ZS (90) | `ORCA2` (437) | `Nezha` (101) | `EXT` (538) | Healthy FA `(RE2, RE3, ORCA2)` |
+|---|---:|---:|---:|---:|---:|---|
+| `m5e_v3_baseline` | `0.9333` | `0.8222` | `0.4966` | `0.3267` | `0.4647` | `4/270`, `5/90`, `42/437` (`0.0961`) |
+| **`m28_decoupled_primary`** | `0.9259` | **`0.8556`** | **`0.5080`** | **`0.3366`** | **`0.4758`** | **`3/270` (`0.0111`), `2/90` (`0.0222`), `31/437` (`0.0709`)** |
+| `m28_diag_core_conf` (diag) | `0.9259` | `0.8556` | `0.5080` | `0.3366` | `0.4758` | `2/270` (`0.0074`), `1/90` (`0.0111`), `17/437` (`0.0389`) |
+| `m28_diag_all_core` (diag) | `0.9444` | `0.7667` | `0.5309` | `0.3663` | `0.5000` | `2/270` (`0.0074`), `1/90` (`0.0111`), `17/437` (`0.0389`) |
+| `m28_diag_consensus` (diag) | `0.9259` | `0.8556` | `0.5080` | `0.3366` | `0.4758` | `3/270`, `2/90`, `31/437` (`0.0709`) |
+
+Coverage / `Acc@1|answered`:
+- `m5e_v3_baseline`: `RE2` `0.881` / `0.983`, `RE3` `0.667` / `0.917`, `ORCA2` `0.609` / `0.684`, `Nezha` `0.198` / `0.950`
+- **`m28_decoupled_primary` (`m5_prod_v4`):** `RE2` `0.867` / **`0.987`**, `RE3` `0.444` / `0.900`, `ORCA2` `0.572` / **`0.720`**, `Nezha` `0.148` / `0.933`
+- `m28_diag_core_conf`: `RE2` `0.870` / `0.979`, `RE3` `0.344` / `0.903`, `ORCA2` `0.538` / `0.706`, `Nezha` `0.099` / **`1.000`**
+- `m28_diag_all_core`: `RE2` `0.852` / `0.987`, `RE3` `0.422` / `0.737`, `ORCA2` `0.572` / `0.684`, `Nezha` `0.099` / **`1.000`**
+
+Thresholds (quiet-`RE2` `alpha=0.05`, unchanged `QUIET_CALIBRATED_MIN_TOP_SCORE = 0.746517`):
+- Ordering (`m27b_drop7_rel_78f`): `recommended_min_top_score = 0.48715`
+- Confidence (`m27a_rel_only_85f`): `recommended_conf_min_top_score = 0.459535`
+
+### Promotion decision
+
+| Rule | Result | Detail |
+|---|---|---|
+| 1. `RE2` OOF `>= 0.9233`, `LOFO >= 0.9344`, `Acc@1|ans >= 0.97` | **PASS** | `0.9259`, `LOFO` `0.9407`, `0.987` |
+| 2. `RE3` Acc@1 `>= 0.8222`, `Acc@1|ans >= 0.90` | **PASS** | **`0.8556`**, `0.900` |
+| 3. `ORCA2 >= 0.4966`, `Nezha >= 0.3267`, `EXT > 0.4647`, `Acc@1|ans` floors | **PASS** | `0.5080` (`0.720`), `0.3366` (`0.933`), `0.4758` |
+| 4. `re2 <= 4/270`, `re3 <= 5/90`, `orca < 42/437` | **PASS** | **`3/270`**, **`2/90`**, **`31/437`** |
+
+**`m28_decoupled_primary` IS PROMOTED as `artifacts/m5_prod_v4/` (`M5F_decoupled_lambdarank_v4_jsd_min10`).** `artifacts/m5_prod_v1/`, `m5_prod_v2/`, and `m5_prod_v3/` remain untouched. Note: honest trade-off — `RE3` coverage dropped from `0.667` to `0.444` (and `Nezha` from `0.198` to `0.148`) in exchange for higher `RE3` Acc@1 (`+3.34 pts`), higher `ORCA2` precision (`+3.6 pts`), and sharply lower healthy false alarms across every dataset (`-25%` `RE2`, `-60%` `RE3`, `-26%` `ORCA2`).
+
+## Commands
+
+```powershell
+.\.venv\Scripts\python.exe scripts\evaluate_m28_decoupled_gate.py
+.\.venv\Scripts\python.exe scripts\build_m5_prod_v4_bundle.py
+```
