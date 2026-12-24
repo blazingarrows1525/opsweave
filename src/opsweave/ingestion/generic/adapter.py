@@ -138,13 +138,22 @@ def build_signal_input_from_files(
 ) -> dict[str, Any]:
     """Convert exported metrics/logs/traces files into OpsWeave workflow signal input."""
     mdf, time_col = _read_metrics(metrics_path)
+    baseline_duration_s: float | None = None
     if time_col is not None:
         times = pd.to_numeric(mdf[time_col], errors="coerce").to_numpy(dtype="float64")
         mdf = mdf.assign(_t=times).sort_values("_t").reset_index(drop=True)
+        sorted_t = mdf["_t"].to_numpy(dtype="float64")
         if alert_time is not None:
-            baseline_len = int(np.sum(mdf["_t"].to_numpy(dtype="float64") < alert_time))
+            baseline_len = int(np.sum(sorted_t < alert_time))
         else:
             baseline_len = max(2, len(mdf) // 2)
+        base_t = sorted_t[:baseline_len]
+        base_t = base_t[np.isfinite(base_t)]
+        if len(base_t) >= 2:
+            span = float(base_t[-1] - base_t[0])
+            mag = abs(float(base_t[-1]))
+            scale = 1e-9 if mag > 1e17 else (1e-6 if mag > 1e14 else (1e-3 if mag > 1e11 else 1.0))
+            baseline_duration_s = max(0.0, span * scale)
     else:
         baseline_len = max(2, len(mdf) // 2)
 
@@ -298,6 +307,7 @@ def build_signal_input_from_files(
         "available_modalities": mods,
         "ranked_candidates": ranked,
         "incident_exceedance": max_exceedance(exceedance),
+        "baseline_duration_s": baseline_duration_s,
         "metrics": {"available": "metrics" in mods, "top_services": m_top},
         "logs": {"available": "logs" in mods, "top_services": l_top},
         "traces": {"available": "traces" in mods, "top_services": t_top},

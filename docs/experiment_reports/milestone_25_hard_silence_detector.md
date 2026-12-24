@@ -37,4 +37,45 @@ Note: `S2` (advisory warning) may still be reported as a non-mutating diagnostic
 
 ## Results
 
-_Pending evaluation._
+Output JSON: `experiments/evaluation/m25_hard_silence_v1/results.json` (protocol committed at `f485d3d`).
+
+### Policy `S1` (rank-1 override) vs unchanged `M5E_v3`
+
+| Dataset | n | `M5E_v3` Acc@1 | `S1` Acc@1 | Change [95% CI] | Triggers (prec.) |
+|---|---:|---:|---:|---|---|
+| `RE2` | 270 | `0.9333` | `0.9333` | `0.0000` [0.0000, 0.0000] | `0/270` (`—`) |
+| `RE3` | 90 | `0.8222` | `0.8222` | `0.0000` [0.0000, 0.0000] | `8/90` (**`1.0000`**) |
+| `OpenRCA 2.0` (all) | 437 | `0.4966` | **`0.5812`** | **`+0.0847`** [0.0549, 0.1167] | `58/437` (`0.7759`) |
+| `OpenRCA 2.0` `PodFailure` | 102 | `0.0294` | **`0.4706`** | **`+0.4412`** [0.3431, 0.5392] (`45` right, `0` wrong) | — |
+| `OpenRCA 2.0` non-`PodFailure` | 335 | `0.6388` | `0.6149` | **`-0.0239`** [-0.0418, -0.0090] (`0` right, `8` wrong) | — |
+| `Nezha` | 101 | `0.3267` | `0.3267` | `0.0000` [0.0000, 0.0000] | `1/101` (`0.0000`) |
+
+Per-system `OpenRCA 2.0` (`M5E_v3` -> `S1`):
+- `ORCA2-HS` (`136`): `0.3750 -> 0.6838` (`+0.3088` [0.2279, 0.3897], `43` right, `1` wrong)
+- `ORCA2-OTEL` (`32`): `0.4688 -> 0.5000` (`+0.0312` [-0.0625, 0.1250], `2` right, `1` wrong)
+- `ORCA2-TT` (`269`): `0.5613 -> 0.5390` (`-0.0223` [-0.0409, -0.0074], `0` right, `6` wrong)
+
+### Healthy-window trigger rates
+
+| Healthy set | n | Triggers | Rate [95% CI] |
+|---|---:|---:|---|
+| `re2_healthy` | 270 | `0` | **`0.0000`** [0.0000, 0.0140] |
+| `re3_healthy` | 90 | `0` | **`0.0000`** [0.0000, 0.0409] |
+| `orca_healthy` (2.5-min base) | 437 | `10` | **`0.0229`** [0.0125, 0.0416] |
+
+### Promotion decision
+
+| Rule | Result | Detail |
+|---|---|---|
+| 1. `OpenRCA 2.0` gain `>= +0.05` (CI excludes 0) | **PASS** | `+0.0847` [0.0549, 0.1167] |
+| 2. `PodFailure` gain `>= +0.30` | **PASS** | `+0.4412` (`45` right, `0` wrong) |
+| 3. Collateral regression `>= -0.01` on all slices | **FAIL** | Non-`PodFailure` `OpenRCA 2.0` dropped `-0.0239` (`8` wrong, `6` in `ORCA2-TT`) |
+| 4. Healthy trigger rate `<= 0.02` on all healthy sets | **FAIL** | `re2_healthy` `0.0000`, `re3_healthy` `0.0000`, `orca_healthy` `0.0229` (`10/437`) |
+
+**`S1` is NOT promoted and `S2` is NOT enabled.** `artifacts/m5_prod_v3/` and ranking order remain unchanged. Parameters are NOT re-tuned on these results. Key takeaway for a future pre-committed experiment: the physics-based disappearance signature gave `8/8` (`100%`) precision on `RE3`, `45/45` net gain on `PodFailure`, and `0/360` false triggers across `RE2`/`RE3` healthy windows — its only misses came from the `2.5-min`-baseline `orca_healthy` set (`10/437`) and `8` cascading/non-`PodFailure` `OpenRCA 2.0` cases (`6` in `ORCA2-TT`).
+
+## Commands
+
+```powershell
+.\.venv\Scripts\python.exe scripts\evaluate_m25_hard_silence.py
+```
