@@ -579,16 +579,16 @@
     "graph_version": "opsweave_graph_v1.1.0",
     "prompt_version": "grounded_prompt_v1.0.0",
     "corpus_version": "runbooks_v1.0.0",
-    "created_at_utc": "2026-12-24T06:57:37.436343Z",
+    "created_at_utc": "2026-12-24T07:40:00.901524Z",
     "node_timings": [
       {
         "node": "intake_validate",
-        "duration_ms": 0.004,
+        "duration_ms": 0.006,
         "status": "ok"
       },
       {
         "node": "resolve_window",
-        "duration_ms": 0.002,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
@@ -598,17 +598,17 @@
       },
       {
         "node": "quality_check",
-        "duration_ms": 0.003,
+        "duration_ms": 0.01,
         "status": "ok"
       },
       {
         "node": "metric_analysis",
-        "duration_ms": 0.002,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
         "node": "log_analysis",
-        "duration_ms": 0.002,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
@@ -618,42 +618,42 @@
       },
       {
         "node": "align_timeline",
-        "duration_ms": 0.013,
+        "duration_ms": 0.017,
         "status": "ok"
       },
       {
         "node": "topology_analysis",
-        "duration_ms": 0.002,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
         "node": "root_cause_ranker",
-        "duration_ms": 1.293,
+        "duration_ms": 1.44,
         "status": "ok"
       },
       {
         "node": "historical_retrieval",
-        "duration_ms": 5.665,
+        "duration_ms": 6.444,
         "status": "ok"
       },
       {
         "node": "runbook_retrieval",
-        "duration_ms": 0.95,
+        "duration_ms": 1.425,
         "status": "ok"
       },
       {
         "node": "hypothesis_builder",
-        "duration_ms": 0.399,
+        "duration_ms": 0.514,
         "status": "ok"
       },
       {
         "node": "evidence_verifier",
-        "duration_ms": 0.225,
+        "duration_ms": 0.219,
         "status": "ok"
       },
       {
         "node": "sufficiency_gate",
-        "duration_ms": 0.045,
+        "duration_ms": 0.084,
         "status": "ok"
       }
     ],

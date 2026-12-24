@@ -67,7 +67,7 @@ def create_app(
 
     app = FastAPI(
         title="OpsWeave API",
-        version="0.2.0",
+        version="0.2.1",
         description="Evidence-gated multimodal incident intelligence API (read-only).",
     )
     app.state.service = svc
@@ -204,7 +204,7 @@ def create_app(
 
     @app.get("/api/v1/health")
     def health() -> dict[str, str]:
-        return {"status": "ok", "version": "0.2.0"}
+        return {"status": "ok", "version": "0.2.1"}
 
     @app.get("/api/v1/readiness")
     def readiness() -> dict[str, Any]:

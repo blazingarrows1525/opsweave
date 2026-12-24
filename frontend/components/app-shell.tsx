@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {staticDemo && (
             <div className="mb-2 space-y-1">
               <p className="inline-block rounded border border-sky-400/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-300">
-                Static Snapshot v0.2.0{snapshotDate ? ` · ${snapshotDate}` : ""}
+                Static Snapshot v0.2.1{snapshotDate ? ` · ${snapshotDate}` : ""}
               </p>
               {snapshotStale && (
                 <p className="inline-block rounded border border-amber-400/40 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
