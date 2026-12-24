@@ -1,0 +1,244 @@
+.room {
+  position: relative;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  /* the page's photo wall runs out behind the top of the room */
+  mask-image: linear-gradient(transparent, #000 64px);
+}
+
+.room[data-live] .canvas {
+  opacity: 1;
+  transition: opacity 0.5s;
+}
+
+/* ---------- labels ---------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 6px;
+  border-radius: 5px;
+  background: linear-gradient(#2a2e37, #191b21);
+  color: #e9eaee;
+  font-size: 0.95rem;
+  font-weight: 620;
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 3px 0 #08090c,
+    0 10px 18px rgb(0 0 0 / 0.55);
+  transition: 0.2s;
+}
+
+.tag b {
+  color: #aeb2bc;
+  font-weight: 600;
+}
+
+.service[data-first] .tag {
+  background: linear-gradient(#c9211a, #8f0f0c);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 3px 0 #4a0604,
+    0 8px 30px rgb(255 59 47 / 0.5);
+}
+
+.service[data-first] .tag b {
+  color: #fff;
+}
+
+.service[data-open] .tag {
+  background: linear-gradient(#ffdc4d, #ffcd12);
+  color: #14110a;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    0 3px 0 #a88500,
+    0 10px 18px rgb(0 0 0 / 0.5);
+}
+
+.service[data-open] .tag b {
+  color: #3b3000;
+}
+
+.service button {
+  outline: none;
+}
+
+.service button:focus-visible .tag {
+  outline: 3px solid #ffd21f;
+  outline-offset: 3px;
+}
+
+/* ---------- in 3D the labels float above their cabinets ---------- */
+
+.room[data-live] .services {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.room[data-live] .service {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.room[data-live] .service button {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.room[data-live] .service[data-aside] .tag {
+  opacity: 0.55;
+}
+
+.room[data-live] .service[data-quiet]:not([data-open]) .tag {
+  opacity: 0;
+}
+
+/* ---------- without it they stand in rows, as many as there are ---------- */
+
+.room[data-flat]:not([data-live]) {
+  height: auto;
+}
+
+.room:not([data-live]) .services {
+  --cabinet: clamp(74px, 9vw, 104px);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 28px clamp(20px, 5vw, 64px);
+  min-height: var(--room, 480px);
+  padding: 26px 20px calc(34px + var(--covered, 0px));
+  background: radial-gradient(60% 70% at 50% 62%, #1a1e29, #07080b);
+}
+
+.room[data-size="middle"]:not([data-live]) .services {
+  --cabinet: clamp(40px, 4.6vw, 62px);
+  gap: 22px clamp(14px, 4.6vw, 74px);
+}
+
+.room[data-size="small"]:not([data-live]) .services {
+  --cabinet: 34px;
+  gap: 14px 16px;
+}
+
+.room:not([data-live]) .service button {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  perspective: 900px;
+}
+
+.room:not([data-live]) .tag {
+  order: -1;
+}
+
+/* no room for every name: the first one shows its own, the others when they are pointed at */
+.room:not([data-live], [data-size="large"]) .service button {
+  position: relative;
+  padding-top: 40px;
+}
+
+.room:not([data-live], [data-size="large"]) .tag {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+}
+
+.room:not([data-live], [data-size="large"]) .service:not([data-first], [data-open]) .tag {
+  opacity: 0;
+}
+
+.room:not([data-live], [data-size="large"]) .service[data-open] .tag {
+  z-index: 2;
+}
+
+.room[data-size="small"]:not([data-live]) .service button {
+  padding-top: 14px;
+}
+
+.room[data-size="small"]:not([data-live]) .tag {
+  top: -16px;
+}
+
+.cabinet {
+  position: relative;
+  display: block;
+  width: var(--cabinet);
+  aspect-ratio: 640 / 2336;
+  background: #0a0b0f;
+  box-shadow:
+    0 0 0 3px #1a1d24,
+    0 26px 30px -10px #000;
+  transform: rotateY(-14deg);
+  transform-style: preserve-3d;
+}
+
+.cabinet img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.service[data-open] .cabinet img {
+  transform: rotateY(-104deg);
+}
+
+.service[data-first] .cabinet {
+  box-shadow:
+    0 0 0 3px #ff3b2f,
+    0 26px 60px -6px rgb(255 59 47 / 0.55);
+}
+
+.shelves {
+  position: absolute;
+  inset: 5% 8% 14%;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5%;
+}
+
+.shelves i {
+  align-self: center;
+  height: 62%;
+  border-radius: 2px;
+}
+
+/* light also shows while the door is shut */
+.room:not([data-live]) .service:not([data-open]) .shelves {
+  z-index: 1;
+  opacity: 0.72;
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabinet img,
+  .tag,
+  .room[data-live] .canvas {
+    transition: none;
+  }
+}

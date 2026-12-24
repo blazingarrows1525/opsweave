@@ -29,6 +29,11 @@ export function isStaticSnapshotMode(): boolean {
   return host !== "localhost" && host !== "127.0.0.1" && host !== "::1";
 }
 
+/** The same question for the server, which does not know the address: only the public demo is built without settings. */
+export function isBuiltAsDemo(): boolean {
+  return process.env.NEXT_PUBLIC_DEMO_SNAPSHOT === "true" || !ENV_BASE;
+}
+
 async function fetchJsonStatic<T>(urlPath: string): Promise<T> {
   const res = await fetch(urlPath, { cache: "no-store" });
   if (!res.ok) throw new Error(`Static snapshot asset missing (${res.status}): ${urlPath}`);
@@ -148,8 +153,9 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    const msg = body?.error?.message || `HTTP ${res.status}`;
-    throw new Error(msg);
+    // the backend answers 403 only when the role is too low, in its own terms
+    if (res.status === 403) throw new Error("You can only read on this backend. To do this, enter a key with more rights in Settings.");
+    throw new Error(body?.error?.message || `HTTP ${res.status}`);
   }
   return (await res.json()) as T;
 }

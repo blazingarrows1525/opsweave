@@ -1,0 +1,214 @@
+/* Search: a slab that swings up from the floor, with the photograph of the chosen page beside it. */
+
+.dialog {
+  width: min(1000px, calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  margin: min(11vh, 96px) auto auto;
+  padding: 0 0 40px;
+  overflow: visible;
+  background: none;
+  color: #eceae5;
+  perspective: 1300px;
+  perspective-origin: 50% 20%;
+}
+
+.dialog::backdrop {
+  background: rgb(3 4 6 / 0.82);
+}
+
+.panel {
+  position: relative;
+  width: min(620px, 100%);
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(#262a33, #15171c 40%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 9px 0 #0a0b0e,
+    0 60px 90px rgb(0 0 0 / 0.8);
+  transform: rotateY(5deg);
+  transform-origin: 0 100%;
+  transform-style: preserve-3d;
+  animation: rise 0.5s var(--spring);
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 7px;
+  background: #050608;
+  color: #a9adb6;
+  box-shadow:
+    inset 0 2px 8px #000,
+    inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.entry:focus-within {
+  box-shadow:
+    inset 0 2px 8px #000,
+    inset 0 0 0 2px #ffd21f;
+}
+
+.entry input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  color: #fff6e6;
+  font-size: 1.1rem;
+  outline: none;
+}
+
+.entry input::placeholder {
+  color: #a9adb6;
+}
+
+.list {
+  max-height: min(58vh, 560px);
+  margin: 8px -12px -12px;
+  padding: 6px 12px 14px;
+  overflow: hidden auto;
+  perspective: 900px;
+  scroll-padding: 10px;
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 58px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(#22252d, #191b21);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 2px 0 #0a0b0e;
+  cursor: pointer;
+  transition:
+    transform 0.4s var(--spring),
+    box-shadow 0.2s;
+}
+
+.place img {
+  width: 78px;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.7) saturate(0.8);
+  transition: filter 0.2s;
+}
+
+.place > span {
+  min-width: 0;
+}
+
+.place b {
+  display: block;
+  color: #dcdde1;
+  font-weight: 640;
+  line-height: 1.25;
+}
+
+.place span span {
+  display: block;
+  overflow: hidden;
+  color: #a9adb6;
+  font-size: 0.89rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.place[aria-selected="true"] {
+  transform: translateZ(24px);
+  background: linear-gradient(#343843, #23262e);
+  box-shadow:
+    inset 4px 0 0 #ffd21f,
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 5px 0 #0a0b0e,
+    0 18px 26px -6px rgb(0 0 0 / 0.9);
+}
+
+.place[aria-selected="true"] img {
+  filter: brightness(1.12);
+}
+
+.place[aria-selected="true"] :is(b, span) {
+  color: #fff6e6;
+}
+
+.none {
+  padding: 18px 6px 10px;
+}
+
+/* the photograph stands beside the slab, turned towards it */
+.photo {
+  position: absolute;
+  top: 26px;
+  left: calc(100% + 26px);
+  width: 350px;
+  height: 250px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    0 8px 0 #0a0b0e,
+    0 50px 80px rgb(0 0 0 / 0.8);
+  transform: rotateY(-24deg);
+  transform-origin: 0 50%;
+}
+
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  scale: 1.2;
+  transition:
+    opacity 0.2s,
+    scale 1.4s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+
+.photo img[data-on] {
+  opacity: 1;
+  scale: 1.03;
+}
+
+@media (max-width: 1040px) {
+  .panel {
+    margin-inline: auto;
+    transform: none;
+  }
+
+  .photo {
+    display: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(70px) rotateX(-42deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .place,
+  .place[aria-selected="true"],
+  .place img,
+  .photo img {
+    transform: none;
+    transition: none;
+  }
+}

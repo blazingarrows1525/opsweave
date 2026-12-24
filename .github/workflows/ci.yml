@@ -149,6 +149,7 @@ jobs:
         env:
           OPSWEAVE_ENV: production
           OPSWEAVE_PUBLIC_DEMO_READONLY: "true"
+          OPSWEAVE_API_KEY_ANALYST: ci_only_analyst_key
           OPSWEAVE_SEED_ON_STARTUP: "true"
           OPSWEAVE_SEED_DEMO_SAMPLES: "true"
           OPSWEAVE_ALLOW_REMOTE_LLM: "false"
