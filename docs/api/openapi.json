@@ -2191,6 +2191,15 @@
           "after": {
             "$ref": "#/components/schemas/TelemetrySnapshot"
           },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "strict"
+            ],
+            "title": "Mode",
+            "default": "balanced"
+          },
           "strict_baseline": {
             "type": "boolean",
             "title": "Strict Baseline",

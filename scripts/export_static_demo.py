@@ -53,6 +53,7 @@ MODEL_IDS = (
     "exp_m27_lambdarank_factorial_v1",
     "exp_m28_decoupled_gate_v1",
     "exp_m5_prod_oof_serving_bundle_v4",
+    "exp_m35_evidence_gate_calibration_v1",
 )
 
 

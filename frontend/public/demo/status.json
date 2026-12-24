@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "timestamp_utc": "2026-12-24T20:10:46.334483Z",
+  "timestamp_utc": "2026-12-24T21:29:46.493969Z",
   "incidents_indexed": 735,
   "investigations_stored": 2,
   "feedback_entries": 0,
@@ -11,12 +11,12 @@
   "prod_ranker_loaded": true,
   "prod_ranker_version": "M5F_decoupled_lambdarank_v4_jsd_min10",
   "dense_qdrant_loaded": false,
-  "experiments_available": 44,
+  "experiments_available": 45,
   "remote_llm_enabled": false,
   "auth_mode": "static_release_snapshot",
   "role": "viewer",
   "snapshot_mode": true,
   "snapshot_version": "v0.6.0",
-  "snapshot_generated_at_utc": "2026-12-24T20:10:46.429495Z",
+  "snapshot_generated_at_utc": "2026-12-24T21:29:47.029096Z",
   "demo_incidents_browsable": 2
 }
