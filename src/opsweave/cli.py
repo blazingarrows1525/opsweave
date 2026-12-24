@@ -16,6 +16,7 @@ from opsweave.connectors.clients import fetch_live_snapshot, parse_timestamp_s
 from opsweave.connectors.config import load_connector_config
 from opsweave.connectors.loaders import load_snapshot_from_files, split_snapshot_at
 from opsweave.diff.engine import compare_snapshots, render_diff_markdown
+from opsweave.doctor.auditor import audit_snapshot, render_doctor_markdown
 from opsweave.ingestion.generic.adapter import build_signal_input_from_files
 from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
 from opsweave.mcp.server import serve_stdio
@@ -254,6 +255,51 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     return rep.exit_code
 
 
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    has_files = any(
+        getattr(args, k, None)
+        for k in ("metrics", "logs", "traces", "prom", "otlp_spans", "otlp_logs")
+    )
+    if has_files:
+        snap = load_snapshot_from_files(
+            system_id=args.system_id,
+            metrics_path=Path(args.metrics) if args.metrics else None,
+            logs_path=Path(args.logs) if args.logs else None,
+            traces_path=Path(args.traces) if args.traces else None,
+            prom_path=Path(args.prom) if args.prom else None,
+            otlp_spans_path=Path(args.otlp_spans) if args.otlp_spans else None,
+            otlp_logs_path=Path(args.otlp_logs) if args.otlp_logs else None,
+        )
+    else:
+        cfg = load_connector_config(
+            config_path=Path(args.config) if args.config else None,
+            prom_url=args.prom_url,
+            loki_url=args.loki_url,
+            tempo_url=args.tempo_url,
+            jaeger_url=args.jaeger_url,
+            system_id=args.system_id,
+        )
+        snap = fetch_live_snapshot(
+            cfg,
+            start_s=parse_timestamp_s(args.start),
+            end_s=parse_timestamp_s(args.end),
+        )
+    rep = audit_snapshot(snap)
+    rendered = (
+        json.dumps(rep.model_dump(), indent=2) + "\n"
+        if args.format == "json"
+        else render_doctor_markdown(rep)
+    )
+    if args.out:
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(rendered, encoding="utf-8", newline="\n")
+        print(f"Saved doctor report ({rep.verdict}) to {out_p}")
+    else:
+        print(rendered)
+    return rep.exit_code
+
+
 def _cmd_connect_check(args: argparse.Namespace) -> int:
     cfg = load_connector_config(
         config_path=Path(args.config) if args.config else None,
@@ -338,6 +384,27 @@ def main(argv: list[str] | None = None) -> None:
     _add_snapshot_args(p_ver)
     p_ver.add_argument("--format", choices=("markdown", "json"), default="markdown")
     p_ver.add_argument("--out", default=None)
+
+    p_doc = sub.add_parser(
+        "doctor",
+        help="Audit telemetry for baseline depth, clock skew, silent crashes, and hygiene.",
+    )
+    p_doc.add_argument("--system-id", default="app")
+    p_doc.add_argument("--metrics", default=None)
+    p_doc.add_argument("--logs", default=None)
+    p_doc.add_argument("--traces", default=None)
+    p_doc.add_argument("--prom", default=None)
+    p_doc.add_argument("--otlp-spans", default=None)
+    p_doc.add_argument("--otlp-logs", default=None)
+    p_doc.add_argument("--config", default=None)
+    p_doc.add_argument("--prom-url", default=None)
+    p_doc.add_argument("--loki-url", default=None)
+    p_doc.add_argument("--tempo-url", default=None)
+    p_doc.add_argument("--jaeger-url", default=None)
+    p_doc.add_argument("--start", default=None)
+    p_doc.add_argument("--end", default=None)
+    p_doc.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    p_doc.add_argument("--out", default=None)
 
     p_cc = sub.add_parser(
         "connect-check",
@@ -446,6 +513,8 @@ def main(argv: list[str] | None = None) -> None:
         )
         raise SystemExit(0)
 
+    if args.command == "doctor":
+        sys.exit(_cmd_doctor(args))
     if args.command == "verify":
         sys.exit(_cmd_verify(args))
     if args.command == "diff":
