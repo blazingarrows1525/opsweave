@@ -28,7 +28,7 @@ test("live FastAPI backend serves incidents, investigation, and evaluation clean
 
   await page.goto("/evaluation", { waitUntil: "networkidle" });
   await expect(page.locator("main")).toContainText("Does it stay silent when nothing is wrong?");
-  await expect(page.locator("main")).toContainText("326 of 360 failures");
+  await expect(page.locator("main")).toContainText("327 of 360 failures");
 
   expect(errors).toEqual([]);
   expect(badHttp).toEqual([]);
@@ -57,4 +57,5 @@ test("visitors may only read, an analyst's key also allows uploads", async ({ pa
   await page.waitForURL("**/investigations/**");
   // the backend must understand the example that the form offers
   await expect(page.locator("main")).toContainText("Look at payments first");
+  await expect(page.locator("main")).toContainText("Only 1 minute 30 seconds of data before the alert");
 });

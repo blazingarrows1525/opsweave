@@ -105,7 +105,8 @@ function ServicePanel({ service, report, onOpen, onClose }: { service: Service; 
  * adds the way to the full report, for pages that are not that report.
  */
 export function IncidentRoom({ report, linked = true }: { report: InvestigationReport; linked?: boolean }) {
-  const model = useMemo(() => buildRoom(report, window.innerWidth < 700 ? 1.55 : undefined), [report]);
+  const [narrow] = useState(() => typeof window !== "undefined" && window.innerWidth < 700);
+  const model = useMemo(() => buildRoom(report, narrow ? 1.55 : undefined), [report, narrow]);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [view, setView] = useState<RoomView>("front");

@@ -37,6 +37,60 @@
       "sha256": "298904EE5330E9AACB1A58FB062ACFAE078EC4D46FBB7AE3C3BFFA3FBEE1F8A1"
     },
     {
+      "model_id": "exp_m22_silence_features_v1",
+      "path": "experiments/evaluation/m22_silence_features_v1/results.json",
+      "generated_at_utc": "2026-12-24T18:23:25.138048Z",
+      "dataset": "RE2,RE3,ORCA2-TT,ORCA2-HS,ORCA2-OTEL",
+      "incident_count": 797,
+      "runtime_seconds": null,
+      "sha256": "D5EF1359143FA0C235F4E3DDCF0190C993355A3BC2FDBB0E548AEC4A1A6451A3"
+    },
+    {
+      "model_id": "exp_m23_upload_scorer_v1",
+      "path": "experiments/evaluation/m23_upload_scorer_v1/results.json",
+      "generated_at_utc": "2026-12-24T18:40:59.825395Z",
+      "dataset": "RE2,RE3,ORCA2-TT,ORCA2-HS,ORCA2-OTEL",
+      "incident_count": 797,
+      "runtime_seconds": 863.64,
+      "sha256": "4A29A58D55E3021ACBC6462FCDC4A6EAF5660C5151C2D4B0FF1C732B5A86DB20"
+    },
+    {
+      "model_id": "exp_m25_hard_silence_v1",
+      "path": "experiments/evaluation/m25_hard_silence_v1/results.json",
+      "generated_at_utc": "2026-12-24T19:12:08.922701Z",
+      "dataset": "RE2,RE3,ORCA2-TT,ORCA2-HS,ORCA2-OTEL,NEZHA-OB,NEZHA-TT",
+      "incident_count": 898,
+      "runtime_seconds": null,
+      "sha256": "CA37010CCFD7264018CCB0A3AAF4BC16FF2E9F0E27891580D45F4DED4090DF7C"
+    },
+    {
+      "model_id": "exp_m26_invariant_lambdarank_v1",
+      "path": "experiments/evaluation/m26_invariant_lambdarank_v1/results.json",
+      "generated_at_utc": "2026-12-24T19:27:51.924209Z",
+      "dataset": "RE2,RE3,ORCA2-TT,ORCA2-HS,ORCA2-OTEL,NEZHA-OB,NEZHA-TT",
+      "incident_count": 898,
+      "runtime_seconds": 486.65,
+      "sha256": "6269B3BBF2D73AA3B80A77C1D8B823022346215991461871891D2ED85B5C5061"
+    },
+    {
+      "model_id": "exp_m27_lambdarank_factorial_v1",
+      "path": "experiments/evaluation/m27_lambdarank_factorial_v1/results.json",
+      "generated_at_utc": "2026-12-24T19:43:40.134457Z",
+      "dataset": "RE2,RE3,ORCA2-TT,ORCA2-HS,ORCA2-OTEL,NEZHA-OB,NEZHA-TT",
+      "incident_count": 898,
+      "runtime_seconds": 497.42,
+      "sha256": "D1DBA4996D113F025DA2A4C00EF4B03B52388F8500D7B9E81604EF3D12AF7C4E"
+    },
+    {
+      "model_id": "exp_m28_decoupled_gate_v1",
+      "path": "experiments/evaluation/m28_decoupled_gate_v1/results.json",
+      "generated_at_utc": "2026-12-24T19:45:30.186127Z",
+      "dataset": "RE2,RE3,ORCA2-TT,ORCA2-HS,ORCA2-OTEL,NEZHA-OB,NEZHA-TT",
+      "incident_count": 898,
+      "runtime_seconds": null,
+      "sha256": "D8418AC33ECAFE34C1D1618EA86EE92BCC3F37878F4B535DDAB20B620CC53530"
+    },
+    {
       "model_id": "exp_m6_conformal_ppr_drift_audit_v1",
       "path": "experiments/evaluation/m6_conformal_ppr_drift_v1/results.json",
       "generated_at_utc": "2026-12-23T09:41:45.574015Z",
@@ -44,6 +98,15 @@
       "incident_count": 360,
       "runtime_seconds": 4.915,
       "sha256": "F6CF59CA554698A5E19BC8AF2307408C98AC678A038F4EACD054817B252CC835"
+    },
+    {
+      "model_id": "exp_nezha_external_v1",
+      "path": "experiments/evaluation/nezha_external_v1/results.json",
+      "generated_at_utc": "2026-12-24T19:02:42.098577Z",
+      "dataset": "NEZHA-OB,NEZHA-TT",
+      "incident_count": 101,
+      "runtime_seconds": 917.33,
+      "sha256": "64CB80D036218A88153BD5494FAF41D5AF29A8920D96969E233531C924F8AFDF"
     },
     {
       "model_id": "exp_sparse_jsd_ablation_v1",
@@ -107,6 +170,15 @@
       "incident_count": 360,
       "runtime_seconds": 231.906,
       "sha256": "DC06DCAF153AE156518FFFC38BF9A38BEFF93934BD5D069DA885CDEEAD4658A5"
+    },
+    {
+      "model_id": "exp_m5_prod_oof_serving_bundle_v4",
+      "path": "experiments/fusion/m5_prod_oof_v4/results.json",
+      "generated_at_utc": "2026-12-24T19:46:37.672308Z",
+      "dataset": "RE2-OB,RE2-SS,RE2-TT,RE3-OB,RE3-SS,RE3-TT",
+      "incident_count": 360,
+      "runtime_seconds": 3.033,
+      "sha256": "7700F0994F186905D9A5ED7451246B4B9E6FFD7E3EB31F883A99FA3C85FC0127"
     },
     {
       "model_id": "exp_m5a_modality_gated_ensemble_v1",

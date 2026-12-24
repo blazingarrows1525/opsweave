@@ -10,9 +10,23 @@ import { IncidentRoom } from "@/components/room/incident-room";
 import { Choice, PageHead, Plate, StateBanner, StatusChip } from "@/components/ui";
 import { apiFetch, getSessionConfig, isStaticSnapshotMode } from "@/lib/api";
 import { ms, shortName, when, words } from "@/lib/format";
+import { dataNotes, duration, holdsBack, UPLOAD_ALARMS } from "@/lib/messages";
 import { readingName } from "@/lib/readings";
 import { aboutInvestigation, useDemo, useInvestigation } from "@/lib/queries";
 import type { InvestigationReport, NodeTiming } from "@/types/api";
+
+/** Something to keep in mind while reading the answer. */
+function Caution({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="chip chip-warn mt-3 flex max-w-[82ch] items-start gap-2.5 whitespace-normal px-3.5 py-2.5 text-[0.95rem] leading-relaxed">
+      <TriangleAlert className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+      <div className="min-w-0 space-y-1">
+        <p>{title}</p>
+        <div className="space-y-1.5 font-normal text-ops-text">{children}</div>
+      </div>
+    </div>
+  );
+}
 
 interface Attribution {
   conformal: { calibrated: boolean; target_90_set?: string[]; target_95_set?: string[] };
@@ -206,7 +220,7 @@ export function View({ id }: { id: string }) {
   const attribution = useQuery({ queryKey: ["investigation-attribution", id], queryFn: () => apiFetch<Attribution>(`/api/v1/investigations/${id}/attribution`) });
   const report = query.data;
   const top = report?.ranked_candidates[0];
-  const disagreements = report?.warnings.filter((w) => w.includes("ADR-0012")) ?? [];
+  const about = report && dataNotes(report);
   const sets = attribution.data?.conformal;
   const reasons = attribution.data?.treeshap;
 
@@ -230,17 +244,32 @@ export function View({ id }: { id: string }) {
               </span>
             </p>
             {report.abstention_reason && (
-              <p className="chip chip-warn mt-3 whitespace-normal px-3 py-2 text-[0.95rem]">
-                <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" /> Why it holds back: {words(report.abstention_reason)}
-              </p>
+              <Caution title="Why it holds back">
+                {holdsBack(report.abstention_reason).map((sentence) => (
+                  <p key={sentence}>{sentence}</p>
+                ))}
+              </Caution>
+            )}
+            {about?.baseline !== undefined && (
+              <Caution title={`Only ${duration(about.baseline)} of data before the alert`}>
+                <p>OpsWeave learns what is normal from that time. With less than 10 minutes of it, a false alarm is more likely, so check the evidence below with extra care.</p>
+                <p>{UPLOAD_ALARMS}</p>
+              </Caution>
+            )}
+            {about && about.notes.length > 0 && (
+              <Caution title="About the data">
+                {about.notes.map((note) => (
+                  <p key={note}>{note}</p>
+                ))}
+              </Caution>
             )}
             <IncidentRoom report={report} linked={false} />
           </div>
 
-          {disagreements.length > 0 && (
+          {about && about.disagreements.length > 0 && (
             <Plate title="The signals point at different services" note="Take this as a hint to look at each of them. In tests on real faults, one of the services named here was usually the cause.">
               <ul className="list-disc space-y-1 pl-5">
-                {disagreements.map((w) => (
+                {about.disagreements.map((w) => (
                   <li key={w}>{w}</li>
                 ))}
               </ul>

@@ -6,7 +6,7 @@ All notable releases of **OpsWeave** are documented here.
 
 ## [0.6.0] — 2026-12-25
 
-> Backend release bump. `frontend/` was out of scope and untouched (`frontend/package.json` remains `0.5.0`).
+> Backend and frontend share this version.
 
 ### Added
 - **Milestone 22 — peer-relative silence features (`src/opsweave/common/silence.py`, `logs_v1.3.0`, `traces_v1.2.0`):** added 6 duration- and cluster-drop-invariant silence columns (`log_peer_drop_frac`, `log_excess_drop_log`, `log_drop_z`, `trace_peer_drop_frac`, `trace_excess_drop_log`, `trace_drop_z`) and evaluated them under whole-system holdout on OpenRCA 2.0 (`docs/experiment_reports/milestone_22_dead_service_visibility.md`, `experiments/evaluation/m22_silence_features_v1/results.json`). `C2` missed 3 of 4 pre-committed rules (`0.4577 -> 0.4622`, `PodFailure` `+0.0196`, `re2_healthy` `4/270 -> 5/270`) and was **not promoted** (`artifacts/m5_prod_v3/` unchanged).
@@ -24,6 +24,8 @@ All notable releases of **OpsWeave** are documented here.
 - The chosen incident is part of the address on `/topology`, `/telemetry` and `/evidence` (`?investigation=<id>`).
 - Telemetry uploads take files, chosen or dropped, besides pasted text.
 - Metrics tables with a `service` column (one row per time and service), in the CLI, the API and the upload form.
+- **Reports say when there was little data before the alert** (under 10 minutes), and the upload form asks for more. Every reason and warning from the backend is told in plain words, including those of the second, confidence-only model of `m5_prod_v4`.
+- **Evaluation Studio and start page show `m5_prod_v4`** with its costs: `47.6%` right first guesses on `538` failures recorded by other teams, and fewer code faults answered than version 3. A new question lists what was tried and is not in use. The Model Laboratory marks experiments as in use, replaced or not in use.
 - **External test on OpenRCA 2.0** (`437` cases, `docs/experiment_reports/milestone_21_openrca2_external_test.md`): the served ranker names the right service first in `49.7%` of cases, against `90.6%` on RCAEval. A ranker retrained on both datasets missed the promotion rules and is not used.
 
 ### Changed
@@ -35,6 +37,7 @@ All notable releases of **OpsWeave** are documented here.
 ### Fixed
 - Uploaded metrics with a `service` column were read as services named `cpu` and `latency`, and the example in the upload form had that shape. Both table layouts are read now, and text that is no table is refused with HTTP `400`.
 - Web pages can read why the API refused a request that was too large (`413`) or one too many (`429`). Without CORS headers on those answers, a dropped file over 1 MB only showed "Failed to fetch". CORS preflights no longer count towards the rate limit.
+- The web app no longer calls every HTTP `403` a missing right: a refusal by something in front of the backend is shown as it is.
 - `data/runtime_postmortems/` is ignored by git, as `docs/postmortems/README.md` says.
 - The browser tests run the public demo as it is deployed, without build settings and under a non-local address. The live test also covers uploads with an analyst key on a read-only backend.
 
