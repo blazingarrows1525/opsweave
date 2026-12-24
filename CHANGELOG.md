@@ -2,6 +2,18 @@
 
 All notable releases of **OpsWeave** are documented here.
 
+## [0.3.0] — 2026-12-24
+
+### Added
+- **Sparse-log JSD masking & leak-free `m5_prod_v2` challenger (`ADR-0012`):** `analyze_case_logs` defaults to `min_jsd_window_count=10` (`logs_v1.2.0`; `0` kept for `v1` reproduction). Preserved `artifacts/m5_prod_v1/` untouched and trained `artifacts/m5_prod_v2/` (`M5C_tri_blend_oof_v2_jsd_min10`, selected via `OPSWEAVE_MODEL_BUNDLE=auto`). Across `360` faulty + `360` healthy placebo windows: `M5C` Acc@1 `0.8917 -> 0.8972` (`RE3` zero-shot `0.7667 -> 0.7889`, `RE3-TT` `0.9000 -> 0.9667`, `ECE-10` `-0.000143`, `Acc@1|answered` `0.9957`); unsupervised fallback Acc@1 `0.5778 -> 0.5861` (`RE2-SS` `0.5667 -> 0.6222`), `ADR-0010` healthy false alarms halved (`1.11% -> 0.56%` pooled `360`, `2.22% -> 1.11%` `RE3`).
+- **Phase 7 postmortem RAG ingestion:** Added `src/opsweave/retrieval/postmortems.py` (`64 KiB` cap, strict `doc_id` regex, secret redaction before disk write, `trust_level="untrusted_document"`, whole-document prompt-injection quarantine), 4 benchmark-derived lab postmortems under `docs/postmortems/` (`20` chunks), `POST /api/v1/knowledge/postmortems` (`analyst` RBAC, audited, OpenAPI `24` paths), CLI `opsweave ingest-postmortem`, and round-robin unfiltered search merge.
+- **Calibrated advisory cross-modality disagreement (`ADR-0012`):** Fitted strictly on `RE2` quiet placebo windows (`n=245`, `q99`, `20%` margin: `cusum_max > 17572.5`, `log_template_jsd > 0.4985`, `trace_self_p95_log_ratio > 0.6502`) yielding `0.0%` `RE2` / `1.1%` `RE3` placebo vs `8.1%` real faults (`21/29` contain GT among disagreeing leaders, falsifying forced abstention). Wired into `workflow.py` as a non-abstaining warning.
+- **Obsidian Signal Observatory 3D Frontend (`M14` + `M14b`):** Upgraded all 10 routes with live **Three.js `0.188.0` WebGL 3D Topology** (`OrbitControls`, stratified `Callers / Core / Data` tiers, animated call pulses, blast rings, raycast tooltip, ego-network Node Inspector, camera presets, safe Canvas 2D fallback), **Framer Motion `15.0.3`**, `Space Grotesk` / `Inter` / `JetBrains Mono`, 3 offline CC-licensed Wikimedia Commons photos (`ATTRIBUTION.md`), **BYO Telemetry Upload Studio** (`/incidents`), **Postmortem Ingest Drawer** (`/knowledge`), **SHA-256 copy & trust filter pills** (`/evidence`), **Experiment JSON Inspector** (`/models`), **Retention Dry-Run Preview** (`/settings`), and `M13` / Sparse-JSD / `ADR-0012` charts (`/evaluation`).
+
+### Fixed
+- Updated `frontend/lib/api.ts` (removed hardcoded `v0.1.0` mutation message; honored `source_type` filtering in static snapshot mode) and `scripts/export_static_demo.py` (added 4 `M12`/`M13` experiments & `20` postmortem chunks → `734.1 KiB`, `30` experiments, `51` knowledge chunks).
+- Switched React Flow on `/topology` from `forceColorMode="light"` to `forceColorMode="dark"`.
+
 ## [0.2.1] — 2026-12-24
 
 ### Added

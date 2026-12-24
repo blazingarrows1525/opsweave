@@ -86,7 +86,7 @@ def _cmd_status() -> int:
     print(
         json.dumps(
             {
-                "opsweave_version": "0.2.1",
+                "opsweave_version": "0.3.0",
                 "read_only_mode": True,
                 "remote_llm_allowed_default": False,
                 "optional_extras_installed": extras,

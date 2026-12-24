@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "timestamp_utc": "2026-12-24T08:29:15.355372Z",
+  "timestamp_utc": "2026-12-24T08:47:46.805438Z",
   "incidents_indexed": 735,
   "investigations_stored": 2,
   "feedback_entries": 0,
@@ -16,7 +16,7 @@
   "auth_mode": "static_release_snapshot",
   "role": "viewer",
   "snapshot_mode": true,
-  "snapshot_version": "v0.2.1",
-  "snapshot_generated_at_utc": "2026-12-24T08:29:15.421027Z",
+  "snapshot_version": "v0.3.0",
+  "snapshot_generated_at_utc": "2026-12-24T08:47:46.878793Z",
   "demo_incidents_browsable": 2
 }
