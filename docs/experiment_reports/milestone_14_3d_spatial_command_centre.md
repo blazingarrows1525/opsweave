@@ -23,3 +23,13 @@
 - `npm run audit`: `0` vulnerabilities on `three@0.188.0`, `@types/three@0.188.0`, `framer-motion@15.0.3`.
 - Full `next build`, Playwright + `axe-core` WCAG 2A/2AA, and `live-e2e`: **verified in GitHub Actions CI** (local free RAM `1.65 GiB / 15.25 GiB`).
 - Local Docker Compose & live `E12` OpenTelemetry Demo: remain `NOT_MEASURED`.
+
+## Milestone 14b — Remaining 5 Routes & Full 10/10 Visual Parity
+
+- **`/incidents`:** `AtmosphereBanner` (`/images/cern-server-aisle.jpg`), live **BYO Telemetry Upload Studio** drawer (`POST /api/v1/investigations/from-telemetry`, pre-loaded synthetic CSV sample, isolated temp dir), client-side search filter, and color-coded modality chips.
+- **`/telemetry`:** `AtmosphereBanner` (`/images/fiber-optic.jpg`), latency KPI deck (total ms, nodes run, timeline events, slowest node), glowing vertical modality timeline, and cyan→emerald gradient ECharts bar chart.
+- **`/evidence`:** `AtmosphereBanner` (`/images/ornl-summit.jpg`), verified/rejected claim KPIs, trust-tier filter pills, and one-click SHA-256 copy buttons.
+- **`/models`:** `AtmosphereBanner`, search/filter across all 30 experiment artefacts, interactive **Experiment JSON Inspector** drawer, and upgraded RE2-OB E1→E6 ablation chart.
+- **`/settings`:** `AtmosphereBanner` (`<h1>Settings / Admin</h1>`), live FastAPI connection card, **Retention Purge Dry-Run Preview** (`POST /api/v1/admin/retention/purge`, `dry_run: true`), and formatted diagnostics.
+- **`/evaluation`:** Upgraded all 20 remaining flat panels to `ops-glass rounded-2xl`.
+- **Prior PR `#14` CI `#32` (`134fd56`):** 5 / 5 `success` (`quality`, `frontend` w/ Playwright+axe, `live-e2e`, `postgres-migrations`, `deploy-checks`).
