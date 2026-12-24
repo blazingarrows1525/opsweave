@@ -14,6 +14,7 @@ from opsweave.connectors.clients import fetch_live_snapshot, parse_timestamp_s
 from opsweave.connectors.config import load_connector_config
 from opsweave.connectors.loaders import load_snapshot_from_files, split_snapshot_at
 from opsweave.diff.engine import compare_snapshots
+from opsweave.doctor.auditor import audit_snapshot
 from opsweave.verify.checker import verify_draft_against_snapshots
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
@@ -199,6 +200,34 @@ def _handle_verify_report(args: dict[str, Any]) -> dict[str, Any]:
     return verify_draft_against_snapshots(draft, before, after).model_dump()
 
 
+def _handle_doctor(args: dict[str, Any]) -> dict[str, Any]:
+    if any(args.get(k) for k in ("metrics", "logs", "traces", "prom", "otlp_spans", "otlp_logs")):
+        snap = load_snapshot_from_files(
+            system_id=str(args.get("system_id") or "app"),
+            metrics_path=Path(str(args["metrics"])) if args.get("metrics") else None,
+            logs_path=Path(str(args["logs"])) if args.get("logs") else None,
+            traces_path=Path(str(args["traces"])) if args.get("traces") else None,
+            prom_path=Path(str(args["prom"])) if args.get("prom") else None,
+            otlp_spans_path=Path(str(args["otlp_spans"])) if args.get("otlp_spans") else None,
+            otlp_logs_path=Path(str(args["otlp_logs"])) if args.get("otlp_logs") else None,
+        )
+    else:
+        cfg = load_connector_config(
+            config_path=Path(str(args["config"])) if args.get("config") else None,
+            prom_url=args.get("prom_url"),
+            loki_url=args.get("loki_url"),
+            tempo_url=args.get("tempo_url"),
+            jaeger_url=args.get("jaeger_url"),
+            system_id=str(args.get("system_id") or "app"),
+        )
+        snap = fetch_live_snapshot(
+            cfg,
+            start_s=parse_timestamp_s(args["start"]),
+            end_s=parse_timestamp_s(args["end"]),
+        )
+    return audit_snapshot(snap).model_dump()
+
+
 TOOL_SPECS: list[dict[str, Any]] = [
     {
         "name": "opsweave_diff_window",
@@ -331,6 +360,33 @@ TOOL_SPECS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "opsweave_doctor",
+        "description": (
+            "Audit telemetry snapshots or live Prom/Loki/Tempo stacks for baseline depth, "
+            "clock skew, silent-crash blind spots, missing span status codes, noisy metrics, "
+            "secret leaks, and prompt-injection strings."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "system_id": {"type": "string"},
+                "metrics": {"type": "string"},
+                "logs": {"type": "string"},
+                "traces": {"type": "string"},
+                "prom": {"type": "string"},
+                "otlp_spans": {"type": "string"},
+                "otlp_logs": {"type": "string"},
+                "config": {"type": "string"},
+                "prom_url": {"type": "string"},
+                "loki_url": {"type": "string"},
+                "tempo_url": {"type": "string"},
+                "jaeger_url": {"type": "string"},
+                "start": {"type": ["number", "string"]},
+                "end": {"type": ["number", "string"]},
+            },
+        },
+    },
 ]
 
 TOOL_HANDLERS: dict[str, ToolHandler] = {
@@ -338,6 +394,7 @@ TOOL_HANDLERS: dict[str, ToolHandler] = {
     "opsweave_check_silence": _handle_check_silence,
     "opsweave_investigate_snapshot": _handle_investigate,
     "opsweave_verify_report": _handle_verify_report,
+    "opsweave_doctor": _handle_doctor,
 }
 
 
