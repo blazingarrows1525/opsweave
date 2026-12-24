@@ -28,9 +28,14 @@ QUIET_CALIBRATED_MIN_TOP_SCORE = 0.746517
 # Do NOT replace QUIET_CALIBRATED_MIN_TOP_SCORE with 0.4693 (raises PL_RE3 to 13.33%).
 TRI_BLEND_MIN_TOP_SCORE = 0.4693
 
+# Global min_top_score companion for M5E_knn_gated_oof_v3_jsd_min10 (M19/M20 Rule A dual gate).
+KNN_GATED_V3_MIN_TOP_SCORE = 0.590887
+
 
 def recommended_min_top_score_for_model(model_id: str | None) -> float:
     """Return global ``min_top_score`` calibrated for ``model_id`` under the dual gate."""
+    if model_id and model_id.startswith("M5E_knn_gated_oof_v3"):
+        return KNN_GATED_V3_MIN_TOP_SCORE
     if model_id and model_id.startswith("M5C_tri_blend_oof_v2"):
         return TRI_BLEND_MIN_TOP_SCORE
     return 0.35
