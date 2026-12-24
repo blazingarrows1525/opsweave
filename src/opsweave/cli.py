@@ -7,12 +7,18 @@ import importlib.resources
 import importlib.util
 import json
 import sys
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from opsweave.agents.workflow import build_investigation_graph
 from opsweave.api.attribution import render_investigation_markdown
+from opsweave.connectors.clients import fetch_live_snapshot, parse_timestamp_s
+from opsweave.connectors.config import load_connector_config
+from opsweave.connectors.loaders import load_snapshot_from_files, split_snapshot_at
+from opsweave.diff.engine import compare_snapshots, render_diff_markdown
 from opsweave.ingestion.generic.adapter import build_signal_input_from_files
 from opsweave.ingestion.generic.otel_adapter import build_signal_input_from_otlp
+from opsweave.mcp.server import serve_stdio
 from opsweave.retrieval.hybrid import build_runbook_index
 from opsweave.retrieval.postmortems import ingest_postmortem_markdown
 
@@ -74,29 +80,168 @@ def _run_investigate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _pkg_version() -> str:
+    pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+    if pyproject.exists():
+        import tomllib
+
+        data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+        proj = data.get("project")
+        if isinstance(proj, dict):
+            ver = proj.get("version")
+            if isinstance(ver, str):
+                return ver
+    try:
+        return version("opsweave")
+    except PackageNotFoundError:
+        return "0.6.0"
+
+
 def _cmd_status() -> int:
     extras = {
         pkg: importlib.util.find_spec(pkg) is not None
         for pkg in ("torch", "qdrant_client", "sentence_transformers", "lightgbm")
     }
-    prod_bundle = (
-        Path("artifacts/m5_prod_v2/manifest.json").exists()
-        or Path("artifacts/m5_prod_v1/manifest.json").exists()
+    prod_bundle = next(
+        (
+            f"m5_prod_{v}"
+            for v in ("v4", "v3", "v2", "v1")
+            if Path(f"artifacts/m5_prod_{v}/manifest.json").exists()
+        ),
+        None,
     )
     print(
         json.dumps(
             {
-                "opsweave_version": "0.5.0",
+                "opsweave_version": _pkg_version(),
                 "read_only_mode": True,
                 "remote_llm_allowed_default": False,
                 "optional_extras_installed": extras,
-                "prod_m5c_bundle_present": prod_bundle,
+                "prod_bundle": prod_bundle,
+                "prod_bundle_present": prod_bundle is not None,
                 "runbooks_present": _bundled_runbooks_dir("docs/runbooks").exists(),
             },
             indent=2,
         )
     )
     return 0
+
+
+def _load_cli_pair(args: argparse.Namespace) -> tuple[object, object]:
+    """Load (before, after) TelemetrySnapshot pair from files or live connectors."""
+    has_split_files = any(
+        getattr(args, k, None)
+        for k in ("after_metrics", "after_logs", "after_traces", "before_metrics")
+    )
+    has_single_files = any(
+        getattr(args, k, None)
+        for k in ("metrics", "logs", "traces", "prom", "otlp_spans", "otlp_logs")
+    )
+    if has_split_files:
+        before = load_snapshot_from_files(
+            system_id=args.system_id,
+            metrics_path=Path(args.before_metrics) if args.before_metrics else None,
+            logs_path=Path(args.before_logs) if args.before_logs else None,
+            traces_path=Path(args.before_traces) if args.before_traces else None,
+        )
+        after = load_snapshot_from_files(
+            system_id=args.system_id,
+            metrics_path=Path(args.after_metrics) if args.after_metrics else None,
+            logs_path=Path(args.after_logs) if args.after_logs else None,
+            traces_path=Path(args.after_traces) if args.after_traces else None,
+        )
+        return before, after
+    if has_single_files:
+        snap = load_snapshot_from_files(
+            system_id=args.system_id,
+            metrics_path=Path(args.metrics) if args.metrics else None,
+            logs_path=Path(args.logs) if args.logs else None,
+            traces_path=Path(args.traces) if args.traces else None,
+            prom_path=Path(args.prom) if args.prom else None,
+            otlp_spans_path=Path(args.otlp_spans) if args.otlp_spans else None,
+            otlp_logs_path=Path(args.otlp_logs) if args.otlp_logs else None,
+        )
+        cut = parse_timestamp_s(args.split_time) if args.split_time is not None else None
+        before, after, _ = split_snapshot_at(snap, cut)
+        return before, after
+    cfg = load_connector_config(
+        config_path=Path(args.config) if args.config else None,
+        prom_url=args.prom_url,
+        loki_url=args.loki_url,
+        tempo_url=args.tempo_url,
+        jaeger_url=args.jaeger_url,
+        system_id=args.system_id,
+    )
+    b_start = parse_timestamp_s(args.before_start)
+    b_end = parse_timestamp_s(args.before_end)
+    a_start = parse_timestamp_s(
+        args.after_start if args.after_start is not None else args.before_end
+    )
+    a_end = parse_timestamp_s(args.after_end)
+    return (
+        fetch_live_snapshot(cfg, start_s=b_start, end_s=b_end),
+        fetch_live_snapshot(cfg, start_s=a_start, end_s=a_end),
+    )
+
+
+def _add_snapshot_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--system-id", default="app")
+    p.add_argument("--metrics", default=None)
+    p.add_argument("--logs", default=None)
+    p.add_argument("--traces", default=None)
+    p.add_argument("--prom", default=None)
+    p.add_argument("--otlp-spans", default=None)
+    p.add_argument("--otlp-logs", default=None)
+    p.add_argument("--split-time", default=None)
+    p.add_argument("--before-metrics", default=None)
+    p.add_argument("--before-logs", default=None)
+    p.add_argument("--before-traces", default=None)
+    p.add_argument("--after-metrics", default=None)
+    p.add_argument("--after-logs", default=None)
+    p.add_argument("--after-traces", default=None)
+    p.add_argument("--config", default=None)
+    p.add_argument("--prom-url", default=None)
+    p.add_argument("--loki-url", default=None)
+    p.add_argument("--tempo-url", default=None)
+    p.add_argument("--jaeger-url", default=None)
+    p.add_argument("--before-start", default=None)
+    p.add_argument("--before-end", default=None)
+    p.add_argument("--after-start", default=None)
+    p.add_argument("--after-end", default=None)
+
+
+def _cmd_diff(args: argparse.Namespace) -> int:
+    from opsweave.connectors.snapshot import TelemetrySnapshot
+
+    before, after = _load_cli_pair(args)
+    assert isinstance(before, TelemetrySnapshot) and isinstance(after, TelemetrySnapshot)
+    rep = compare_snapshots(before, after, strict_baseline=bool(args.strict_baseline))
+    rendered = (
+        json.dumps(rep.model_dump(), indent=2) + "\n"
+        if args.format == "json"
+        else render_diff_markdown(rep)
+    )
+    if args.out:
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(rendered, encoding="utf-8", newline="\n")
+        print(f"Saved diff report ({rep.verdict}) to {out_p}")
+    else:
+        print(rendered)
+    return rep.exit_code
+
+
+def _cmd_connect_check(args: argparse.Namespace) -> int:
+    cfg = load_connector_config(
+        config_path=Path(args.config) if args.config else None,
+        prom_url=args.prom_url,
+        loki_url=args.loki_url,
+        tempo_url=args.tempo_url,
+        jaeger_url=args.jaeger_url,
+        system_id=args.system_id,
+    )
+    print(json.dumps(cfg.safe_summary(), indent=2))
+    return 0 if cfg.configured_backends() else 1
 
 
 def _cmd_serve(host: str, port: int) -> int:
@@ -151,6 +296,31 @@ def main(argv: list[str] | None = None) -> None:
         "--out-dir",
         default="data/runtime_postmortems",
         help="Destination directory for redacted postmortem storage.",
+    )
+
+    p_diff = sub.add_parser(
+        "diff",
+        help="Compare before/after telemetry windows (PASS / REGRESS / WAIT) for CI or canaries.",
+    )
+    _add_snapshot_args(p_diff)
+    p_diff.add_argument("--strict-baseline", action="store_true")
+    p_diff.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    p_diff.add_argument("--out", default=None)
+
+    p_cc = sub.add_parser(
+        "connect-check",
+        help="Inspect configured read-only live connector URLs without printing tokens.",
+    )
+    p_cc.add_argument("--config", default=None)
+    p_cc.add_argument("--prom-url", default=None)
+    p_cc.add_argument("--loki-url", default=None)
+    p_cc.add_argument("--tempo-url", default=None)
+    p_cc.add_argument("--jaeger-url", default=None)
+    p_cc.add_argument("--system-id", default=None)
+
+    sub.add_parser(
+        "mcp",
+        help="Run zero-dependency, read-only stdio MCP server (JSON-RPC 2.0).",
     )
 
     p_srv = sub.add_parser("serve", help="Run FastAPI v1 read-only server.")
@@ -244,6 +414,12 @@ def main(argv: list[str] | None = None) -> None:
         )
         raise SystemExit(0)
 
+    if args.command == "diff":
+        sys.exit(_cmd_diff(args))
+    if args.command == "connect-check":
+        sys.exit(_cmd_connect_check(args))
+    if args.command == "mcp":
+        sys.exit(serve_stdio())
     if args.command == "serve":
         sys.exit(_cmd_serve(args.host, args.port))
 

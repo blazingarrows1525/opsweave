@@ -1,0 +1,66 @@
+name: OpsWeave Diff Gate
+description: Evidence-gated before/after telemetry regression check (PASS / REGRESS / WAIT).
+inputs:
+  system-id:
+    description: Logical system identifier.
+    required: false
+    default: app
+  before-metrics:
+    description: Path to baseline metrics file (CSV/Parquet/JSON).
+    required: false
+    default: ""
+  after-metrics:
+    description: Path to candidate/canary metrics file (CSV/Parquet/JSON).
+    required: false
+    default: ""
+  before-logs:
+    description: Path to baseline logs file (JSONL/CSV).
+    required: false
+    default: ""
+  after-logs:
+    description: Path to candidate/canary logs file (JSONL/CSV).
+    required: false
+    default: ""
+  before-traces:
+    description: Path to baseline traces file (CSV/JSON).
+    required: false
+    default: ""
+  after-traces:
+    description: Path to candidate/canary traces file (CSV/JSON).
+    required: false
+    default: ""
+  strict-baseline:
+    description: Return WAIT (exit 2) when baseline span is below 600s.
+    required: false
+    default: "false"
+outputs:
+  verdict:
+    description: PASS, REGRESS, or WAIT.
+    value: ${{ steps.run.outputs.verdict }}
+  report-path:
+    description: Path to rendered Markdown PR comment.
+    value: ${{ steps.run.outputs.report_path }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      run: |
+        set +e
+        ARGS=(diff --system-id "${{ inputs.system-id }}" --format markdown --out opsweave-diff.md)
+        [[ -n "${{ inputs.before-metrics }}" ]] && ARGS+=(--before-metrics "${{ inputs.before-metrics }}")
+        [[ -n "${{ inputs.after-metrics }}" ]] && ARGS+=(--after-metrics "${{ inputs.after-metrics }}")
+        [[ -n "${{ inputs.before-logs }}" ]] && ARGS+=(--before-logs "${{ inputs.before-logs }}")
+        [[ -n "${{ inputs.after-logs }}" ]] && ARGS+=(--after-logs "${{ inputs.after-logs }}")
+        [[ -n "${{ inputs.before-traces }}" ]] && ARGS+=(--before-traces "${{ inputs.before-traces }}")
+        [[ -n "${{ inputs.after-traces }}" ]] && ARGS+=(--after-traces "${{ inputs.after-traces }}")
+        [[ "${{ inputs.strict-baseline }}" == "true" ]] && ARGS+=(--strict-baseline)
+        opsweave "${ARGS[@]}"
+        CODE=$?
+        VERDICT="PASS"
+        [[ $CODE -eq 1 ]] && VERDICT="REGRESS"
+        [[ $CODE -eq 2 ]] && VERDICT="WAIT"
+        echo "verdict=${VERDICT}" >> "$GITHUB_OUTPUT"
+        echo "report_path=opsweave-diff.md" >> "$GITHUB_OUTPUT"
+        cat opsweave-diff.md >> "$GITHUB_STEP_SUMMARY" || true
+        exit $CODE
