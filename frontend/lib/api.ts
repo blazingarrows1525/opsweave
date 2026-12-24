@@ -91,11 +91,18 @@ async function staticApiGet<T>(path: string): Promise<T> {
   if (pathname === "/api/v1/knowledge/search") {
     const q = (params.get("q") || "").toLowerCase();
     const topK = Number(params.get("top_k") || "8");
+    const sourceType = params.get("source_type") || "";
     const toks = q.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
     const data = await fetchJsonStatic<{ items: Array<Record<string, unknown>> }>(
       "/demo/knowledge_chunks.json"
     );
-    const scored = data.items
+    const filtered = sourceType
+      ? data.items.filter((it) => {
+          const sf = it.structured_facts as Record<string, unknown> | undefined;
+          return String(sf?.source_type ?? it.evidence_type) === sourceType;
+        })
+      : data.items;
+    const scored = filtered
       .map((it) => {
         const hay = String(it._search_text || "");
         let score = 0;
@@ -122,7 +129,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   if (isStaticSnapshotMode()) {
     if (method !== "GET") {
       throw new Error(
-        "Read-only static demo snapshot (v0.1.0). Connect a live FastAPI backend in Settings to run new investigations or save feedback."
+        "Read-only static demo snapshot. Connect a live FastAPI backend in Settings to run new investigations, ingest postmortems, or save feedback."
       );
     }
     return staticApiGet<T>(path);

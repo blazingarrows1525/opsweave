@@ -285,6 +285,7 @@
           "doc_id": "RE2-SS:re2ss_payment_cpu_2",
           "section": "summary",
           "version": "re2ss_full_v1",
+          "source_type": "historical_incident",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -322,6 +323,7 @@
           "doc_id": "RE2-SS:re2ss_payment_cpu_1",
           "section": "summary",
           "version": "re2ss_full_v1",
+          "source_type": "historical_incident",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -359,6 +361,7 @@
           "doc_id": "RE2-SS:re2ss_payment_cpu_3",
           "section": "summary",
           "version": "re2ss_full_v1",
+          "source_type": "historical_incident",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -395,6 +398,7 @@
           "doc_id": "RB-DISK-001",
           "section": "Symptoms",
           "version": "1.0.0",
+          "source_type": "runbook_chunk",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -428,6 +432,7 @@
           "doc_id": "RB-CPU-001",
           "section": "Symptoms",
           "version": "1.0.0",
+          "source_type": "runbook_chunk",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -461,6 +466,7 @@
           "doc_id": "RB-CPU-001",
           "section": "Safe Read-Only Next Checks",
           "version": "1.0.0",
+          "source_type": "runbook_chunk",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -579,36 +585,36 @@
     "graph_version": "opsweave_graph_v1.1.0",
     "prompt_version": "grounded_prompt_v1.0.0",
     "corpus_version": "runbooks_v1.0.0",
-    "created_at_utc": "2026-12-24T07:40:00.901524Z",
+    "created_at_utc": "2026-12-24T08:29:15.283924Z",
     "node_timings": [
       {
         "node": "intake_validate",
-        "duration_ms": 0.006,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
         "node": "resolve_window",
-        "duration_ms": 0.004,
+        "duration_ms": 0.002,
         "status": "ok"
       },
       {
         "node": "load_telemetry",
-        "duration_ms": 0.004,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
         "node": "quality_check",
-        "duration_ms": 0.01,
+        "duration_ms": 0.003,
         "status": "ok"
       },
       {
         "node": "metric_analysis",
-        "duration_ms": 0.003,
+        "duration_ms": 0.002,
         "status": "ok"
       },
       {
         "node": "log_analysis",
-        "duration_ms": 0.003,
+        "duration_ms": 0.004,
         "status": "ok"
       },
       {
@@ -618,42 +624,42 @@
       },
       {
         "node": "align_timeline",
-        "duration_ms": 0.017,
+        "duration_ms": 0.011,
         "status": "ok"
       },
       {
         "node": "topology_analysis",
-        "duration_ms": 0.003,
+        "duration_ms": 0.002,
         "status": "ok"
       },
       {
         "node": "root_cause_ranker",
-        "duration_ms": 1.44,
+        "duration_ms": 0.15,
         "status": "ok"
       },
       {
         "node": "historical_retrieval",
-        "duration_ms": 6.444,
+        "duration_ms": 2.484,
         "status": "ok"
       },
       {
         "node": "runbook_retrieval",
-        "duration_ms": 1.425,
+        "duration_ms": 1.115,
         "status": "ok"
       },
       {
         "node": "hypothesis_builder",
-        "duration_ms": 0.514,
+        "duration_ms": 0.17,
         "status": "ok"
       },
       {
         "node": "evidence_verifier",
-        "duration_ms": 0.219,
+        "duration_ms": 0.278,
         "status": "ok"
       },
       {
         "node": "sufficiency_gate",
-        "duration_ms": 0.084,
+        "duration_ms": 0.035,
         "status": "ok"
       }
     ],
@@ -830,6 +836,7 @@
           "doc_id": "RE2-SS:re2ss_payment_cpu_2",
           "section": "summary",
           "version": "re2ss_full_v1",
+          "source_type": "historical_incident",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -867,6 +874,7 @@
           "doc_id": "RE2-SS:re2ss_payment_cpu_1",
           "section": "summary",
           "version": "re2ss_full_v1",
+          "source_type": "historical_incident",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -904,6 +912,7 @@
           "doc_id": "RE2-SS:re2ss_payment_cpu_3",
           "section": "summary",
           "version": "re2ss_full_v1",
+          "source_type": "historical_incident",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -940,6 +949,7 @@
           "doc_id": "RB-DISK-001",
           "section": "Symptoms",
           "version": "1.0.0",
+          "source_type": "runbook_chunk",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -973,6 +983,7 @@
           "doc_id": "RB-CPU-001",
           "section": "Symptoms",
           "version": "1.0.0",
+          "source_type": "runbook_chunk",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
@@ -1006,6 +1017,7 @@
           "doc_id": "RB-CPU-001",
           "section": "Safe Read-Only Next Checks",
           "version": "1.0.0",
+          "source_type": "runbook_chunk",
           "score_is_truth_probability": false
         },
         "retrieval_method": "rrf_hybrid",
